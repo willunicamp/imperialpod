@@ -49,6 +49,12 @@ CABO = [(0, 0, 17, 17, 6), (14, 0.5, 16.5, 18.5, 7), (50, 0.5, 16.5, 18.5, 7), (
 # (f, centro u, meia largura r, meia altura u, chanfro); termina no painel inclinado na traseira
 CABECA = [(66, 119, 13, 10, 4), (56, 124, 22, 17, 7), (42, 130, 27, 24, 9), (30, 135, 29, 30, 10)]
 PAINEL_CH = 10
+# bojo: a cabeça engorda logo atrás do painel para caber a base dos módulos dos analógicos (31 x 22 mm,
+# ~11 mm abaixo da face do painel), que ficam no canto de baixo do painel
+# A seção acompanha a forma natural da cabeça nessa profundidade e só cresce no canto de baixo do lado
+# do analógico (chanfro menor); o canto do lado do botão RB/LB fica como estava.
+# desl = (para cima, para +v); c = chanfros (cima+v, baixo+v, baixo-v, cima-v)
+PAINEL_BOJO = dict(w=-14, half=(32, 30), c=(10, 6, 10, 10), desl=(-1.5, 1.3))
 PAINEL_GUIA = 4
 PLACA_T = 3
 # painel do polegar PARALELO ao final das costas do cabo (que inclinam ~17° para a frente): a borda de
@@ -99,10 +105,19 @@ def _secao(cy, cz, A, B, p, n=48):
 
 
 def _oct(cy, cz, hy, hz, c):
+    if isinstance(c, (tuple, list)):
+        return _oct4(cy, cz, hy, hz, c)
     """Octógono (retângulo de cantos chanfrados a 45°), começando no lado +y perto do canto +z e
     girando para +z, como as seções arredondadas antigas (mantém a correspondência dos vértices)."""
     return [(cy + hy, cz + hz - c), (cy + hy - c, cz + hz), (cy - hy + c, cz + hz), (cy - hy, cz + hz - c),
             (cy - hy, cz - hz + c), (cy - hy + c, cz - hz), (cy + hy - c, cz - hz), (cy + hy, cz - hz + c)]
+
+
+def _oct4(cy, cz, hy, hz, cs):
+    """Octógono com chanfro de 45° próprio em cada canto: cs = (+y+z, -y+z, -y-z, +y-z); mesma ordem de _oct."""
+    c1, c2, c3, c4 = cs
+    return [(cy + hy, cz + hz - c1), (cy + hy - c1, cz + hz), (cy - hy + c2, cz + hz), (cy - hy, cz + hz - c2),
+            (cy - hy, cz - hz + c3), (cy - hy + c3, cz - hz), (cy + hy - c4, cz - hz), (cy + hy, cz - hz + c4)]
 
 
 def _poly(pts):
@@ -124,11 +139,19 @@ def _secao_f(f, uc, A, B, p):
     return _poly([S(r, f, u) for u, r in _oct(uc, 0, B, A, p)])
 
 
-def _secao_painel(w, encolhe=0.0):
+def _secao_painel(w, encolhe=0.0, half=None, ch=None, desl=(0, 0)):
     P, a, v, n = frame()
-    Q = P + n * w
-    ha, hv = PAINEL["half"]
-    return _poly([Q + (-a) * f + v * r for f, r in _oct(0, 0, ha - encolhe, hv - encolhe, PAINEL_CH - encolhe * 0.4)])
+    Q = P + n * w + (-a) * desl[0] + v * desl[1]
+    ha, hv = half or PAINEL["half"]
+    c = PAINEL_CH - encolhe * 0.4 if ch is None else ch
+    return _poly([Q + (-a) * f + v * r for f, r in _oct(0, 0, ha - encolhe, hv - encolhe, c)])
+
+
+def _secoes_cabeca():
+    """Seções da cabeça, do bico para o painel: f = const, depois o bojo atrás do painel, a guia e o painel."""
+    b = PAINEL_BOJO
+    return ([_secao_f(*s) for s in CABECA] + [_secao_painel(b["w"], half=b["half"], ch=b["c"], desl=b["desl"]),
+            _secao_painel(-PAINEL_GUIA, 0.5), _secao_painel(0)])
 
 
 def lateral(nome):
@@ -177,8 +200,7 @@ def toco(nome):
 
 def forma():
     cabo = Part.makeLoft([_secao_u(*s) for s in CABO], True, False, False, 3)
-    ws = [_secao_f(*s) for s in CABECA] + [_secao_painel(-PAINEL_GUIA, 0.5), _secao_painel(0)]
-    cabeca = Part.makeLoft(ws, True, False, False, 2)
+    cabeca = Part.makeLoft(_secoes_cabeca(), True, False, False, 2)
     # funde uma peça por vez: a fusão múltipla + removeSplitter deixa o sólido inválido aqui
     f = cabo
     for p in [cabeca] + [toco(n) for n in LATERAIS]:

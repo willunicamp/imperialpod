@@ -170,7 +170,7 @@ def _unidade(doc, g, lado):
     p.setExpression(".Placement.Base.z", f"Params.piv_Z - (Params.piv_Y * sin({a}) + Params.piv_Z * cos({a}))")
     _link(doc, p, t + "03", src("R03_alavanca_braco"))
     # referencial da manopla -> referencial da alavanca (a 0°)
-    gx, gy, gz = "(arm_X0 - grip_L)", "(piv_Y + head_Y)", "(piv_Z + head_Z)"
+    gx, gy, gz = "(arm_X0 + arm_dX - grip_L)", "(piv_Y + head_Y)", "(piv_Z + head_Z)"   # v2: braço dobrado
     _link(doc, p, t + "12", src("R12_manopla"), P(gx, gy, gz))
     M = App.Matrix(-1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
 

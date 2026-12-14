@@ -1,4 +1,12 @@
-"""Grupo 3 - alavanca R03 (modelada a 0°; a montagem gira por Params.lever_ang)."""
+"""Grupo 3 - alavanca R03 (modelada a 0°; a montagem gira por Params.lever_ang).
+
+v2: o braço é dobrado para fora (esboço do usuário): sobe vertical do cubo, passa pela fenda da tampa,
+inclina para +x entre arm_bZ0 e arm_bZ1 e volta a ser vertical no topo (cabeça e encaixe do manche),
+arm_dX mm para fora. A peça reta é modelada em PartDesign e depois cortada em 3 faixas: a de baixo
+fica, a do meio é cisalhada em x e a de cima é transladada; o resultado é a base do Body R03.
+"""
+import FreeCAD as App
+import Part
 import lib_pd as L
 from lib_pd import bx, cyl, sketch, poly, extrude
 
@@ -8,8 +16,8 @@ def Lp(y, z):
     return (f"piv_Y + ({y})", f"piv_Z + ({z})")
 
 
-def alavanca():
-    b = L.body("R03_alavanca_braco")
+def alavanca_reta(nome):
+    b = L.body(nome)
     cyl(b, "cubo", "hub_R", "hub_X1 - hub_X0", ("hub_X0", "piv_Y", "piv_Z"), (1, 0, 0))
     sk = sketch(b, "braco", "YZ", ("arm_X0", 0, 0))
     poly(sk, [Lp(*p) for p in [(-11, 0), (11, 0), (14, 80), (27, 120), (0, 128), (-9, 95)]])
@@ -27,6 +35,39 @@ def alavanca():
     for i, (zc, yc) in enumerate([(30, -7), (60, -6.5), (92, -5)]):
         bx(b, f"fenda_abracadeira{i}", 0, 100, f"piv_Y + {yc} - 1.5", f"piv_Y + {yc} + 1.5",
            f"piv_Z + {zc} - 2", f"piv_Z + {zc} + 2", sub=True)
+    return b
+
+
+def dobrar(sh, z0, z1, dx):
+    """Faixa z < z0 fica; z0..z1 é cisalhada (x += dx·(z - z0)/(z1 - z0)); z > z1 vai dx para +x."""
+    G = 1000
+    caixa = lambda za, zb: Part.makeBox(2 * G, 2 * G, zb - za, App.Vector(-G, -G, za))
+    zmin, zmax = sh.BoundBox.ZMin - 1, sh.BoundBox.ZMax + 1
+    baixo = sh.common(caixa(zmin, z0))
+    meio = sh.common(caixa(z0, z1))
+    cima = sh.common(caixa(z1, zmax))
+    k = dx / (z1 - z0)
+    meio = meio.transformGeometry(App.Matrix(1, 0, k, -k * z0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1))
+    cima.translate(App.Vector(dx, 0, 0))
+    f = baixo.fuse(meio).fuse(cima)
+    r = f.removeSplitter()
+    if r.isValid():
+        f = r
+    return f.Solids[0] if len(f.Solids) == 1 else f
+
+
+def alavanca():
+    reta = alavanca_reta("Tmp_alavanca_reta")
+    L.DOC.recompute()
+    sh = reta.Shape.copy()
+    reta.removeObjectsFromDocument()
+    L.DOC.removeObject(reta.Name)
+    pz = L.val("piv_Z")
+    base = L.DOC.getObject("R03_forma") or L.DOC.addObject("Part::Feature", "R03_forma")
+    base.Shape = dobrar(sh, pz + L.val("arm_bZ0"), pz + L.val("arm_bZ1"), L.val("arm_dX"))
+    base.Visibility = False
+    b = L.body("R03_alavanca_braco")
+    b.BaseFeature = base
     return b
 
 
