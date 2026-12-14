@@ -3,25 +3,41 @@ import lib_pd as L
 from lib_pd import bx, cyl, sketch, poly, extrude, hexagon
 
 
-def mancal(name, x0, x1, outer_side):
-    """outer_side=+1: alojamento do 608 na face x1 (lado da cabeça do parafuso); -1: na face x0."""
+def mancal(name, x0, x1, outer_side, n):
+    """outer_side=+1: alojamento dos 6802 na face x1 (lado da cabeça do parafuso); -1: na face x0.
+    n = número de rolamentos empilhados; a aba (brg_lip) fica do lado do cubo."""
     b = L.body(name)
     bx(b, "bloco", x0, x1, "piv_Y - 20", "piv_Y + 20", "wall_T", "piv_Z")
-    cyl(b, "topo", 20, "brg_T", (x0, "piv_Y", "piv_Z"), (1, 0, 0))
+    cyl(b, "topo", 20, f"({x1}) - ({x0})", (x0, "piv_Y", "piv_Z"), (1, 0, 0))
     for i, y0 in enumerate(("piv_Y - 30", "piv_Y + 20")):
         bx(b, f"pe{i}", x0, x1, y0, f"{y0} + 10", "wall_T", "wall_T + 4")
     for i, y in enumerate(("piv_Y - 25", "piv_Y + 25")):
         cyl(b, f"furo{i}", 1.3, 10, (f"({x0} + {x1}) / 2", y, "wall_T - 1"), sub=True)
-    cyl(b, "passagem", 7, 20, (f"{x0} - 1", "piv_Y", "piv_Z"), (1, 0, 0), sub=True)
-    xa = f"{x1} - b608_W" if outer_side > 0 else f"{x0} - 0.01"
-    cyl(b, "alojamento_608", "b608_D / 2", "b608_W + 0.01", (xa, "piv_Y", "piv_Z"), (1, 0, 0), sub=True)
+    cyl(b, "passagem", "brg_lip_D / 2", 30, (f"{x0} - 1", "piv_Y", "piv_Z"), (1, 0, 0), sub=True)
+    w = f"{n} * brg_W"
+    xa = f"{x1} - {w}" if outer_side > 0 else f"{x0} - 0.01"
+    cyl(b, "alojamento_6802", "brg_D / 2", f"{w} + 0.01", (xa, "piv_Y", "piv_Z"), (1, 0, 0), sub=True)
     return b
 
 
-def espacador():
-    b = L.body("R06_espacador_x2")
-    cyl(b, "anel", "spacer_D / 2", "spacer_T", (0, 0, 0))
-    cyl(b, "furo", "spacer_ID / 2", 5, (0, 0, -1), sub=True)
+def bucha(nome, n, sinal):
+    """Bucha do 6802: flange (z 0..spacer_T, encosta no cubo e na pista interna) + corpo Ø15 dentro de n
+    rolamentos. sinal=+1: corpo em z > spacer_T (lado externo); -1: corpo em z < 0 (lado interno).
+    Fica 0,3 mm mais curta que os rolamentos: a arruela do M8 (Ø16) aperta a pista interna."""
+    b = L.body(nome)
+    cyl(b, "flange", "spacer_D / 2", "spacer_T", (0, 0, 0))
+    L_ = f"{n} * brg_W - 0.3"
+    z0 = "spacer_T" if sinal > 0 else f"-({L_})"
+    cyl(b, "corpo", "bush_D / 2", L_, (0, 0, z0))
+    cyl(b, "furo", "spacer_ID / 2", 40, (0, 0, -20), sub=True)
+    return b
+
+
+def rolamento_6802():
+    """Referência (comprado): rolamento 6802-2RS, 15 x 24 x 5. z 0..5."""
+    b = L.body("C09_rolamento_6802")
+    cyl(b, "anel", 12, "brg_W", (0, 0, 0))
+    cyl(b, "furo", 7.5, 10, (0, 0, -1), sub=True)
     return b
 
 
@@ -86,7 +102,8 @@ def knob():
 
 def build_all():
     return [
-        mancal("R04_mancal_externo", "brgR_x1 - brg_T", "brgR_x1", +1),
-        mancal("R05_mancal_interno", "brgL_x0", "brgL_x0 + brg_T", -1),
-        espacador(), tampa_ima(), suporte_sensor(), bloco_friccao(), pastilha(), knob(),
+        mancal("R04_mancal_externo", "brgR_x1 - brgR_T", "brgR_x1", +1, "brg_n_ext"),
+        mancal("R05_mancal_interno", "brgL_x0", "brgL_x0 + brgL_T", -1, "brg_n_int"),
+        bucha("R06_bucha_interna", "brg_n_int", -1), bucha("R16_bucha_externa", "brg_n_ext", +1),
+        rolamento_6802(), tampa_ima(), suporte_sensor(), bloco_friccao(), pastilha(), knob(),
     ]

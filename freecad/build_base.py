@@ -87,7 +87,7 @@ def build_bandeja(casca, lado="R"):
         cyl(b, f"labio_canto{i}", 5, "lip_H + 1", (f"{sx} * corner_XY", f"{sy} * corner_XY", "split_Z"), sub=True)
     # furos: mancais, bloco de fricção, suporte do sensor
     holes = []
-    for xe in ("brgL_x0 + brg_T / 2", "brgR_x1 - brg_T / 2"):
+    for xe in ("brgL_x0 + brgL_T / 2", "brgR_x1 - brgR_T / 2"):
         for y in ("piv_Y - 25", "piv_Y + 25"):
             holes.append((xe, y))
     holes += [("fric_X - 12", "-base_D / 2 + 12"), ("fric_X + 12", "-base_D / 2 + 12"), (-8, "piv_Y")]
@@ -132,13 +132,19 @@ def build_tampa(casca, lado="R"):
                 cyl(b, f"analog_furo{k}", 1.1, 7, (*p, "base_H - wall_T - 6.5"), sub=True)
                 k += 1
         cyl(b, "menu", "menu_D / 2", 20, ("menu_X", "menu_Y", "base_H - 10"), sub=True)
-    else:
+    elif lado == "E":                     # só na esquerda (a direita não tem guia, ignição nem chave de modo)
         # botão Xbox (M16 vermelho) sob a tampa de ignição, no lugar do analógico R
         cyl(b, "guia", "btn16_hole / 2", 20, ("stick_X", "stick_Y", "base_H - 10"), sub=True)
         for i, dx in enumerate((-14.25, 14.25)):        # parafusos M3 da moldura da ignição
             cyl(b, f"ign_furo{i}", 1.25, 10, (f"stick_X + {dx}", "stick_Y - 15.5", "base_H - 8"), sub=True)
-        # chave de modo (v2: o View foi para a manopla)
+        # chave de modo (v2: chave alavanca 23 x 13,5, rosca 12) com guarda de duas abas (estilo console imperial)
         cyl(b, "modo", "mode_D / 2", 20, ("mode_X", "mode_Y", "base_H - 10"), sub=True)
+        for i, dx in enumerate((-12.5, 9.5)):
+            sk = sketch(b, f"guarda{i}", "YZ", (f"mode_X + {dx}", 0, 0))
+            poly(sk, [("mode_Y - 14", "base_H - 0.5"), ("mode_Y + 14", "base_H - 0.5"),
+                      ("mode_Y + 14", "base_H + mode_guard_h - 3"), ("mode_Y + 11", "base_H + mode_guard_h"),
+                      ("mode_Y - 11", "base_H + mode_guard_h"), ("mode_Y - 14", "base_H + mode_guard_h - 3")])
+            extrude(b, f"guarda{i}_pad", sk, 3)
     # frisos
     for i, y in enumerate((-70, 5)):
         bx(b, f"friso{i}", "-base_W / 2 + 6", -5, y, y + 1, "base_H - 0.6", "base_H + 1", sub=True)

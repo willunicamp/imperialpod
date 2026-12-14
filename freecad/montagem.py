@@ -20,13 +20,29 @@ COLORS = {
     "R21": (0.15, 0.15, 0.15), "R22": (0.2, 0.45, 0.75), "R17": (0.85, 0.15, 0.15), "R18": (0.25, 0.25, 0.28),
     "R25": (0.25, 0.25, 0.28), "R26": (0.85, 0.15, 0.15), "R27": (0.25, 0.25, 0.28),
     "C03": (0.15, 0.15, 0.15), "C04": (0.15, 0.15, 0.15), "C05": (0.75, 0.75, 0.78),
+    # v2 - paleta "império" no manche: preto, cinza, detalhes em vermelho/verde/azul
+    "R14": (0.50, 0.51, 0.53), "C06": (0.90, 0.12, 0.10), "C07": (0.15, 0.80, 0.30), "C08": (0.15, 0.40, 0.95),
 }
+COLORS.update({"R12": (0.06, 0.06, 0.07), "R13": (0.45, 0.46, 0.48), "R17": (0.75, 0.10, 0.10),
+               "C01": (0.62, 0.63, 0.66), "C03": (0.08, 0.08, 0.09), "R27": (0.30, 0.31, 0.33)})
+# v2 - paleta "império" no conjunto todo: preto e cinzas, acentos vermelho/verde/azul
+_PRETO, _GRAFITE, _CINZA, _CINZA_CL, _METAL = (0.06, 0.06, 0.07), (0.17, 0.18, 0.19), (0.36, 0.37, 0.39), \
+    (0.55, 0.56, 0.58), (0.72, 0.73, 0.75)
+COLORS.update({
+    "R01": _PRETO, "R02": _GRAFITE, "R03": _CINZA, "R04": _CINZA_CL, "R05": _CINZA_CL, "R06": _METAL,
+    "R16": _METAL, "R07": _PRETO, "R08": _CINZA, "R09": _CINZA, "R10": (0.10, 0.35, 0.80), "R11": _PRETO,
+    "C09": _METAL, "R19": _PRETO, "R20": _CINZA, "R21": _GRAFITE, "R22": _CINZA, "R25": _CINZA, "R26": (0.75, 0.10, 0.10),
+    "C02": (0.80, 0.12, 0.10), "C05": _METAL,
+})
+# cor própria por link (botões de face com acento colorido)
+COR_LINK = {"M_C01_A": (0.15, 0.70, 0.30), "M_C01_B": (0.85, 0.12, 0.10), "M_C01_X": (0.15, 0.40, 0.90)}
 
 # peça da esquerda -> origem (variante E se existir, senão a peça R)
 ESQUERDA = {
     "L01_base_bandeja": "E01_base_bandeja", "L02_base_tampa": "E02_base_tampa",
     "L03_alavanca_braco": "R03_alavanca_braco", "L04_mancal_externo": "R04_mancal_externo",
-    "L05_mancal_interno": "R05_mancal_interno", "L06_espacador_x2": "R06_espacador_x2",
+    "L05_mancal_interno": "R05_mancal_interno", "L06_bucha_interna": "R06_bucha_interna",
+    "L16_bucha_externa": "R16_bucha_externa",
     "L07_tampa_do_ima": "R07_tampa_do_ima", "L08_suporte_sensor": "R08_suporte_sensor",
     "L09_bloco_friccao": "R09_bloco_friccao", "L10_pastilha_friccao": "R10_pastilha_friccao",
     "L11_knob_friccao": "R11_knob_friccao", "L12_manopla": "R12_manopla",
@@ -39,7 +55,9 @@ ESQUERDA = {
 }
 
 
-def cor(name):
+def cor(name, link=None):
+    if link in COR_LINK:
+        return COR_LINK[link]
     k = name[:3]
     if k[0] in "LE":
         k = "R" + k[1:]
@@ -58,7 +76,7 @@ def _link(doc, parent, name, target, base=(0, 0, 0), rot=None):
         vo = lk.ViewObject
         vo.OverrideMaterial = True
         m = vo.ShapeAppearance[0]
-        m.DiffuseColor = cor(target.Name)
+        m.DiffuseColor = cor(target.Name, name)
         vo.ShapeAppearance = [m]
     return lk
 
@@ -133,8 +151,11 @@ def _unidade(doc, g, lado):
                 "05": "R05_mancal_interno", "08": "R08_suporte_sensor", "09": "R09_bloco_friccao",
                 "10": "R10_pastilha_friccao"}[n]
         _link(doc, cont, t + n, src(nome))
-    _link(doc, cont, t + "06a", src("R06_espacador_x2"), P("hub_X0 - spacer_T", "piv_Y", "piv_Z"), rot((0, 1, 0), 90))
-    _link(doc, cont, t + "06b", src("R06_espacador_x2"), P("hub_X1", "piv_Y", "piv_Z"), rot((0, 1, 0), 90))
+    _link(doc, cont, t + "06a", src("R06_bucha_interna"), P("hub_X0 - spacer_T", "piv_Y", "piv_Z"), rot((0, 1, 0), 90))
+    _link(doc, cont, t + "06b", src("R16_bucha_externa"), P("hub_X1", "piv_Y", "piv_Z"), rot((0, 1, 0), 90))
+    # rolamentos 6802 (2 no mancal externo, 1 no interno)
+    for i, x in enumerate(("brgR_x1 - brg_W", "brgR_x1 - 2 * brg_W", "brgL_x0")):
+        _link(doc, cont, f"M_C09_{t[-1]}{i}", gb("C09_rolamento_6802"), P(x, "piv_Y", "piv_Z"), rot((0, 1, 0), 90))
     _link(doc, cont, t + "07", src("R07_tampa_do_ima"), P(12, "piv_Y", "piv_Z"), rot((0, 1, 0), 90))
     _link(doc, cont, t + "11", src("R11_knob_friccao"), P("fric_X", "-base_D / 2 - 1", "piv_Z"), rot((1, 0, 0), 90))
 
@@ -197,6 +218,10 @@ def _unidade(doc, g, lado):
         # botões laterais: ombro (RB/LB, M16) e baixo (Menu/View, M12)
         for lat, kd, ke, alvo in (("ombro", "RB", "LB", "C02_botao_M16"), ("colar", "MENU", "VIEW", "C01_botao_M12")):
             no_manche(f"M_{alvo[:3]}_{ke if E else kd}", gb(alvo), MC.lateral_placement(lat))
+    # placa de console e luzes no topo da cabeça (mesmo lado +r nas duas unidades)
+    no_manche(t + "14", gb("R14_placa_console"), MC.console_placement())
+    for nome, x in MC.LUZES:
+        no_manche(f"M_{nome[:3]}_{'E' if E else 'D'}", gb(nome), MC.console_placement(x, 0, 0.3))
     # gatilho: gira em torno do eixo vertical (brake_px, brake_py) da manopla
     alvo = src("R17_gatilho")
     if alvo:

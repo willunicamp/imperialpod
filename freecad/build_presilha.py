@@ -11,8 +11,8 @@ YR = "(-base_D / 2)"                    # beirada da mesa = traseira da base
 C0, C1 = "(clamp_cx - clamp_cw / 2)", "(clamp_cx + clamp_cw / 2)"
 
 # furos M3 já existentes na bandeja que a placa reaproveita
-FUROS = [("brgL_x0 + brg_T / 2", "piv_Y - 25"), ("brgL_x0 + brg_T / 2", "piv_Y + 25"),
-         ("brgR_x1 - brg_T / 2", "piv_Y - 25"), ("brgR_x1 - brg_T / 2", "piv_Y + 25"),
+FUROS = [("brgL_x0 + brgL_T / 2", "piv_Y - 25"), ("brgL_x0 + brgL_T / 2", "piv_Y + 25"),
+         ("brgR_x1 - brgR_T / 2", "piv_Y - 25"), ("brgR_x1 - brgR_T / 2", "piv_Y + 25"),
          ("fric_X - 12", "-base_D / 2 + 12"), ("fric_X + 12", "-base_D / 2 + 12")]
 
 

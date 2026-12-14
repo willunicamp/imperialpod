@@ -18,7 +18,7 @@ import math
 import FreeCAD as App
 import Part
 import lib_pd as L
-from lib_pd import cyl
+from lib_pd import cyl, bx
 
 V = App.Vector
 G0 = 100.0             # x da face da alavanca (= grip_L): u = 0
@@ -47,20 +47,24 @@ CABO = [(0, 0, 17, 17, 6), (14, 0.5, 16.5, 18.5, 7), (50, 0.5, 16.5, 18.5, 7), (
         (99, 1.5, 17, 18, 7), (112, 4.5, 19, 18, 7.5), (118, 6, 20, 16.5, 7.5)]
 # cabeça: construída da FRENTE (bico) para TRÁS, em seções nos planos f = const:
 # (f, centro u, meia largura r, meia altura u, chanfro); termina no painel inclinado na traseira
-CABECA = [(66, 119, 13, 10, 4), (56, 124, 22, 17, 7), (42, 130, 27, 24, 9), (30, 135, 29, 30, 10)]
-PAINEL_CH = 10
+# v2 "império": cabeça em BLOCO - laterais planas e paralelas (meia largura r constante), bico largo e
+# reto, chanfros pequenos; o canto de baixo do lado do RB/LB (-r) leva chanfro maior (folga do botão).
+# chanfros por canto: (cima +r, baixo +r, baixo -r, cima -r)
+CABECA = [(66, 121, 31, 12, (3, 3, 8, 3)), (52, 127, 31, 19, (4, 4, 10, 4)), (30, 135, 31, 30, (5, 5, 10, 5))]
+PAINEL_CH = (5, 5, 10, 5)
 # bojo: a cabeça engorda logo atrás do painel para caber a base dos módulos dos analógicos (31 x 22 mm,
 # ~11 mm abaixo da face do painel), que ficam no canto de baixo do painel
 # A seção acompanha a forma natural da cabeça nessa profundidade e só cresce no canto de baixo do lado
 # do analógico (chanfro menor); o canto do lado do botão RB/LB fica como estava.
 # desl = (para cima, para +v); c = chanfros (cima+v, baixo+v, baixo-v, cima-v)
-PAINEL_BOJO = dict(w=-14, half=(32, 30), c=(10, 6, 10, 10), desl=(-1.5, 1.3))
+PAINEL_BOJO = dict(w=-14, half=(32, 31.3), c=(5, 4, 10, 5), desl=(-1.5, 0.3))
 PAINEL_GUIA = 4
 PLACA_T = 3
 # painel do polegar PARALELO ao final das costas do cabo (que inclinam ~17° para a frente): a borda de
 # baixo do painel continua a linha das costas, e o painel sobe por essa mesma direção
-PAINEL = dict(c=tuple(S(0, -1.4, 148.4)), n=tuple(D(0, -1, 0.32)), half=(32, 28), placa=(28, 25), placa_c=8)
-RESSALTO = {"M12": (10.5, 2.5), "stick": (14, 4.0), "hat": (12, 2.5)}
+PAINEL = dict(c=tuple(S(0, -1.4, 148.4)), n=tuple(D(0, -1, 0.32)), half=(32, 31), placa=(29, 28), placa_c=3)
+# ressaltos em volta dos comandos (raio, altura): removidos (altura 0) - painel liso, comandos direto na placa
+RESSALTO = {"M12": (10.5, 0), "stick": (14, 0), "hat": (12, 0)}
 PAINEL_DIR = {"RS": ("stick", 17, 12), "Y": ("M12", -9, 8.1), "A": ("M12", -9, -16.1),
               "X": ("M12", -21.1, -4), "B": ("M12", 3.1, -4)}
 PAINEL_ESQ = {"LS": ("stick", 17, 12), "DPAD": ("hat", -9, -8), "E1": ("M12", -14, 12), "E2": ("M12", 17, -14)}
@@ -68,8 +72,19 @@ PAINEL_ESQ = {"LS": ("stick", 17, 12), "DPAD": ("hat", -9, -8), "E1": ("M12", -1
 # (nerv: o toco nasce do cabo como um galho, com a base esticada para o lado da alavanca; None = cilindro)
 LATERAIS = {
     "ombro": dict(raiz=(-14, 0, 88), dir=(-0.643, -0.1, 0.766), L=26, R=12.5, furo="btn16_hole / 2", nerv=2.0),
-    "colar": dict(raiz=(-5, 8, 38), dir=(-0.5, 1, 0), L=14, R=10, furo="btn12_hole / 2", nerv=None),
+    "colar": dict(raiz=(-5, 8, 66), dir=(-0.5, 1, 0), L=14, R=10, furo="btn12_hole / 2", nerv=None),
 }
+# visual "imperial vintage" (sem mudar a posição de nenhum comando):
+#   frisos: sulcos octogonais em série no cabo (u0..u1, passo, largura, profundidade)
+#   junta:  sulcos em volta da cabeça, paralelos ao painel (profundidades w atrás do painel)
+#   grade:  fendas verticais no bico (posições r, faixa u, largura, profundidade)
+#   cinta:  anel saliente na base do cabo (u0..u1, saliência, chanfro)
+IMPERIAL = dict(
+    frisos=dict(u0=30, u1=72, passo=6, larg=2.0, prof=1.2),
+    junta=dict(w=(-20, -24), larg=1.5, prof=1.0, u_min=117),   # só na cabeça (u >= u_min)
+    grade=dict(r=(-18, -13.5, -9, -4.5, 0, 4.5, 9, 13.5, 18), u0=113, u1=129, larg=1.8, prof=2.5),
+    cinta=dict(u0=2, u1=10, sal=1.5, ch=0.7),
+)
 # gatilho: perfil (f, u) em volta do eixo (brake_py, grip_L - brake_px), largura em r
 GATILHO_ESPELHO = 74       # f -> 74 - f: o perfil abaixo é espelhado (côncavo para a frente)
 GATILHO = [(29, 113), (36, 115), (42, 111), (44, 102), (44, 94), (42, 87), (38, 83), (33, 84), (32, 88), (34, 95), (33, 102), (30, 107)]
@@ -143,7 +158,7 @@ def _secao_painel(w, encolhe=0.0, half=None, ch=None, desl=(0, 0)):
     P, a, v, n = frame()
     Q = P + n * w + (-a) * desl[0] + v * desl[1]
     ha, hv = half or PAINEL["half"]
-    c = PAINEL_CH - encolhe * 0.4 if ch is None else ch
+    c = tuple(x - encolhe * 0.4 for x in PAINEL_CH) if ch is None else ch
     return _poly([Q + (-a) * f + v * r for f, r in _oct(0, 0, ha - encolhe, hv - encolhe, c)])
 
 
@@ -198,12 +213,81 @@ def toco(nome):
     return corpo.fuse(topo).removeSplitter()
 
 
+def _maior_face(fatia):
+    ws = [w for w in fatia if w.isClosed()]
+    return max((Part.Face(w) for w in ws), key=lambda fc: fc.Area)
+
+
+def _anel_sulco(corpo, larg, prof):
+    """Cortador de um sulco em volta do corpo no plano z = 0 do referencial de `corpo` (já transformado):
+    laje de largura `larg` menos a seção do corpo recuada `prof` (cantos vivos, sem arredondar)."""
+    fc = _maior_face(corpo.slice(V(0, 0, 1), 0))
+    try:
+        dentro = fc.makeOffset2D(-prof, 2)          # cantos vivos
+    except Exception:
+        dentro = fc.makeOffset2D(-prof, 0)          # fallback (só no fundo do sulco, não aparece)
+    laje = Part.makeBox(600, 600, larg, V(-300, -300, -larg / 2))
+    nucleo = dentro.extrude(V(0, 0, larg + 2))
+    nucleo.translate(V(0, 0, -larg / 2 - 1))
+    return laje.cut(nucleo)
+
+
+def _ref_u(u):
+    """Placement com z = eixo do manche (u) e origem em u: transforma o corte de volta à manopla."""
+    return App.Placement(S(0, 0, u), App.Rotation(V(0, 0, 1), V(-1, 0, 0)))
+
+
+def estilo_imperial(f):
+    im = IMPERIAL
+    # frisos no cabo
+    fr = im["frisos"]
+    u = fr["u0"]
+    while u <= fr["u1"] + 1e-6:
+        pl = _ref_u(u)
+        c = _anel_sulco(f.transformGeometry(pl.inverse().toMatrix()), fr["larg"], fr["prof"])
+        c.Placement = pl
+        f = f.cut(c)
+        u += fr["passo"]
+    # junta em volta da cabeça, paralela ao painel
+    jt = im["junta"]
+    for w in jt["w"]:
+        pl = painel_placement(0, 0, w)
+        c = _anel_sulco(f.transformGeometry(pl.inverse().toMatrix()), jt["larg"], jt["prof"])
+        c.Placement = pl
+        c = c.common(Part.makeBox(600, 600, 600, V(G0 - jt["u_min"] - 600, -300, -300)))   # não risca o cabo
+        f = f.cut(c)
+    # grade no bico (face da frente da cabeça, plano f = CABECA[0][0])
+    gr = im["grade"]
+    fn = CABECA[0][0]
+    for r in gr["r"]:
+        f = f.cut(Part.makeBox(gr["u1"] - gr["u0"], gr["prof"] + 1, gr["larg"],
+                               S(r - gr["larg"] / 2, fn - gr["prof"], gr["u1"])))
+    return f
+
+
+def cinta():
+    """Anel saliente na base do cabo (octógono das seções do cabo, afastado `sal`), quinas chanfradas a 45°."""
+    ci = IMPERIAL["cinta"]
+    um = (ci["u0"] + ci["u1"]) / 2
+    (ua, fa, ra, ba, ca), (ub, fb, rb, bb, cb) = CABO[0], CABO[1]
+    t = (um - ua) / (ub - ua)
+    lerp = lambda x, y: x + (y - x) * t
+    d = ci["sal"]
+    fc, A, B, c = lerp(fa, fb), lerp(ra, rb) + d, lerp(ba, bb) + d, lerp(ca, cb) + d * (2 - 2 ** 0.5)
+    a = Part.Face(_secao_u(ci["u1"], fc, A, B, c)).extrude(V(ci["u1"] - ci["u0"], 0, 0))
+    try:
+        a = a.makeChamfer(ci["ch"], a.Edges)
+    except Exception:
+        pass
+    return a
+
+
 def forma():
     cabo = Part.makeLoft([_secao_u(*s) for s in CABO], True, False, False, 3)
     cabeca = Part.makeLoft(_secoes_cabeca(), True, False, False, 2)
     # funde uma peça por vez: a fusão múltipla + removeSplitter deixa o sólido inválido aqui
-    f = cabo
-    for p in [cabeca] + [toco(n) for n in LATERAIS]:
+    f = estilo_imperial(cabo.fuse(cabeca))
+    for p in [cinta()] + [toco(n) for n in LATERAIS]:
         f = f.fuse(p)
     # sem removeSplitter (ele deixa o sólido inválido nesta forma); fix() corrige a orientação das faces
     s0 = f.Solids[0].copy()
@@ -283,14 +367,52 @@ def painel(lado="R"):
     lay = PAINEL_DIR if lado == "R" else PAINEL_ESQ
     for k, (tipo, u, w) in lay.items():
         r, h = RESSALTO[tipo]
-        sk = L.sketch(b, f"ressalto_{k}_sk", "XY", (0, 0, PLACA_T - 0.5))      # ressalto octogonal
-        c8 = round(r * 0.586, 3)
+        if h <= 0:
+            continue
+        sk = L.sketch(b, f"ressalto_{k}_sk", "XY", (0, 0, PLACA_T - 0.5))      # ressalto quadrado (império)
+        c8 = round(r * (0.586 if tipo == "stick" else 0.3), 3)   # analógico: octógono (mostrador)
         L.octagon(sk, u - r, u + r, w - r, w + r, c8)
         L.extrude(b, f"ressalto_{k}", sk, h + 0.5)
     furos = {"stick": "ls_D / 2", "M12": "btn12_hole / 2", "hat": 6.5}
     for k, (tipo, u, w) in lay.items():
         cyl(b, f"furo_{k}", furos[tipo], 12, (u, w, -5), sub=True)
     return b
+
+
+# placa de console no topo da cabeça montada (lateral +r do manche, plana em r = 31), com 3 luzes
+# quadradas (vermelha, verde, azul) - podem ser LEDs de 5 mm quadrados; x local = f, y local = u, z = +r
+CONSOLE = dict(f=51, u=125, half=(12, 6.5), c=1.5, t=2.3, r0=30.7, luzes=(-7, 0, 7), luz=2.6, luz_h=3.2)
+LUZES = (("C06_luz_vermelha", -7), ("C07_luz_verde", 0), ("C08_luz_azul", 7))
+
+
+def console_placement(x=0.0, y=0.0, z=0.0):
+    c = CONSOLE
+    return App.Placement(S(c["r0"] + z, c["f"] + x, c["u"] + y), App.Rotation(V(0, 0, 1), 90))
+
+
+def placa_console():
+    c = CONSOLE
+    b = L.body("R14_placa_console")
+    hx, hy = c["half"]
+    sk = L.sketch(b, "placa", "XY", (0, 0, 0))
+    L.octagon(sk, -hx, hx, -hy, hy, c["c"])
+    L.extrude(b, "placa_pad", sk, c["t"])
+    for i, x in enumerate(c["luzes"]):
+        bx(b, f"janela_{i}", x - c["luz"] - 0.2, x + c["luz"] + 0.2, -c["luz"] - 0.2, c["luz"] + 0.2, -1, 5, sub=True)
+    # duas fendas de "ventilação" ao lado das luzes
+    for i, y in enumerate((-4.2, 4.2)):
+        bx(b, f"friso_{i}", -10.5, 10.5, y - 0.5, y + 0.5, c["t"] - 0.6, 5, sub=True)
+    return b
+
+
+def luzes():
+    c = CONSOLE
+    out = []
+    for nome, _ in LUZES:
+        b = L.body(nome)
+        bx(b, "lente", -c["luz"], c["luz"], -c["luz"], c["luz"], 0, c["luz_h"])
+        out.append(b)
+    return out
 
 
 def chapeu_dpad():
@@ -305,7 +427,7 @@ def chapeu_dpad():
 
 
 def build_all():
-    return [manche(), painel("R"), gatilho()]
+    return [manche(), painel("R"), gatilho(), placa_console()] + luzes()
 
 
 def build_esquerda():

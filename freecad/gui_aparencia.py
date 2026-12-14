@@ -15,5 +15,5 @@ def aplicar(doc):
             vo = o.ViewObject
             vo.OverrideMaterial = True
             m = vo.ShapeAppearance[0]
-            m.DiffuseColor = montagem.cor(o.LinkedObject.Name)
+            m.DiffuseColor = montagem.cor(o.LinkedObject.Name, o.Name)
             vo.ShapeAppearance = [m]

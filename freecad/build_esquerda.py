@@ -3,7 +3,7 @@ E00/E01/E02 (base, ver build_base), E13 (ponta, ver build_manopla), E25/E26 tamp
 E27 cruz do D-pad e as referências compradas C03 (analógico Hall), C04 (chave 5 vias), C05 (chave de modo)."""
 import FreeCAD as App
 import lib_pd as L
-from lib_pd import bx, cyl
+from lib_pd import bx, cyl, sketch, extrude, hexagon
 
 SX, SY, TOP = "stick_X", "stick_Y", "base_H"          # o botão Xbox fica onde a direita tem o analógico R
 PIV_Y, PIV_Z = f"({SY} + 14)", f"({TOP} + 7)"           # eixo da dobradiça da ignição
@@ -72,11 +72,16 @@ def ref_chave5():
 
 
 def ref_chave_modo():
-    """Referência: chave alavanca mini MTS-102 (rosca 6 mm). z = 0 no topo da tampa."""
+    """Referência: chave alavanca ON/OFF (foto do usuário): corpo 23 x 13,5, altura total 41,6, rosca
+    suposta 12 mm, porca sextavada por cima. z = 0 no topo da tampa; a alavanca vira para frente/trás (y)."""
     b = L.body("C05_chave_modo")
-    cyl(b, "bucha", 3, "6 + wall_T", (0, 0, "-wall_T"))
-    cyl(b, "alavanca", 1.3, 10, (0, 0, 6))
-    bx(b, "corpo", -4, 4, -6.5, 6.5, "-wall_T - 10", "-wall_T")
+    bx(b, "corpo", -6.75, 6.75, -11.5, 11.5, "-wall_T - 17", "-wall_T")
+    cyl(b, "bucha", "mode_D / 2 - 0.2", "wall_T + 9", (0, 0, "-wall_T"))
+    sk = sketch(b, "porca", "XY", (0, 0, 0))
+    hexagon(sk, 0, 0, 14)
+    extrude(b, "porca_pad", sk, 2.5)
+    cyl(b, "alavanca", 1.6, 13, (0, 0, 9))
+    cyl(b, "ponta", 2.6, 3, (0, 0, 22))
     return b
 
 
