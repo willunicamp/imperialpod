@@ -1,0 +1,8 @@
+# backups automáticos do FreeCAD
+*.FCBak
+*.FCStd1
+# Python
+__pycache__/
+*.pyc
+# capturas temporárias
+capturas/tmp/

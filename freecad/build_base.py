@@ -1,0 +1,158 @@
+"""Grupo 1 - base: R00_casca (auxiliar), R01_base_bandeja, R02_base_tampa.
+lado="E" gera as variantes da unidade esquerda (E00/E01/E02), ainda no referencial da direita;
+a montagem espelha em X."""
+import FreeCAD as App
+import lib_pd as L
+from lib_pd import bx, cyl, sphere, sketch, poly, extrude, rrect, rbox, corner_neg
+
+SIGNS = [(sx, sy) for sx in (-1, 1) for sy in (-1, 1)]
+
+
+def build_casca(lado="R"):
+    n = "R00_casca" if lado == "R" else "E00_casca"
+    b = L.body(n, n + " (auxiliar)")
+    # perfil lateral extrudado em X
+    sk = sketch(b, "perfil", "YZ", ("-base_W / 2", 0, 0))
+    poly(sk, [("-base_D / 2", 0), ("base_D / 2", 0), ("base_D / 2", "base_H_front"),
+              ("base_Y_slope", "base_H"), ("-base_D / 2", "base_H")])
+    extrude(b, "perfil_pad", sk, "base_W")
+    # cavidade interna (cantos com raio base_R - wall_T), aberta em cima
+    bx(b, "cav1", "-base_W / 2 + wall_T", "base_W / 2 - wall_T", "-base_D / 2 + base_R", "base_D / 2 - base_R",
+       "wall_T", "base_H + 20", sub=True)
+    bx(b, "cav2", "-base_W / 2 + base_R", "base_W / 2 - base_R", "-base_D / 2 + wall_T", "base_D / 2 - wall_T",
+       "wall_T", "base_H + 20", sub=True)
+    for i, (sx, sy) in enumerate(SIGNS):
+        cyl(b, f"cav_c{i}", "base_R - wall_T", "base_H + 20",
+            (f"{sx} * (base_W / 2 - base_R)", f"{sy} * (base_D / 2 - base_R)", "wall_T"), sub=True)
+    # teto (faixa entre o perfil externo e o perfil interno)
+    sk = sketch(b, "teto", "YZ", ("-base_W / 2", 0, 0))
+    poly(sk, [("-base_D / 2", "base_H"), ("base_Y_slope", "base_H"), ("base_D / 2", "base_H_front"),
+              ("base_D / 2", "roof_zf"), ("roof_yi", "base_H - wall_T"), ("-base_D / 2", "base_H - wall_T")])
+    extrude(b, "teto_pad", sk, "base_W")
+    # colunas dos parafusos da tampa (aparadas pelo perfil logo abaixo)
+    for i, (sx, sy) in enumerate(SIGNS):
+        cyl(b, f"coluna{i}", "boss_R", "base_H + 20", (f"{sx} * corner_XY", f"{sy} * corner_XY", "wall_T"))
+    sk = sketch(b, "acima", "YZ", (0, 0, 0))
+    poly(sk, [("-base_D / 2 - 10", "base_H"), ("base_Y_slope", "base_H"), ("base_D / 2", "base_H_front"),
+              ("base_D / 2 + 10", "base_H_front"), ("base_D / 2 + 10", "base_H + 50"), ("-base_D / 2 - 10", "base_H + 50")])
+    extrude(b, "acima_pocket", sk, None, sub=True, sym=True, through=True)
+    # cantos verticais arredondados
+    sk = sketch(b, "cantos", "XY", (0, 0, "base_H / 2"))
+    for sx, sy in SIGNS:
+        corner_neg(sk, f"{sx} * (base_W / 2 - base_R)", f"{sy} * (base_D / 2 - base_R)", "base_R", sx, sy)
+    extrude(b, "cantos_pocket", sk, None, sub=True, sym=True, through=True)
+    L.DOC.recompute()
+    # chanfro na borda do topo plano
+    last = b.Tip
+    H = L.val("base_H")
+    top = [f for f in last.Shape.Faces if abs(f.normalAt(0, 0).z - 1) < 1e-6 and abs(f.CenterOfMass.z - H) < 1e-6]
+    names = L.edges_where(last.Shape, lambda e: any(e.isSame(t) for t in top[0].Edges))
+    ch = L._new(b, "PartDesign::Chamfer", "chanfro_topo")
+    ch.Base = (last, names)
+    L.setp(ch, "Size", "base_chamfer")
+    # furos-guia M3 da tampa (atravessam o topo, como no script)
+    for i, (sx, sy) in enumerate(SIGNS):
+        cyl(b, f"furo_tampa{i}", 1.25, 80, (f"{sx} * corner_XY", f"{sy} * corner_XY", "split_Z"), sub=True)
+    # recortes nas paredes
+    cyl(b, "furo_friccao", 3.6, 20, ("fric_X", "-base_D / 2 - 5", "piv_Z"), (0, 1, 0), sub=True)
+    if lado == "R":                       # Pro Micro só na direita
+        bx(b, "usb", -63, -47, "-base_D / 2 - 5", "-base_D / 2 + 5", 4, 16, sub=True)
+        cyl(b, "reset", 2, 20, (-30, "-base_D / 2 - 5", 24), (0, 1, 0), sub=True)
+    bx(b, "keystone", "-base_W / 2 - 5", "-base_W / 2 + 5", -28.3, -11.7, 24, 40.6, sub=True)
+    b.Visibility = False
+    return b
+
+
+def build_bandeja(casca, lado="R"):
+    b = L.body("R01_base_bandeja" if lado == "R" else "E01_base_bandeja")
+    b.BaseFeature = casca
+    bx(b, "corte_tampa", -200, 200, -200, 200, "split_Z", 200, sub=True)
+    for i, (sx, sy) in enumerate(SIGNS):
+        p = (f"{sx} * corner_XY", f"{sy} * corner_XY")
+        cyl(b, f"furo{i}", 1.7, 30, (*p, -1), sub=True)
+        cyl(b, f"rebaixo{i}", 3.2, 3, (*p, -0.01), sub=True)
+    # lábio de alinhamento
+    sk = sketch(b, "labio", "XY", (0, 0, "split_Z"))
+    rrect(sk, "base_W / 2 - wall_T - clr_lip", "base_D / 2 - wall_T - clr_lip", "base_R - wall_T - clr_lip")
+    rrect(sk, "base_W / 2 - wall_T - clr_lip - lip_t", "base_D / 2 - wall_T - clr_lip - lip_t",
+          "base_R - wall_T - clr_lip - lip_t")
+    extrude(b, "labio_pad", sk, "lip_H")
+    # correção v1.1: anel que liga o lábio à parede (abaixo da divisão)
+    sk = sketch(b, "apoio_labio", "XY", (0, 0, "split_Z - lip_sup_H"))
+    rrect(sk, "base_W / 2 - wall_T + 0.2", "base_D / 2 - wall_T + 0.2", "base_R - wall_T + 0.2")
+    rrect(sk, "base_W / 2 - wall_T - clr_lip - lip_t", "base_D / 2 - wall_T - clr_lip - lip_t",
+          "base_R - wall_T - clr_lip - lip_t")
+    extrude(b, "apoio_labio_pad", sk, "lip_sup_H")
+    for i, (sx, sy) in enumerate(SIGNS):
+        cyl(b, f"labio_canto{i}", 5, "lip_H + 1", (f"{sx} * corner_XY", f"{sy} * corner_XY", "split_Z"), sub=True)
+    # furos: mancais, bloco de fricção, suporte do sensor
+    holes = []
+    for xe in ("brgL_x0 + brg_T / 2", "brgR_x1 - brg_T / 2"):
+        for y in ("piv_Y - 25", "piv_Y + 25"):
+            holes.append((xe, y))
+    holes += [("fric_X - 12", "-base_D / 2 + 12"), ("fric_X + 12", "-base_D / 2 + 12"), (-8, "piv_Y")]
+    for i, (x, y) in enumerate(holes):
+        cyl(b, f"fix{i}", 1.7, 10, (x, y, -1), sub=True)
+        cyl(b, f"fix_reb{i}", 3.2, 1.8, (x, y, -0.01), sub=True)
+    # poste da mola
+    bx(b, "poste_mola", 30, 36, 26, 34, "wall_T", 21)
+    cyl(b, "poste_furo", 1.8, 10, (28, 30, 16), (1, 0, 0), sub=True)
+    if lado == "R":
+        # berço do Pro Micro
+        for i, x0 in enumerate((-65.7, -45.8)):
+            bx(b, f"promicro{i}", x0, x0 + 1.5, -81, -46, "wall_T", "wall_T + 5")
+        bx(b, "promicro_fundo", -65.7, -44.3, -46, -44.5, "wall_T", "wall_T + 5")
+    else:
+        # colunas M2 da plaquinha perfurada (MCP23017 + ADS1115 + MOSFET do motor), furos a 44 x 42
+        for i, (x, y) in enumerate(((-72, -78), (-28, -78), (-72, -36), (-28, -36))):
+            cyl(b, f"coluna_pcb{i}", 3, 5, (x, y, "wall_T"))
+            cyl(b, f"furo_pcb{i}", 0.9, 6, (x, y, "wall_T + 0.5"), sub=True)
+    # rebaixos dos pés
+    for i, (sx, sy) in enumerate(SIGNS):
+        cyl(b, f"pe{i}", "feet_D / 2", 1, (f"{sx} * feet_XY", f"{sy} * feet_XY", -0.01), sub=True)
+    return b
+
+
+def build_tampa(casca, lado="R"):
+    b = L.body("R02_base_tampa" if lado == "R" else "E02_base_tampa")
+    b.BaseFeature = casca
+    bx(b, "corte_bandeja", -200, 200, -200, 200, -1, "split_Z", sub=True)
+    # fenda da alavanca (calculada pelo curso; ver atualizar_fenda)
+    bx(b, "fenda_reforco", "arm_X0 - slot_mx - 3", "arm_X1 + slot_mx + 3", "slot_Y0 - 3", "slot_Y1 + 3",
+       "base_H - wall_T - 3", "base_H - 0.5")
+    bx(b, "fenda", "arm_X0 - slot_mx", "arm_X1 + slot_mx", "slot_Y0", "slot_Y1", 40, 80, sub=True)
+    if lado == "R" and False:             # v2: analógico R e Menu foram para a manopla
+        # analógico R
+        cyl(b, "analogico", "stick_D / 2", 20, ("stick_X", "stick_Y", "base_H - 10"), sub=True)
+        k = 0
+        for dx in (-1, 1):
+            for dy in (-1, 1):
+                p = (f"stick_X + {dx} * stick_pitch / 2", f"stick_Y + {dy} * stick_pitch / 2")
+                cyl(b, f"analog_col{k}", 3, 6, (*p, "base_H - wall_T - 6"))
+                cyl(b, f"analog_furo{k}", 1.1, 7, (*p, "base_H - wall_T - 6.5"), sub=True)
+                k += 1
+        cyl(b, "menu", "menu_D / 2", 20, ("menu_X", "menu_Y", "base_H - 10"), sub=True)
+    else:
+        # botão Xbox (M16 vermelho) sob a tampa de ignição, no lugar do analógico R
+        cyl(b, "guia", "btn16_hole / 2", 20, ("stick_X", "stick_Y", "base_H - 10"), sub=True)
+        for i, dx in enumerate((-14.25, 14.25)):        # parafusos M3 da moldura da ignição
+            cyl(b, f"ign_furo{i}", 1.25, 10, (f"stick_X + {dx}", "stick_Y - 15.5", "base_H - 8"), sub=True)
+        # chave de modo (v2: o View foi para a manopla)
+        cyl(b, "modo", "mode_D / 2", 20, ("mode_X", "mode_Y", "base_H - 10"), sub=True)
+    # frisos
+    for i, y in enumerate((-70, 5)):
+        bx(b, f"friso{i}", "-base_W / 2 + 6", -5, y, y + 1, "base_H - 0.6", "base_H + 1", sub=True)
+    bx(b, "friso_v", -6, -5, -70, 6, "base_H - 0.6", "base_H + 1", sub=True)
+    # rebites
+    for i, x in enumerate(range(-75, 80, 15)):
+        sphere(b, f"rebite_a{i}", 1.6, (x, -78, "base_H"))
+    for i, x in enumerate((-75, -60, -45, -30, -15)):
+        sphere(b, f"rebite_b{i}", 1.6, (x, 10, "base_H"))
+    # grelha decorativa na rampa
+    tz = "(base_H - (50 - base_Y_slope) * (base_H - base_H_front) / (base_D / 2 - base_Y_slope))"
+    for i in range(6):
+        x = -62 + i * 9
+        rbox(b, f"grelha{i}", 4, 36, 6.8,
+             (x, "50 - 18 * cos(slope_ang) - 0.8 * sin(slope_ang)", f"{tz} + 18 * sin(slope_ang) - 0.8 * cos(slope_ang)"),
+             (1, 0, 0), "-slope_ang", sub=True)
+    return b

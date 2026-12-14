@@ -1,0 +1,82 @@
+# Projeto: Controle Pod Racer (PC / Steam) — briefing para modelagem no FreeCAD
+
+> **Versão 2 (em desenvolvimento)**, copiada da v1 em 14/12/2026. A v1 congelada está em `/home/will/workspace/anakin`.
+
+Este documento resume todas as decisões tomadas até agora. A referência geométrica exata da unidade direita está em `referencia/right_unit.py` (CadQuery) e em `referencia/unidade_direita_montagem.step`. As imagens `preview_*.png` mostram como ela ficou.
+
+## 1. Objetivo
+Controle de duas alavancas no estilo pod racer, inspirado no pod do Anakin (Episódio I), mas com **design original** (sem copiar peças do filme). Uso principal: Star Wars Galactic Racer (Steam). Uso secundário: jogos de corrida em geral.
+
+## 2. Eletrônica (já decidida)
+- **Arduino Pro Micro (ATmega32U4)** com a biblioteca **ArduinoXInput** (dmadison). O PC enxerga um **controle de Xbox 360**, então a vibração funciona nativamente. O Galactic Racer não permite remapear controles, por isso o modo Xbox é obrigatório.
+- **Alavancas:** sensor magnético **AS5600** (I²C, 12 bits) + ímã diametral 6×2,5 mm na ponta do eixo. Como os dois AS5600 têm o mesmo endereço, usar um multiplexador **TCA9548A**.
+- **Botões:** um **MCP23017** em cada base (I²C).
+- **Analógicos:** módulos com sensor **Hall**.
+- **Freios analógicos (um em cada manopla):** sensor Hall linear **SS49E** (TO-92S) + ímã de neodímio **axial Ø4×2 mm** na cauda da manete, com capacitor de 100 nF entre 5 V e GND perto do sensor. O da direita vai no pino **A0** do Pro Micro; o da esquerda vai no ADS1115 da base esquerda. Calibração de mínimo/máximo no firmware.
+- **Analógicos dos polegares:** o L fica na ponta da manopla esquerda e o R no topo da base direita. A base esquerda tem um **ADS1115** (ADC I²C de 4 canais) que lê o analógico L (X, Y) e o freio esquerdo, para não gastar fios no cabo. O analógico R vai em A1/A2 do Pro Micro.
+- **Cabo RJ45 entre as bases (8 vias):** 5 V, GND, GND, SDA, SCL, PWM do motor forte (o MOSFET fica na base esquerda) e 2 vias livres.
+- **Vibração:** motores ERM (reposição de controle Xbox), o forte na manopla esquerda e o leve na direita. Cada um acionado por MOSFET de nível lógico (AO3400) com diodo 1N4148, nos pinos PWM 9 e 10.
+- **Ligação entre as bases:** cabo RJ45 (keystone na parede interna de cada base).
+- **Reset:** botão escondido ligando RST ao GND, necessário para fazer upload com o XInput.
+
+## 3. Modos do firmware (chave na base esquerda)
+| Modo | Alavancas | Freios | Analógico L |
+|---|---|---|---|
+| Pod | média das duas → RT; diferença → analógico L, eixo X | freio esquerdo → LT; freio direito → RT (vale o maior entre alavancas e freio) | o analógico físico soma com a direção das alavancas |
+| Corrida | esquerda → LT, direita → RT | cada freio soma no gatilho do seu lado (vale o maior) | analógico físico |
+
+Em todos os modos, todo controle do Xbox 360 tem uma entrada física:
+
+| Xbox | Onde |
+|---|---|
+| A, B, X, Y | ponta direita: Y B na diagonal de cima, X A na face do jogador (metálicos M12) |
+| RB | ponta direita, diagonal de baixo (plástico M16, o antigo "boost") |
+| LB | ponta esquerda, diagonal de baixo (plástico M16) |
+| LT, RT | freios esquerdo/direito e alavancas (ver tabela acima) |
+| Analógico L + L3 | ponta esquerda, torre na diagonal de cima |
+| Analógico R + R3 | topo da base direita |
+| D-pad | ponta esquerda, cruz sobre chave de 5 vias na face do jogador (o clique central fica livre, ex.: segunda função) |
+| View (Select) | topo da base esquerda (metálico M12) |
+| Menu (Start) | topo da base direita (metálico M12) |
+| Xbox (Home) | topo da base esquerda, botão M16 vermelho sob a tampa de ignição |
+
+## 4. Distribuição dos botões
+- **Manopla esquerda:** polegar no analógico L + L3 (torre na diagonal de cima), no D-pad (face do jogador) e no LB (diagonal de baixo); **indicador + médio no freio esquerdo (LT)**; motor forte dentro.
+- **Manopla direita:** polegar em A/B/X/Y em duas fileiras (Y B em cima, X A embaixo) e no RB (diagonal de baixo); **indicador + médio no freio direito (RT)**; motor leve dentro.
+- **Base esquerda:** botão Xbox (M16 vermelho) sob tampa basculante de "ignição", View (M12), chave de modo Pod/Corrida (alavanca mini MTS-102), knob de fricção.
+- **Base direita:** analógico R + R3 (câmera), Menu, reset escondido, knob de fricção, Pro Micro.
+
+## 5. Mecânica (unidade direita, já modelada; a esquerda é espelhada em X)
+- **Eixos:** X lateral (+X = lado de fora), Y frente (+Y = longe do jogador), Z para cima. Medidas em mm.
+- **Base:** 170 × 170 mm, altura 60 atrás e 35 na frente; topo plano até y=15, depois uma rampa até a frente. Parede de 2,4 mm. Dividida em **bandeja** (z 0–12) e **tampa** (z>12), com lábio de alinhamento e 4 parafusos M3 nos cantos (±76, ±76).
+- **Eixo da alavanca:** paralelo a X, em (y=−40, z=34). Usa **2 rolamentos 608ZZ** (alojamento Ø22,2 × 7,2) em mancais separados (x 20–29 e 61–70). Parafuso M8×65 fixo no cubo por aperto. Espaçadores Ø12 × 2,8 encostam só na pista interna. Na ponta, uma tampa rosqueada leva o ímã, a cerca de 1 mm do AS5600, que fica num suporte com ajuste por rasgo.
+- **Alavanca (uma peça só, em PETG):** cubo R18 (x 30–60) + braço (x 30–52) com curva para frente + cabeça R20 com encaixe Ø22,4 para a manopla. Tem uma orelha de mola a 45° para baixo e para frente. Impressa deitada na face x=30.
+- **Curso:** 10° para trás (repouso) até 50° para frente. A própria fenda da tampa faz o batente.
+- **Retorno:** mola de tração presa num poste na bandeja.
+- **Fricção ajustável:** knob atrás da base → M6 → pastilha côncava (R18,3) contra o cubo. Com a fricção solta a alavanca funciona como pedal; com ela apertada, fica parada onde você soltar.
+- **Manopla:** Ø34 com anéis (núcleo Ø31) × 100 mm úteis, furo interno Ø22 para fiação e motor. Espigões Ø22 nas duas pontas, travados por parafuso M3 radial. Impressa em pé.
+- **Ponta da manopla (R13):** prisma octogonal coaxial à manopla, 52 mm entre faces (apótema 26) × 66 mm, arestas R1,5. Aberta na ponta e fechada por uma tampa octogonal (R14) com 2 parafusos M3 autoatarraxantes. **Botões comprados:** ABXY são os metálicos 12 mm cabeça alta (rosca M12×0,75, furo Ø12,3, cabeça Ø16, corpo 20 mm); Y e B na diagonal de cima do lado do jogador, X e A na face do jogador logo abaixo, a fileira de baixo deslocada 11,5 mm para os corpos não se cruzarem por dentro (folga de 0,5 mm). O RB é o plástico M16 (furo Ø16,2, aro Ø19, porca 19 mm) na diagonal de baixo. Os apoios dos parafusos da tampa da ponta têm 9 mm (M3×8).
+- **Freio (R17 manete + R18 suporte):** manete curta tipo freio de bicicleta para 2 dedos, na frente da manopla. Eixo vertical num garfo (R18) parafusado por dentro na face frontal da caixa do polegar (2× M3×10); pino M3×20. Manete com aparência de gatilho (pá de 20 mm de altura fora do suporte, face côncava para 2 dedos, ponta em gancho e bordas arredondadas R2), com 60 mm até a ponta e a face de trás a ~18 mm dos anéis da manopla, centrada na altura do eixo da manopla (cabe na face lateral do octógono, parafusos a ±6 mm), curso de 15° (batente na parede externa do suporte). Retorno por mola de compressão Ø4 × 10–12 mm (de caneta). O ímã na cauda se afasta ~3 mm do SS49E, que fica num bolso do suporte atrás de uma parede de 1,5 mm; os fios entram na caixa por uma janela na parede.
+- **Presilha de mesa (R19–R22):** sargento em C sob o lado da alavanca. A placa de 6 mm fica entre a bandeja e a mesa e usa os 6 parafusos M3 dos mancais e do bloco de fricção (agora M3×12), então a força da alavanca vai direto para a presilha. A traseira da base fica rente à beirada da mesa; o C desce pela beirada e um M8×60 (porca embutida no mordente, manípulo R20 na cabeça, sapata R21 com borracha na ponta) aperta por baixo. Mesas de 12 a 40 mm (`desk_min`/`desk_max`). Três calços R22 de 6 mm nos outros pés mantêm a base nivelada; sem pés de borracha, ou com a mesma borracha sob a placa e os calços. Imprimir a R19 de lado (face x na mesa), em PETG.
+- **Unidade esquerda (L01–L27):** espelho da direita em X (o arquivo modela tudo no referencial da direita e as peças L são `Part::Mirroring`; a montagem fica em x = −`unit_dx`, 350 mm entre os centros). Diferenças:
+  - **Base (L01/L02):** sem Pro Micro, USB e reset; 4 colunas M2 para uma plaquinha perfurada (MCP23017 + ADS1115 + MOSFET do motor). No topo, o botão Xbox M16 no lugar do analógico R, o View M12 no lugar do Menu e a chave de modo (furo Ø6,2).
+  - **Ignição (L25 moldura + L26 tampa):** moldura parafusada com 2× M3×10, tampa basculante com pino Ø2 (arame ou prego) que abre para trás até ~100°; aba na frente para levantar com o dedo.
+  - **Ponta (L13):** mesma ponta octogonal com uma torre Ø30 na diagonal de cima para o analógico L (furo Ø22, colunas M2 para uma plaquinha 31×22 com o módulo Hall), recorte em cruz na face do jogador para a cruz L27 sobre uma chave de 5 vias 10×10 (plaquinha 28×16 em 2 colunas M2) e o LB M16 na diagonal de baixo.
+  - **Freio esquerdo (L17/L18):** espelho do direito, vai para LT.
+  - Analógico e chave de 5 vias com medidas genéricas na planilha (`ls_*`, `dpad_*`): conferir quando as peças chegarem.
+- **Mão do usuário:** 20 cm (do pulso à ponta do dedo médio).
+
+## 6. Regras de fabricação
+- **Impressora:** Bambu Lab A1 (mesa 256 × 256 × 256), bico 0,4.
+- **Peças:** de **encaixe ou parafusadas**, para economizar filamento. Folgas de 0,2 a 0,4 mm.
+- **Cor:** imprimir em **uma cor**. AMS só para detalhes pequenos.
+- **Materiais:** PETG nas peças mecânicas (alavanca, mancais, fricção, sensor); PLA na carcaça.
+- **Orientação:** pensar na orientação de cada peça para evitar suporte sempre que possível.
+
+## 7. Pendências / próximos passos
+1. ~~Recriar a unidade direita no FreeCAD, de forma paramétrica~~ — feito (`ControlePod.FCStd`, scripts em `freecad/`), incluindo o freio R17/R18.
+1b. Testar o freio impresso: se o SS49E saturar em repouso (leitura travada perto de 4,2 V), afastar o ímã (bolso mais fundo) ou usar um ímã mais fraco.
+2. Confirmar as medidas reais do módulo de analógico Hall e da placa AS5600 antes de fixar os furos (hoje estão genéricos).
+3. ~~Modelar a unidade esquerda~~ — feito (L01–L27). Falta conferir o analógico Hall e a chave de 5 vias reais (sugestão de compra: módulo analógico Hall de reposição de controle e chave de navegação 5 vias 10×10 THT), além do ADS1115.
+4. Passada estética "pod racer": chapas sobrepostas, recortes no braço e uma caixa do polegar menos cúbica.
+5. Esquema elétrico e firmware XInput, seguindo as tabelas da seção 3 (freio direito em A0 → RT, freio esquerdo no ADS1115 → LT, valendo o maior entre freio e alavanca).
