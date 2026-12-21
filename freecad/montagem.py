@@ -23,7 +23,7 @@ COLORS = {
     # v2 - paleta "império" no manche: preto, cinza, detalhes em vermelho/verde/azul
     "R14": (0.50, 0.51, 0.53), "C06": (0.90, 0.12, 0.10), "C07": (0.15, 0.80, 0.30), "C08": (0.15, 0.40, 0.95),
 }
-COLORS.update({"R12": (0.06, 0.06, 0.07), "R31": (0.06, 0.06, 0.07), "R13": (0.45, 0.46, 0.48), "R17": (0.75, 0.10, 0.10),
+COLORS.update({"R12": (0.06, 0.06, 0.07), "R31": (0.06, 0.06, 0.07), "R32": (0.36, 0.37, 0.39), "R13": (0.45, 0.46, 0.48), "R17": (0.75, 0.10, 0.10),
                "C01": (0.62, 0.63, 0.66), "C03": (0.08, 0.08, 0.09), "R27": (0.30, 0.31, 0.33)})
 # v2 - paleta "império" no conjunto todo: preto e cinzas, acentos vermelho/verde/azul
 _PRETO, _GRAFITE, _CINZA, _CINZA_CL, _METAL = (0.06, 0.06, 0.07), (0.17, 0.18, 0.19), (0.36, 0.37, 0.39), \
@@ -223,6 +223,8 @@ def _unidade(doc, g, lado):
     no_manche(t + "14", gb("R14_placa_console"), MC.console_placement())
     for nome, x in MC.LUZES:
         no_manche(f"M_{nome[:3]}_{'E' if E else 'D'}", gb(nome), MC.console_placement(x, 0, 0.3))
+    if not E:                                             # luva do motor fraco, só no manche direito
+        no_manche(t + "32", gb("R32_luva_motor"), MC.luva_placement())
     # gatilho: gira em torno do eixo vertical (brake_px, brake_py) da manopla
     alvo = src("R17_gatilho")
     if alvo:

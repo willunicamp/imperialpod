@@ -74,8 +74,13 @@ Em todos os modos, todo controle do Xbox 360 tem uma entrada física:
     de 6,7 para 3,2 mm, cerca de 100 a 530 G (estimativa para ímã N35), uns 0,6 V de variação. O SS49E desliza num
     bolso da metade de baixo, com a face marcada para o ímã e 0,8 mm de plástico na frente. Batentes: 0° e cerca de 15,7°.
   - Painel do polegar (R13/E13): fecha a abertura da cabeça com 3 parafusos M3 × 10 (o 4º canto é do analógico).
-  - Fios: Ø10 pelo espigão e uma janela sob a placa de console para os LEDs.
-  - Posição prevista (u = distância da face da alavanca): motor em u 14–46, ADS1115 em u 47–75, MCP23017 em u 76–102.
+  - Fios: canto livre ao lado do motor, Ø10 pelo espigão e um recorte Ø9 no espigão alinhado com o furo Ø8 do braço; dali
+    descem por trás do braço, presos com abraçadeiras nas 3 fendas. Passe os 6 fios **antes** de pôr o conector (o JST
+    não passa no furo). Uma janela sob a placa de console leva os fios dos LEDs.
+  - Suportes (u = distância da face da alavanca): motor em u 19–51, em duas nervuras com berço Ø20 (o motor fraco, Ø14,
+    leva a luva **R32**, só na direita); na metade de cima, ADS1115 em u 54–82 (desliza no trilho) e MCP23017 em u 83–109
+    (encaixa a borda da frente, gira e leva um pingo de cola quente atrás). Medidas do motor e das placas são genéricas.
+  - Trava no braço: a ponta de um M3 × 12 entra num rebaixo do espigão, para o manche não girar nem sair.
 - **Mão do usuário:** 20 cm (do pulso à ponta do dedo médio).
 
 ## 6. Regras de fabricação
@@ -91,6 +96,6 @@ Em todos os modos, todo controle do Xbox 360 tem uma entrada física:
 2. Confirmar as medidas reais do módulo de analógico Hall e da placa AS5600 antes de fixar os furos (hoje estão genéricos).
 3. ~~Modelar a unidade esquerda~~ — feito (L01–L27). Falta conferir o analógico Hall e a chave de 5 vias reais (sugestão de compra: módulo analógico Hall de reposição de controle e chave de navegação 5 vias 10×10 THT), além do ADS1115.
 4. Passada estética "pod racer": chapas sobrepostas, recortes no braço e uma caixa do polegar menos cúbica.
-4b. Manche da v2: ~~esvaziar e dividir em metades~~ — feito. Gatilho por dentro (ímã, SS49E, mola e batentes) — feito. Falta: suportes do
-   motor e das placas; passagem dos fios do espigão até o braço; exportar os STLs da v2.
+4b. Manche da v2: ~~esvaziar e dividir em metades~~ — feito. Gatilho por dentro (ímã, SS49E, mola e batentes) — feito. Suportes do motor e
+   das placas e passagem dos fios — feito. Falta: conferir medidas reais, fixação da placa de console e exportar os STLs da v2.
 5. Esquema elétrico e firmware XInput, seguindo as tabelas da seção 3 (freio direito em A0 → RT, freio esquerdo no ADS1115 → LT, valendo o maior entre freio e alavanca).

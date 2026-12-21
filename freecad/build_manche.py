@@ -351,6 +351,55 @@ MOLA_G = (2.4, 3.0, 2.5)     # bolsos da mola 4 x 12: raio, profundidade na caud
 SENSOR = dict(pele=0.8, esp=1.8, larg=4.4, fundo=5.2, fios=2.0)   # SS49E (4 x 3 x 1,5): entra pela face do corte
 
 
+# suportes no cabo. Motor deitado no eixo u: forte (esquerda) direto no berço, fraco (direita) com a luva R32
+MOTOR = dict(f=2, u0=19, u1=51, D=20, D_fraco=14, folga=0.2, nervuras=((22, 25), (35, 38)), luva=18)
+CANAL = dict(f=9, r=7)       # canto livre nas nervuras do motor (f >= 9, |r| >= 7) para os 6 fios
+# placas deitadas na metade de cima. O ADS1115 desce entre os postes do MCP23017 e desliza no trilho até o batente;
+# o MCP23017 encaixa a borda da frente no rasgo e gira para dentro (atrás é aberto: um pingo de cola quente segura)
+PLACA_R = (6, 8.2)           # rasgo do trilho (placa de 1,6 mm); componentes para cima
+PLACAS = {"ADS1115": dict(f=(-7.8, 10.2), u=(54, 82), postes=((55, 57.5), (75, 77.5)), aba=True),
+          "MCP23017": dict(f=(-9, 12), u=(83, 109), postes=((85, 87.5), (102, 104.5)), aba=False)}
+SAIDA = dict(u=-12, r=-2, R=4.5)      # recorte do espigão alinhado com o furo de passagem do braço
+TRAVA = dict(u=-5, r=7.5)             # rebaixo no espigão para a ponta do M3 x 12 que trava o manche no braço
+
+
+def suportes():
+    """Nervuras do motor (duas metades) e postes com rasgo para as placas (metade de cima)."""
+    out = []
+    m, k = MOTOR, CANAL
+    vao = _cil(S(0, m["f"], m["u0"] - 1), V(-1, 0, 0), m["D"] / 2 + m["folga"], m["u1"] - m["u0"] + 2)
+    for u0, u1 in m["nervuras"]:
+        n = _bloco(-60, 60, -60, 60, u0, u1).cut(vao)
+        for r0, r1 in ((-60, -k["r"]), (k["r"], 60)):
+            n = n.cut(_bloco(r0, r1, k["f"], 60, u0 - 1, u1 + 1))
+        out.append(n)
+    for p in PLACAS.values():
+        f0, f1 = p["f"]
+        rasgo = _bloco(*PLACA_R, f0 - 0.2, f1 + 0.2, 0, 200)
+        for u0, u1 in p["postes"]:
+            tras = _bloco(0, 60, -20, f0 + 1, u0, u1).cut(rasgo)
+            out.append(tras if p["aba"] else tras.cut(_bloco(-1, PLACA_R[1], f0 - 0.2, 60, u0 - 1, u1 + 1)))
+            out.append(_bloco(0, 60, f1 - 1, 19, u0, u1).cut(rasgo))
+    f0, f1 = PLACAS["ADS1115"]["f"]                       # fim de curso das placas
+    out.append(_bloco(0, 60, f1 - 1, 19, 51.5, 53.8))
+    return out
+
+
+def luva_motor():
+    """Luva do motor fraco (direita): Ø do berço por fora, Ø do motor por dentro, com fenda para abraçar."""
+    b = L.body("R32_luva_motor")
+    m = MOTOR
+    cyl(b, "tubo", m["D"] / 2, m["luva"], (0, 0, 0))
+    cyl(b, "furo", m["D_fraco"] / 2 + 0.15, m["luva"] + 2, (0, 0, -1), sub=True)
+    bx(b, "fenda", 0, 15, -1.5, 1.5, -1, m["luva"] + 1, sub=True)
+    return b
+
+
+def luva_placement():
+    m = MOTOR
+    return App.Placement(S(0, m["f"], m["nervuras"][0][0] - 1), App.Rotation(V(0, 0, 1), V(-1, 0, 0)))
+
+
 def _bloco(r0, r1, f0, f1, u0, u1):
     return Part.makeBox(u1 - u0, f1 - f0, r1 - r0, S(r0, f0, u1))
 
@@ -400,6 +449,7 @@ def reforcos():
     out.append(_bloco(-60, 60, b["f0"], b["f1"], b["u0"], b["u1"]))
     b = APOIO                                        # em cima ele para antes das luzes do console
     out.append(_bloco(-60, b["r_cima"], b["f0"], b["f1"], b["u0"], b["u1"]))
+    out += suportes()
     return out
 
 
@@ -436,6 +486,9 @@ def furos():
     c = CONSOLE
     out.append(Part.makeBox(5.4, 19, 12, S(24, c["f"] - 9.5, c["u"] + 2.7)))
     out.append(_cil(S(0, 0, MIOLO_U + 2), V(1, 0, 0), FIO_R, MIOLO_U + 30))
+    q = SAIDA
+    out.append(_cil(S(q["r"], 0, q["u"]), V(0, -1, 0), q["R"], 15))
+    out.append(_cil(S(TRAVA["r"], 0, TRAVA["u"]), Z, 1.7, 10))
     return out
 
 
@@ -563,7 +616,7 @@ def chapeu_dpad():
 
 
 def build_all():
-    return manche() + [painel("R"), gatilho(), placa_console()] + luzes()
+    return manche() + [painel("R"), gatilho(), placa_console(), luva_motor()] + luzes()
 
 
 def build_esquerda():
