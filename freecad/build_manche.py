@@ -12,7 +12,9 @@ Partes, de baixo para cima no manche:
   apontando para cima/trás; cabeça em bloco com bico para a frente e o painel do polegar no alto,
   virado para trás; gatilho sob o bico, girando em torno do eixo r (= Z da manopla).
 
-ESTÁGIO: conceito de forma (sólido). Casca, divisão em metades, fixações e fios vêm depois.
+Casca oca dividida em duas metades no plano r = 0 (como uma empunhadura de pistola): R12 = lado -r (de baixo, com os
+botões laterais) e R31 = lado +r (de cima, com a placa de console). O espigão também é dividido: o encaixe do braço
+abraça as duas metades. O pino do gatilho fica preso entre elas; o painel fecha a abertura da cabeça.
 """
 import math
 import FreeCAD as App
@@ -57,7 +59,7 @@ PAINEL_CH = (5, 5, 10, 5)
 # A seção acompanha a forma natural da cabeça nessa profundidade e só cresce no canto de baixo do lado
 # do analógico (chanfro menor); o canto do lado do botão RB/LB fica como estava.
 # desl = (para cima, para +v); c = chanfros (cima+v, baixo+v, baixo-v, cima-v)
-PAINEL_BOJO = dict(w=-14, half=(32, 31.3), c=(5, 4, 10, 5), desl=(-1.5, 0.3))
+PAINEL_BOJO = dict(w=-14, half=(32.9, 31.3), c=(5, 4, 12.5, 5), desl=(-2.4, 0.3))
 PAINEL_GUIA = 4
 PLACA_T = 3
 # painel do polegar PARALELO ao final das costas do cabo (que inclinam ~17° para a frente): a borda de
@@ -65,9 +67,9 @@ PLACA_T = 3
 PAINEL = dict(c=tuple(S(0, -1.4, 148.4)), n=tuple(D(0, -1, 0.32)), half=(32, 31), placa=(29, 28), placa_c=3)
 # ressaltos em volta dos comandos (raio, altura): removidos (altura 0) - painel liso, comandos direto na placa
 RESSALTO = {"M12": (10.5, 0), "stick": (14, 0), "hat": (12, 0)}
-PAINEL_DIR = {"RS": ("stick", 17, 12), "Y": ("M12", -9, 8.1), "A": ("M12", -9, -16.1),
+PAINEL_DIR = {"RS": ("stick", 17, 13.2), "Y": ("M12", -9, 8.1), "A": ("M12", -9, -16.1),
               "X": ("M12", -21.1, -4), "B": ("M12", 3.1, -4)}
-PAINEL_ESQ = {"LS": ("stick", 17, 12), "DPAD": ("hat", -9, -8), "E1": ("M12", -14, 12), "E2": ("M12", 17, -14)}
+PAINEL_ESQ = {"LS": ("stick", 17, 13.2), "DPAD": ("hat", -9, -8), "E1": ("M12", -14, 12), "E2": ("M12", 17, -14)}
 # botões laterais: raiz (r, f, u), direção (r, f, u), comprimento do toco, raio, furo e alongamento da base
 # (nerv: o toco nasce do cabo como um galho, com a base esticada para o lado da alavanca; None = cilindro)
 LATERAIS = {
@@ -312,34 +314,126 @@ def forma_gatilho():
     return g.cut(furo)
 
 
-def manche():
-    base = L.DOC.getObject("R12_forma") or L.DOC.addObject("Part::Feature", "R12_forma")
-    base.Shape = forma()
-    base.Visibility = False
-    b = L.body("R12_manopla")
-    b.BaseFeature = base
-    cyl(b, "espigao", "spig_D / 2", 14.5, ("grip_L", 0, 0), (1, 0, 0))
+# --- casca e divisão em metades ---
+PAREDE = 2.8                 # cabo (os frisos tiram 1,2)
+PAREDE_CAB = 3.3             # cabeça (as juntas tiram 1,0)
+PORCA = {"ombro": 11.1, "colar": 8.3}      # raio livre da porca dentro dos tocos (M16 e M12)
+PAREDE_BOTAO = 2.4           # parede que o botão aperta
+PAREDE_BICO = 4.5            # frente do bico (a grade tira 2,5)
+ABERTURA = dict(half=(26.9, 25.5), c=4, borda=3.2)     # abertura atrás do painel e espessura da borda onde ele apoia
+PAINEL_PARAF = [(-25.5, 24.5), (-25.5, -24.5), (22, -24.5)]    # M3 x 10 do painel (pa, pv); o 4º canto é do analógico
+FIO_R = 5.0                  # passagem dos fios pelo espigão
+MIOLO_U = 13                 # abaixo disso o cabo é maciço (cinta e raiz do espigão)
+# parafusos M3 x 20 que unem as metades, ao longo de r, entrando por baixo (-r): (f, u, raio da torre)
+UNIAO = [(-12.5, 20, 3.8), (-12.5, 78, 3.8), (54, 135.2, 4.6), (34, 156, 4.6)]
+UNIAO_CABECA = -12.0         # r onde a cabeça do parafuso assenta
+PINO_L = 15.2                # meio comprimento do alojamento do pino do gatilho (pino de aço de 3 x 30)
+
+
+def cavidade():
+    w = PAREDE
+    cabo = Part.makeLoft([_secao_u(u, fc, A - w, B - w, c - 0.586 * w) for u, fc, A, B, c in CABO], True, False, False, 3)
+    cabo = cabo.common(Part.makeBox(300, 300, 300, V(G0 - MIOLO_U - 300, -150, -150)))
+    enc = lambda c: tuple(max(x - 0.586 * w, 0.8) for x in c)
+    (f0, u0, A0, B0, c0), (f1, u1, A1, B1, c1) = CABECA[0], CABECA[1]
+    t = PAREDE_BICO / (f0 - f1)
+    lerp = lambda x, y: x + (y - x) * t
+    secs = [(f0 - PAREDE_BICO, lerp(u0, u1), lerp(A0, A1), lerp(B0, B1), tuple(map(lerp, c0, c1)))] + CABECA[1:]
+    ws = [_secao_f(f, u, A - PAREDE_CAB, B - PAREDE_CAB, enc(c)) for f, u, A, B, c in secs]
+    b = PAINEL_BOJO
+    ws.append(_secao_painel(b["w"], half=(b["half"][0] - w, b["half"][1] - w), ch=enc(b["c"]), desl=b["desl"]))
+    ws.append(_secao_painel(-ABERTURA["borda"], half=(PAINEL["half"][0] - w - 0.3, PAINEL["half"][1] - w - 0.3), ch=enc(PAINEL_CH)))
+    cab = Part.makeLoft(ws, True, False, False, 2)
+    boca = Part.Face(_secao_painel(-ABERTURA["borda"] - 2, half=ABERTURA["half"], ch=ABERTURA["c"]))
+    boca = boca.extrude(frame()[3] * (ABERTURA["borda"] + 4))
+    return cabo, cab, boca
+
+
+def _cil(p, d, r, h):
+    return Part.makeCylinder(r, h, p, d)
+
+
+def reforcos():
+    """O que volta a ser cheio dentro da casca: torres dos parafusos, apoios do pino e do painel."""
+    Z = V(0, 0, 1)
+    out = [_cil(S(-60, f, u), Z, R, 120) for f, u, R in UNIAO]
+    px, py = pivo()
+    out += [_cil(V(px, py, z), Z, 4.5, 40) for z in (GATILHO_W / 2 + 0.4, -GATILHO_W / 2 - 0.4 - 40)]
+    n = frame()[3]
+    out += [_cil(painel_placement(a, v, -11).Base, n, 3.6, 11) for a, v in PAINEL_PARAF]
+    return out
+
+
+def furos():
+    Z = V(0, 0, 1)
+    out = []
+    for f, u, R in UNIAO:
+        out.append(_cil(S(UNIAO_CABECA - 60, f, u), Z, 3.1, 60))
+        out.append(_cil(S(UNIAO_CABECA - 1, f, u), Z, 1.7, 1 - UNIAO_CABECA))
+        out.append(_cil(S(-0.01, f, u), Z, 1.25, 10))
+    px, py = pivo()
+    out.append(_cil(V(px, py, -PINO_L), Z, 1.55, 2 * PINO_L))
+    n = frame()[3]
+    out += [_cil(painel_placement(a, v, -9).Base, n, 1.25, 10) for a, v in PAINEL_PARAF]
+    # botões laterais: furo até o oco do cabo
     for nome, bt in LATERAIS.items():
         S0, d, T = lateral(nome)
-        o = L._new(b, "PartDesign::SubtractiveCylinder", f"{nome}_furo")
-        o.MapMode = "Deactivated"
-        L.setp(o, "Radius", bt["furo"]); L.setp(o, "Height", 14)
-        o.Placement = App.Placement(T - d * 12, App.Rotation(V(0, 0, 1), d))
-    # fenda do gatilho sob o bico e furo do pino
+        out.append(_cil(T + d, -d, L.val(bt["furo"]), bt["L"] + 3))
+        out.append(_cil(T - d * PAREDE_BOTAO, -d, PORCA[nome], bt["L"] + 3 - PAREDE_BOTAO))      # espaço da porca
+    # painel: porcas M12 e módulo do analógico (31 x 22), que passam da abertura
+    for lay in (PAINEL_DIR, PAINEL_ESQ):
+        for tipo, a, v in lay.values():
+            if tipo == "M12":
+                out.append(_cil(painel_placement(a, v, -4).Base, n, 8.4, 5))
+            elif tipo == "stick":
+                # só a placa (31 x 22, no fundo) passa da abertura; o rasgo vai até a divisão para ela entrar
+                m = Part.makeBox(31.6, 11.3 + v + 0.1, 5.2, V(-15.8, -v - 0.1, -18.7))
+                m.Placement = painel_placement(a, v, altura(tipo))
+                out.append(m)
     fe = FENDA
-    o = L._new(b, "PartDesign::SubtractiveBox", "fenda_gatilho")
-    o.MapMode = "Deactivated"
-    L.setp(o, "Length", fe["u1"] - fe["u0"]); L.setp(o, "Width", fe["f1"] - fe["f0"]); L.setp(o, "Height", 2 * fe["r"])
-    o.Placement = App.Placement(S(-fe["r"], fe["f0"], fe["u1"]), App.Rotation())
-    px, py = pivo()
-    o = L._new(b, "PartDesign::SubtractiveCylinder", "furo_pino_gatilho")
-    o.MapMode = "Deactivated"
-    L.setp(o, "Radius", 1.5); L.setp(o, "Height", 2 * fe["r"] + 16)
-    o.Placement = App.Placement(V(px, py, -fe["r"] - 8), App.Rotation())
-    for f in b.Group:
-        if hasattr(f, "Refine"):
-            f.Refine = False
-    return b
+    out.append(Part.makeBox(fe["u1"] - fe["u0"], fe["f1"] - fe["f0"], 2 * fe["r"], S(-fe["r"], fe["f0"], fe["u1"])))
+    # fios dos LEDs do console e do braço
+    c = CONSOLE
+    out.append(Part.makeBox(5.4, 19, 12, S(24, c["f"] - 9.5, c["u"] + 2.7)))
+    out.append(_cil(S(0, 0, MIOLO_U + 2), V(1, 0, 0), FIO_R, MIOLO_U + 30))
+    return out
+
+
+def casca():
+    externo = forma()
+    f = externo
+    ref = reforcos()
+    for c in cavidade():                    # as torres saem da cavidade (somá-las depois marcaria a face externa)
+        for x in ref:
+            c = c.cut(x)
+        f = f.cut(c)
+    f = f.fuse(_cil(S(0, 0, 1), V(1, 0, 0), L.val("spig_D / 2"), 15.5))       # espigão (14,5 mm para fora)
+    for x in furos():
+        f = f.cut(x)
+    return f
+
+
+def metades():
+    f = casca()
+    cima = Part.makeBox(600, 600, 300, V(-300, -300, 0))
+    return f.cut(cima), f.common(cima)
+
+
+def manche():
+    out = []
+    for nome, sh in zip(("R12_manopla", "R31_manopla_cima"), metades()):
+        ss = sorted(sh.Solids, key=lambda x: -x.Volume)
+        if len(ss) > 1:
+            print("  ", nome, "pedaços soltos descartados:", [round(x.Volume, 2) for x in ss[1:]])
+        s0 = ss[0].copy()
+        s0.fix(1e-6, 1e-6, 1e-6)
+        base = L.DOC.getObject(nome[:3] + "_forma") or L.DOC.addObject("Part::Feature", nome[:3] + "_forma")
+        base.Shape = s0
+        base.Visibility = False
+        b = L.body(nome)
+        b.BaseFeature = base
+        out.append(b)
+    return out
 
 
 def gatilho():
@@ -376,6 +470,8 @@ def painel(lado="R"):
     furos = {"stick": "ls_D / 2", "M12": "btn12_hole / 2", "hat": 6.5}
     for k, (tipo, u, w) in lay.items():
         cyl(b, f"furo_{k}", furos[tipo], 12, (u, w, -5), sub=True)
+    for i, (u, w) in enumerate(PAINEL_PARAF):                    # M3 x 10 no apoio da cabeça
+        cyl(b, f"fixacao_{i}", 1.7, 12, (u, w, -5), sub=True)
     return b
 
 
@@ -427,7 +523,7 @@ def chapeu_dpad():
 
 
 def build_all():
-    return [manche(), painel("R"), gatilho(), placa_console()] + luzes()
+    return manche() + [painel("R"), gatilho(), placa_console()] + luzes()
 
 
 def build_esquerda():

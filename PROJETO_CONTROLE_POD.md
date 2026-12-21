@@ -64,6 +64,15 @@ Em todos os modos, todo controle do Xbox 360 tem uma entrada física:
   - **Ponta (L13):** mesma ponta octogonal com uma torre Ø30 na diagonal de cima para o analógico L (furo Ø22, colunas M2 para uma plaquinha 31×22 com o módulo Hall), recorte em cruz na face do jogador para a cruz L27 sobre uma chave de 5 vias 10×10 (plaquinha 28×16 em 2 colunas M2) e o LB M16 na diagonal de baixo.
   - **Freio esquerdo (L17/L18):** espelho do direito, vai para LT.
   - Analógico e chave de 5 vias com medidas genéricas na planilha (`ls_*`, `dpad_*`): conferir quando as peças chegarem.
+- **Manche da v2 (substitui a manopla, a ponta e o suporte do freio descritos acima):** oco, dividido em duas metades no
+  plano do meio: **R12** (de baixo, com os tocos do RB/LB e do Menu/View) e **R31** (de cima, com a placa de console).
+  - Paredes: 2,8 mm no cabo, 3,3 mm na cabeça e 4,5 mm na frente do bico (menos nos sulcos decorativos).
+  - União: 4 parafusos M3 × 20 autoatarraxantes que entram por baixo. O espigão também é dividido e o encaixe do braço
+    abraça as duas metades. Cada metade é impressa com a face do corte na mesa.
+  - Gatilho: pino de aço Ø3 × 30 preso entre as metades.
+  - Painel do polegar (R13/E13): fecha a abertura da cabeça com 3 parafusos M3 × 10 (o 4º canto é do analógico).
+  - Fios: Ø10 pelo espigão e uma janela sob a placa de console para os LEDs.
+  - Posição prevista (u = distância da face da alavanca): motor em u 14–46, ADS1115 em u 47–75, MCP23017 em u 76–102.
 - **Mão do usuário:** 20 cm (do pulso à ponta do dedo médio).
 
 ## 6. Regras de fabricação
@@ -79,4 +88,6 @@ Em todos os modos, todo controle do Xbox 360 tem uma entrada física:
 2. Confirmar as medidas reais do módulo de analógico Hall e da placa AS5600 antes de fixar os furos (hoje estão genéricos).
 3. ~~Modelar a unidade esquerda~~ — feito (L01–L27). Falta conferir o analógico Hall e a chave de 5 vias reais (sugestão de compra: módulo analógico Hall de reposição de controle e chave de navegação 5 vias 10×10 THT), além do ADS1115.
 4. Passada estética "pod racer": chapas sobrepostas, recortes no braço e uma caixa do polegar menos cúbica.
+4b. Manche da v2: ~~esvaziar e dividir em metades~~ — feito. Falta: ímã, SS49E, mola e batente do gatilho; suportes do motor
+   e das placas; passagem dos fios do espigão até o braço; exportar os STLs da v2.
 5. Esquema elétrico e firmware XInput, seguindo as tabelas da seção 3 (freio direito em A0 → RT, freio esquerdo no ADS1115 → LT, valendo o maior entre freio e alavanca).

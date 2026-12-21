@@ -23,7 +23,7 @@ COLORS = {
     # v2 - paleta "império" no manche: preto, cinza, detalhes em vermelho/verde/azul
     "R14": (0.50, 0.51, 0.53), "C06": (0.90, 0.12, 0.10), "C07": (0.15, 0.80, 0.30), "C08": (0.15, 0.40, 0.95),
 }
-COLORS.update({"R12": (0.06, 0.06, 0.07), "R13": (0.45, 0.46, 0.48), "R17": (0.75, 0.10, 0.10),
+COLORS.update({"R12": (0.06, 0.06, 0.07), "R31": (0.06, 0.06, 0.07), "R13": (0.45, 0.46, 0.48), "R17": (0.75, 0.10, 0.10),
                "C01": (0.62, 0.63, 0.66), "C03": (0.08, 0.08, 0.09), "R27": (0.30, 0.31, 0.33)})
 # v2 - paleta "império" no conjunto todo: preto e cinzas, acentos vermelho/verde/azul
 _PRETO, _GRAFITE, _CINZA, _CINZA_CL, _METAL = (0.06, 0.06, 0.07), (0.17, 0.18, 0.19), (0.36, 0.37, 0.39), \
@@ -45,7 +45,7 @@ ESQUERDA = {
     "L16_bucha_externa": "R16_bucha_externa",
     "L07_tampa_do_ima": "R07_tampa_do_ima", "L08_suporte_sensor": "R08_suporte_sensor",
     "L09_bloco_friccao": "R09_bloco_friccao", "L10_pastilha_friccao": "R10_pastilha_friccao",
-    "L11_knob_friccao": "R11_knob_friccao", "L12_manopla": "R12_manopla",
+    "L11_knob_friccao": "R11_knob_friccao", "L12_manopla": "R12_manopla", "L31_manopla_cima": "R31_manopla_cima",
     "L13_painel": "E13_painel",
     "L17_gatilho": "R17_gatilho",
     "L19_presilha": "R19_presilha", "L20_presilha_manipulo": "R20_presilha_manipulo",
@@ -193,6 +193,7 @@ def _unidade(doc, g, lado):
     # referencial da manopla -> referencial da alavanca (a 0°)
     gx, gy, gz = "(arm_X0 + arm_dX - grip_L)", "(piv_Y + head_Y)", "(piv_Z + head_Z)"   # v2: braço dobrado
     _link(doc, p, t + "12", src("R12_manopla"), P(gx, gy, gz))
+    _link(doc, p, t + "31", src("R31_manopla_cima"), P(gx, gy, gz))
     M = App.Matrix(-1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
 
     def no_manche(nome, alvo, pl):

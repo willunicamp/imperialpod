@@ -82,9 +82,8 @@
   <div class="nota"><b>Conferir medidas quando chegar:</b> rosca da chave alavanca (o modelo supõe 12 mm), módulo do
     analógico Hall (furo e base de 31 × 22 mm), placa do AS5600 e chave de 5 vias. Os furos no modelo ainda usam
     medidas genéricas.</div>
-  <div class="nota"><b>Parafusos com comprimento estimado:</b> os da tampa da base, o pino do gatilho e os da casca do
-    manche ainda dependem de detalhes que não estão modelados (casca oca, divisão em metades). Por isso a lista sugere
-    kits sortidos de M3, que cobrem as variações, além das quantidades já conhecidas.</div>
+  <div class="nota"><b>Parafusos com comprimento estimado:</b> só os da tampa da base. Os da casca do manche, os do
+    painel e o pino do gatilho já seguem o modelo com o manche oco. O kit sortido de M3 cobre a placa de console e os ajustes.</div>
 
   <footer>Baseado no modelo <code>ControlePod.FCStd</code> (commit d4f8c2c) e no briefing <code>PROJETO_CONTROLE_POD.md</code>.
     Gerado em 16/12/2026.</footer>
@@ -230,10 +229,16 @@ const GRUPOS = [
      "parafuso m3 x 20 autoatarraxante", "m3 x 20 self tapping screw"],
     ["m3_10", "Parafuso M3 × 10", "6", "Suporte do sensor (1 por base), moldura da ignição (2) e trava do manche no braço (1 por base)", "",
      "parafuso m3 x 10 allen", "m3 x 10 socket head screw"],
-    ["m3_pino", "Parafuso M3 × 20 + porca autotravante M3", "2", "Pino de cada gatilho",
-     "Comprimento estimado (o gatilho tem 14 mm de largura). Pode trocar por pino de aço Ø3.",
-     "parafuso m3 x 20 porca parlock", "m3 x 20 screw nylon lock nut"],
-    ["kit_m3", "Kit sortido de parafusos, porcas e arruelas M3", "1 kit", "Casca do manche, placa de console e ajustes",
+    ["m3_casca", "Parafuso M3 × 20 autoatarraxante para plástico", "8", "União das duas metades de cada manche (4 por manche)",
+     "Entram por baixo, com a cabeça escondida (até Ø6). Mesmo modelo dos da tampa da base: compre 16 no total.",
+     "parafuso m3 x 20 autoatarraxante", "m3 x 20 self tapping screw"],
+    ["m3_painel", "Parafuso M3 × 10 autoatarraxante para plástico", "6", "Painel do polegar (3 por manche)",
+     "Ficam à vista nos cantos do painel; pretos combinam com o visual.",
+     "parafuso m3 x 10 autoatarraxante preto", "m3 x 10 self tapping screw black"],
+    ["pino_gatilho", "Pino de aço Ø3 × 30 mm", "2", "Eixo de cada gatilho",
+     "Fica preso entre as duas metades do manche, sem porca e sem furo aparente.",
+     "pino guia aco 3x30mm", "3mm x 30mm steel dowel pin"],
+    ["kit_m3", "Kit sortido de parafusos, porcas e arruelas M3", "1 kit", "Placa de console e ajustes",
      "Cobre o que ainda não está detalhado no modelo.",
      "kit parafusos m3 sortido", "m3 screw nut assortment kit"],
     ["inserto", "Insertos roscados M3 para impressão 3D (heat-set)", "1 kit", "Onde o parafuso é desmontado com frequência (tampa da base e casca do manche)",
