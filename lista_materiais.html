@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controle Pod v2 — Lista de materiais</title>
+<style>
+  :root {
+    --preto: #0c0d0f; --grafite: #17191c; --cinza: #2a2d31; --cinza-cl: #8d9196; --texto: #d9dbde;
+    --vermelho: #d4281e; --verde: #2fb34f; --azul: #2f6fe0; --metal: #b9bcc1;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--preto); color: var(--texto);
+         font: 15px/1.5 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+  header { padding: 32px 40px 20px; border-bottom: 2px solid var(--cinza);
+           background: repeating-linear-gradient(90deg, var(--grafite) 0 38px, #1b1d21 38px 40px); }
+  header h1 { margin: 0; font-size: 26px; letter-spacing: .14em; text-transform: uppercase; color: var(--metal); }
+  header p { margin: 6px 0 0; color: var(--cinza-cl); max-width: 900px; }
+  .luzes { display: flex; gap: 8px; margin-top: 14px; }
+  .luzes span { width: 14px; height: 10px; border: 1px solid #000; }
+  main { padding: 24px 40px 60px; max-width: 1300px; }
+  .resumo { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 26px; }
+  .card { background: var(--grafite); border: 1px solid var(--cinza); border-left: 4px solid var(--cinza-cl);
+          padding: 10px 16px; min-width: 170px; }
+  .card b { display: block; font-size: 22px; color: #fff; }
+  .card small { color: var(--cinza-cl); text-transform: uppercase; letter-spacing: .08em; font-size: 11px; }
+  .card.r { border-left-color: var(--vermelho); } .card.g { border-left-color: var(--verde); } .card.b { border-left-color: var(--azul); }
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .12em; color: var(--metal);
+       border-bottom: 1px solid var(--cinza); padding-bottom: 6px; margin: 34px 0 10px; }
+  h2::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 10px; background: var(--vermelho); }
+  table { width: 100%; border-collapse: collapse; background: var(--grafite); }
+  th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--cinza-cl);
+       padding: 8px 10px; border-bottom: 1px solid var(--cinza); background: #121316; }
+  td { padding: 9px 10px; border-bottom: 1px solid #202327; vertical-align: top; }
+  tr.ok td { opacity: .45; }
+  tr.tenho td:nth-child(2)::after { content: "JÁ TENHO"; margin-left: 8px; font-size: 10px; padding: 1px 6px;
+       border: 1px solid var(--verde); color: var(--verde); letter-spacing: .08em; }
+  td.qtd { font-variant-numeric: tabular-nums; white-space: nowrap; color: #fff; font-weight: 600; }
+  td.onde, td.obs { color: var(--cinza-cl); font-size: 13.5px; }
+  td.links { white-space: nowrap; }
+  a.loja { display: inline-block; font-size: 12px; padding: 3px 9px; margin: 0 4px 4px 0; text-decoration: none;
+           border: 1px solid var(--cinza-cl); color: var(--texto); }
+  a.loja.ml:hover { border-color: #ffe600; color: #ffe600; }
+  a.loja.ali:hover { border-color: var(--vermelho); color: #ff6a5e; }
+  input[type=checkbox] { accent-color: var(--verde); width: 16px; height: 16px; }
+  .nota { background: var(--grafite); border: 1px solid var(--cinza); border-left: 4px solid var(--azul);
+          padding: 12px 18px; margin: 14px 0; color: var(--texto); }
+  .nota.r { border-left-color: var(--vermelho); }
+  .nota b { color: #fff; }
+  code { background: #000; padding: 1px 5px; color: var(--metal); }
+  footer { color: var(--cinza-cl); font-size: 12.5px; margin-top: 40px; }
+  @media print { body { background: #fff; color: #000; } header { background: none; } a.loja { border-color: #999; color: #000; }
+                 table, .card, .nota { background: none; } td.qtd, .card b, .nota b { color: #000; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Controle Pod v2 · Lista de materiais</h1>
+  <p>Tudo o que precisa comprar para montar as duas unidades: eletrônica, ligação, rolamentos, molas, parafusos e
+     material de impressão. Marque o que já comprou: as marcações ficam salvas neste navegador.</p>
+  <div class="luzes"><span style="background:var(--vermelho)"></span><span style="background:var(--verde)"></span><span style="background:var(--azul)"></span></div>
+</header>
+<main>
+  <div class="resumo">
+    <div class="card"><small>Itens na lista</small><b id="n-itens">–</b></div>
+    <div class="card g"><small>Marcados (comprado ou já tenho)</small><b id="n-ok">–</b></div>
+    <div class="card r"><small>Faltam comprar</small><b id="n-falta">–</b></div>
+  </div>
+
+  <div class="nota"><b>Sobre os links:</b> eles abrem a <b>busca</b> de cada peça no Mercado Livre e no AliExpress,
+    não um anúncio específico, porque anúncios somem e mudam de preço. Use o texto da busca e confira as medidas
+    da coluna "Observações" antes de comprar. No AliExpress costuma sair bem mais barato em pacotes (10 SS49E, 10 LEDs
+    etc.), mas leva semanas; o Mercado Livre é melhor para o que você quer logo (Pro Micro, módulos I²C).</div>
+
+  <div id="listas"></div>
+
+  <h2>Antes de comprar</h2>
+  <div class="nota"><b>Ligação com 6 fios por manche (decidido).</b> Cada manche leva dentro um MCP23017 (botões,
+    D-pad e LEDs) e um ADS1115 (analógico e gatilho). Pelo braço da alavanca passam só 6 fios: 5 V, GND, SDA, SCL,
+    o negativo do motor e um de reserva. Conferi no modelo que as duas placas e o motor cabem dentro do cabo de cada
+    manche, com 3 mm de parede, desde que as placas vão <b>sem barra de pinos</b> (fios soldados direto).</div>
+  <div class="nota"><b>Conferir medidas quando chegar:</b> rosca da chave alavanca (o modelo supõe 12 mm), módulo do
+    analógico Hall (furo e base de 31 × 22 mm), placa do AS5600 e chave de 5 vias. Os furos no modelo ainda usam
+    medidas genéricas.</div>
+  <div class="nota"><b>Parafusos com comprimento estimado:</b> os da tampa da base, o pino do gatilho e os da casca do
+    manche ainda dependem de detalhes que não estão modelados (casca oca, divisão em metades). Por isso a lista sugere
+    kits sortidos de M3, que cobrem as variações, além das quantidades já conhecidas.</div>
+
+  <footer>Baseado no modelo <code>ControlePod.FCStd</code> (commit d4f8c2c) e no briefing <code>PROJETO_CONTROLE_POD.md</code>.
+    Gerado em 16/12/2026.</footer>
+</main>
+
+<script>
+const ML = t => "https://lista.mercadolivre.com.br/" + encodeURIComponent(t.toLowerCase()).replace(/%20/g, "-");
+const ALI = t => "https://pt.aliexpress.com/w/wholesale-" + encodeURIComponent(t.toLowerCase()).replace(/%20/g, "-") + ".html";
+
+// [id, peça, quantidade, onde vai, observações, termo de busca ML, termo de busca AliExpress, já tenho?]
+const GRUPOS = [
+  ["Controlador e sensores", [
+    ["promicro", "Arduino Pro Micro ATmega32U4 (5 V / 16 MHz)", "1", "Base direita",
+     "Tem que ser o ATmega32U4 (a biblioteca ArduinoXInput faz o PC ver um controle de Xbox 360). Prefira a versão USB-C. Compre 2 se puder: é fácil queimar um no upload.",
+     "arduino pro micro atmega32u4", "pro micro atmega32u4 5v 16mhz"],
+    ["mcp23017", "Módulo expansor de E/S MCP23017 (I²C), modelo CJMCU-2317 (~26 × 21 mm)", "3", "Um dentro de cada manche e um na base esquerda",
+     "Nos manches: botões, D-pad e LEDs. Na base esquerda: botão Guia e chave de modo. Endereços 0x20, 0x21 e 0x22 (pinos A0–A2). Compre o CJMCU-2317 (placa preta quadradinha): é o menor e foi o tamanho conferido no manche. Evite a versão verde comprida, que não cabe no manche.",
+     "modulo mcp23017", "mcp23017 module i2c"],
+    ["ads1115", "Módulo ADC ADS1115 (I²C, 4 canais, 16 bits, ~28 × 18 mm)", "2", "Um dentro de cada manche",
+     "Lê os eixos X e Y do analógico e o gatilho do seu manche. Endereços 0x48 (direito) e 0x49 (esquerdo, pino ADDR no VDD). Serve a placa azul (~28 × 17 mm) ou a roxa GY-ADS1115 (menor); na roxa, confira se a variante é ADS1115, e não ADS1015 (12 bits).",
+     "modulo ads1115", "ads1115 module"],
+    ["tca9548a", "Multiplexador I²C TCA9548A", "1", "Base direita",
+     "Necessário porque os dois AS5600 têm o mesmo endereço.",
+     "tca9548a", "tca9548a i2c multiplexer"],
+    ["as5600", "Módulo sensor magnético AS5600 + ímã diametral 6 × 2,5 mm", "2", "Um em cada base, no eixo da alavanca",
+     "Lê o ângulo da alavanca. A maioria dos kits já vem com o ímã diametral; confira o anúncio. O ímã fica na tampa R07, a ~1 mm do sensor.",
+     "sensor as5600 modulo", "as5600 magnetic encoder module"],
+    ["ss49e", "Sensor Hall linear SS49E (TO-92S)", "2", "Um em cada gatilho",
+     "Lê o curso do gatilho. Pacote de 10 sai quase pelo preço de 2.",
+     "sensor hall ss49e", "ss49e hall sensor"],
+    ["ima4x2", "Ímã de neodímio axial Ø4 × 2 mm", "2", "Cauda de cada gatilho",
+     "Magnetizado no eixo (axial). Se o SS49E saturar em repouso, use um ímã mais fino ou afaste-o.",
+     "ima neodimio 4x2mm", "neodymium magnet 4x2mm"],
+  ]],
+  ["Comandos dos manches e das bases", [
+    ["hall_stick", "Analógico 3D Hall de reposição do controle Xbox Series", "2", "Painel de cada manche (LS e RS)",
+     "Com clique (L3 / R3). Funciona só com 3,3 V (vem do AMS1117). Componente solto, sem placa: os fios são soldados nos terminais. Confira se o anúncio diz \"Hall effect\".",
+     "analogico hall xbox series reposicao", "xbox series hall effect joystick replacement"],
+    ["m12", "Botão metálico 12 mm cabeça alta, momentâneo (NA)", "8", "Manche D: A, B, X, Y e Menu · Manche E: View e mais 2 botões",
+     "Rosca M12 × 0,75, furo Ø12,3, corpo ~20 mm. A, B e X podem vir com anel de LED verde, vermelho e azul, combinando com a paleta.",
+     "botao metalico 12mm momentaneo", "12mm metal push button momentary"],
+    ["m16", "Botão 16 mm momentâneo (NA), vermelho", "3", "RB, LB e botão Guia (sob a tampa de ignição)",
+     "Furo Ø16,2, aro Ø19, porca 19 mm.",
+     "botao 16mm vermelho momentaneo", "16mm push button red momentary"],
+    ["5vias", "Chave de navegação 5 vias 10 × 10 mm (THT)", "1", "D-pad do manche esquerdo",
+     "Quatro direções e clique central. Venda comum como \"chave 5 direções\" ou módulo joystick 5 vias.",
+     "chave navegacao 5 vias 10x10", "5 way navigation switch 10x10"],
+    ["toggle", "Chave alavanca ON/OFF (a da sua foto)", "1", "Base esquerda, modo Pod / Controle",
+     "Corpo 23 × 13,5 mm, altura 41,6 mm. Meça a rosca para eu ajustar o furo.",
+     "chave alavanca on off 12mm", "toggle switch on off 12mm", true],
+    ["reset", "Botão tátil 6 × 6 mm", "1", "Base direita, reset escondido",
+     "Liga RST ao GND para fazer upload com o XInput. Compre um pacote.",
+     "push button tactil 6x6", "tactile switch 6x6mm"],
+  ]],
+  ["Luzes do console", [
+    ["led_r", "LED quadrado 5 mm vermelho", "2", "Placa de console de cada manche",
+     "Formato quadrado (2 × 5 × 7 mm ou 5 × 5 mm). Pode usar redondo de 5 mm se não achar.",
+     "led quadrado vermelho", "square led red"],
+    ["led_g", "LED quadrado 5 mm verde", "2", "Placa de console de cada manche", "",
+     "led quadrado verde", "square led green"],
+    ["led_b", "LED quadrado 5 mm azul", "2", "Placa de console de cada manche", "",
+     "led quadrado azul", "square led blue"],
+  ]],
+  ["Vibração", [
+    ["motores", "Par de motores de vibração de controle Xbox 360 (forte + fraco)", "1 par", "Forte no manche esquerdo, fraco no direito",
+     "Peça de reposição; o PC aciona pela vibração nativa do XInput.",
+     "motor vibracao controle xbox 360", "xbox 360 controller vibration motor"],
+    ["ao3400", "MOSFET AO3400 (canal N, nível lógico, SOT-23)", "2", "Um por motor",
+     "Pinos PWM 9 e 10. É SMD: compre junto os adaptadores SOT-23 para DIP.",
+     "mosfet ao3400", "ao3400 mosfet"],
+    ["sot23", "Adaptador SOT-23 para DIP", "2", "Para soldar o AO3400 na placa perfurada", "",
+     "adaptador sot23 dip", "sot23 to dip adapter"],
+    ["1n4148", "Diodo 1N4148", "2", "Em paralelo com cada motor", "Protege o MOSFET do pico do motor.",
+     "diodo 1n4148", "1n4148 diode"],
+  ]],
+  ["Passivos", [
+    ["resistores", "Kit de resistores 1/4 W", "1 kit", "LEDs, gates e pull-downs",
+     "Vai usar: 220 Ω (LEDs, 6 un.), 100 Ω (gate dos MOSFETs, 2) e 10 kΩ (pull-down dos gates, 2).",
+     "kit resistores 1/4w", "resistor kit 1/4w"],
+    ["c100n", "Capacitor cerâmico 100 nF", "8", "Junto de cada SS49E e de cada grupo de módulos I²C", "Desacoplamento entre 5 V e GND.",
+     "capacitor ceramico 100nf", "100nf ceramic capacitor"],
+    ["c100u", "Capacitor eletrolítico 100 µF 16 V", "2", "Alimentação dos motores, um por base", "",
+     "capacitor eletrolitico 100uf 16v", "100uf 16v electrolytic capacitor"],
+    ["ams1117", "Regulador AMS1117-3.3 (módulo)", "2", "Um dentro de cada manche, perto do ADS1115",
+     "Obrigatório: o analógico de Xbox Series só aceita 3,3 V. Alimenta só o analógico. Plaquinha pequena (~10 × 7 mm a 22 × 11 mm); não solde barra de pinos.",
+     "modulo ams1117 3.3v", "ams1117 3.3v module"],
+  ]],
+  ["Ligação entre as bases e com o PC", [
+    ["keystone", "Keystone RJ45 fêmea", "2", "Parede de cada base",
+     "8 vias: 5 V, GND, GND, SDA, SCL, PWM do motor forte e 2 livres. O furo do modelo é de 16,6 × 16,6 mm.",
+     "keystone rj45 femea", "rj45 keystone jack"],
+    ["patch", "Cabo de rede (patch cord) 1 a 2 m", "1", "Entre as duas bases",
+     "Cabo direto (não crossover). Mais curto é melhor para o I²C: até ~1,5 m.",
+     "cabo de rede patch cord 1,5m", "ethernet patch cable 1.5m"],
+    ["usb", "Cabo USB de dados (USB-C ou micro, conforme o Pro Micro)", "1", "Base direita ao PC",
+     "Precisa transmitir dados; cabo só de carga não funciona.",
+     "cabo usb c dados 2m", "usb c data cable 2m"],
+  ]],
+  ["Fiação, montagem e consumíveis", [
+    ["multivias", "Cabo flexível de 6 vias, 24–26 AWG (silicone ou cabo de alarme)", "2 × 50 cm", "De cada manche até a base, pelo braço da alavanca",
+     "5 V, GND, SDA, SCL, negativo do motor e reserva. Precisa ser flexível: dobra a cada movimento da alavanca. Se achar, prefira com SDA e SCL em pares trançados com GND.",
+     "cabo flexivel 6 vias", "6 core flexible cable 26awg"],
+    ["jst", "Kit de conectores JST-XH (2 a 10 vias)", "1 kit", "Para soltar o manche da base sem cortar fios (um de 6 vias em cada ponta)", "",
+     "kit conector jst xh", "jst xh connector kit"],
+    ["fio", "Fio flexível de silicone 26 AWG (kit de cores)", "1 kit", "Ligações dentro das bases e dos manches", "",
+     "fio silicone 26awg kit", "26awg silicone wire kit"],
+    ["perf", "Placa perfurada ilhada 5 × 7 cm", "2", "Uma em cada base (pode cortar sobras para os resistores dos LEDs nos manches)",
+     "A esquerda vai nas 4 colunas M2 do modelo (furos a 44 × 42 mm).",
+     "placa perfurada ilhada 5x7", "double sided perfboard 5x7"],
+    ["header", "Barras de pinos macho e fêmea 2,54 mm", "1 kit", "Só para os módulos das bases",
+     "Nos módulos que vão dentro dos manches (MCP23017 e ADS1115), não solde barra de pinos: os fios vão direto na placa, senão não cabem.",
+     "barra de pinos 2,54 femea macho", "2.54mm pin header male female"],
+    ["m2", "Kit de espaçadores e parafusos M2 de nylon", "1 kit", "Placas e módulos", "",
+     "kit espacador m2 nylon", "m2 nylon standoff kit"],
+    ["termo", "Tubo termorretrátil (kit)", "1 kit", "Emendas e pernas dos sensores", "",
+     "kit termo retratil", "heat shrink tube kit"],
+  ]],
+  ["Mecânica: rolamentos, eixos e molas", [
+    ["6802", "Rolamento 6802-2RS (15 × 24 × 5 mm)", "6", "3 por base: 2 no mancal externo, 1 no interno",
+     "Com vedação de borracha (2RS). As buchas impressas R06/R16 fazem a ponte para o eixo M8.",
+     "rolamento 6802 2rs", "6802 2rs bearing", true],
+    ["m8eixo", "Parafuso M8 × 70 sextavado", "2", "Eixo da alavanca, um por base",
+     "O mancal externo ficou 2,8 mm mais largo; se o seu M8 × 65 não alcançar a rosca da tampa do ímã (R07), use 70. Rosca parcial é melhor: a parte lisa fica nas buchas.",
+     "parafuso m8 x 70 sextavado", "m8 x 70 hex bolt"],
+    ["arruela_m8", "Arruela lisa M8 comum (Ø16)", "4", "Duas por eixo",
+     "Não use arruela larga: ela encostaria na pista externa do rolamento e travaria o giro.",
+     "arruela lisa m8", "m8 flat washer din 125"],
+    ["mola_tracao", "Mola de tração pequena (kit sortido)", "2", "Retorno da alavanca, do gancho do braço ao poste da bandeja",
+     "Ganchos para pino de ~3,5 mm. O kit sortido permite testar a força; comece pela mais fraca.",
+     "kit molas de tracao pequenas", "small extension spring assortment"],
+    ["mola_compressao", "Mola de compressão Ø4 × 10–12 mm", "2", "Retorno de cada gatilho",
+     "A mola de uma caneta serve. Se comprar, um kit sortido de molas de compressão pequenas.",
+     "kit molas de compressao pequenas", "small compression spring assortment"],
+    ["pino_ign", "Arame ou prego Ø2 mm", "1 pedaço", "Dobradiça da tampa de ignição (base esquerda)",
+     "Uns 40 mm. Um clipe grosso ou prego cortado resolve.",
+     "pino aco 2mm", "2mm steel pin"],
+  ]],
+  ["Parafusos e fixação", [
+    ["m3_12", "Parafuso M3 × 12 (cabeça Allen ou Phillips)", "12", "Mancais e bloco de fricção, atravessando a presilha (6 por base)", "",
+     "parafuso m3 x 12 allen", "m3 x 12 socket head screw"],
+    ["m3_tampa", "Parafuso M3 × 20 autoatarraxante para plástico", "8", "Tampa da base, nos 4 cantos (4 por base)",
+     "Rosca direto no plástico impresso (furo-guia de 2,5 mm). Comprimento estimado.",
+     "parafuso m3 x 20 autoatarraxante", "m3 x 20 self tapping screw"],
+    ["m3_10", "Parafuso M3 × 10", "6", "Suporte do sensor (1 por base), moldura da ignição (2) e trava do manche no braço (1 por base)", "",
+     "parafuso m3 x 10 allen", "m3 x 10 socket head screw"],
+    ["m3_pino", "Parafuso M3 × 20 + porca autotravante M3", "2", "Pino de cada gatilho",
+     "Comprimento estimado (o gatilho tem 14 mm de largura). Pode trocar por pino de aço Ø3.",
+     "parafuso m3 x 20 porca parlock", "m3 x 20 screw nylon lock nut"],
+    ["kit_m3", "Kit sortido de parafusos, porcas e arruelas M3", "1 kit", "Casca do manche, placa de console e ajustes",
+     "Cobre o que ainda não está detalhado no modelo.",
+     "kit parafusos m3 sortido", "m3 screw nut assortment kit"],
+    ["inserto", "Insertos roscados M3 para impressão 3D (heat-set)", "1 kit", "Onde o parafuso é desmontado com frequência (tampa da base e casca do manche)",
+     "Opcional, mas deixa a rosca muito mais durável que o plástico. Coloca com a ponta do ferro de solda.",
+     "inserto roscado m3 impressao 3d", "m3 heat set insert"],
+    ["m6_fric", "Parafuso M6 × 40 + porca M6", "2", "Knob de fricção, um por base",
+     "A porca entra no bolso do bloco de fricção; a cabeça fica presa no knob impresso.",
+     "parafuso m6 x 40 sextavado", "m6 x 40 hex bolt"],
+    ["m8_presilha", "Parafuso M8 × 60 + porca M8", "2", "Presilha de mesa, um por base",
+     "A porca fica embutida no mordente; o manípulo R20 vai na cabeça.",
+     "parafuso m8 x 60 sextavado", "m8 x 60 hex bolt"],
+    ["borracha", "Borracha antiderrapante adesiva (EVA ou neoprene, 2–3 mm)", "1 placa pequena", "Sapata da presilha, sob a placa e sob os calços",
+     "Ou pés de borracha adesivos Ø12 mm, se usar a base sem presilha.",
+     "borracha antiderrapante adesiva", "self adhesive rubber pad sheet"],
+  ]],
+  ["Impressão e acabamento", [
+    ["petg", "Filamento PETG 1,75 mm, preto ou cinza", "1 kg", "Peças que fazem força: alavanca, mancais, buchas, fricção, presilha, gatilhos",
+     "A alavanca e a presilha são as peças maiores. Imprimir a presilha de lado.",
+     "filamento petg preto 1,75", "petg filament black 1.75mm"],
+    ["pla_preto", "Filamento PLA 1,75 mm preto", "1 kg", "Casca da base e corpo dos manches", "",
+     "filamento pla preto 1,75", "pla filament black 1.75mm"],
+    ["pla_cinza", "Filamento PLA 1,75 mm cinza", "0,5–1 kg", "Tampa, painéis e placas de console",
+     "Para os acentos vermelhos (tampa de ignição) dá para usar sobra de PLA vermelho ou pintar.",
+     "filamento pla cinza 1,75", "pla filament grey 1.75mm"],
+    ["cola", "Cola instantânea (cianoacrilato) gel", "1", "Ímãs nos bolsos, borracha, lentes dos LEDs", "",
+     "cola instantanea gel", "cyanoacrylate glue gel"],
+  ]],
+];
+
+const KEY = "controle-pod-v2-bom";
+const estado = JSON.parse(localStorage.getItem(KEY) || "{}");
+const raiz = document.getElementById("listas");
+let total = 0;
+
+for (const [titulo, itens] of GRUPOS) {
+  const h = document.createElement("h2"); h.textContent = titulo; raiz.append(h);
+  const t = document.createElement("table");
+  t.innerHTML = "<thead><tr><th></th><th>Peça</th><th>Qtd.</th><th>Onde vai</th><th>Observações</th><th>Links</th></tr></thead>";
+  const tb = document.createElement("tbody");
+  for (const [id, nome, qtd, onde, obs, tml, tali, tenho] of itens) {
+    total++;
+    if (tenho && !(id in estado)) estado[id] = true;
+    const tr = document.createElement("tr");
+    if (tenho) tr.classList.add("tenho");
+    tr.innerHTML = `<td><input type="checkbox" aria-label="Marcar ${nome}"></td><td></td><td class="qtd"></td>
+      <td class="onde"></td><td class="obs"></td><td class="links">
+      <a class="loja ml" target="_blank" rel="noopener" href="${ML(tml)}">Mercado Livre</a>
+      <a class="loja ali" target="_blank" rel="noopener" href="${ALI(tali)}">AliExpress</a></td>`;
+    tr.children[1].textContent = nome; tr.children[2].textContent = qtd;
+    tr.children[3].textContent = onde; tr.children[4].textContent = obs;
+    const cb = tr.querySelector("input");
+    cb.checked = !!estado[id]; tr.classList.toggle("ok", cb.checked);
+    cb.addEventListener("change", () => { estado[id] = cb.checked; tr.classList.toggle("ok", cb.checked); salvar(); });
+    tb.append(tr);
+  }
+  t.append(tb); raiz.append(t);
+}
+
+function salvar() {
+  localStorage.setItem(KEY, JSON.stringify(estado));
+  const ok = Object.values(estado).filter(Boolean).length;
+  document.getElementById("n-itens").textContent = total;
+  document.getElementById("n-ok").textContent = ok;
+  document.getElementById("n-falta").textContent = total - ok;
+}
+salvar();
+</script>
+</body>
+</html>

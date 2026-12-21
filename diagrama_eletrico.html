@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controle Pod v2 — Diagrama elétrico</title>
+<style>
+  :root {
+    --preto: #0c0d0f; --grafite: #17191c; --cinza: #2a2d31; --cinza-cl: #8d9196; --texto: #d9dbde;
+    --vermelho: #d4281e; --verde: #2fb34f; --azul: #2f6fe0; --metal: #b9bcc1;
+    --n5v: #e0473d; --ngnd: #8d9196; --ni2c: #4a8af0; --nana: #3cc061; --nbtn: #d9dbde; --nmot: #e8a33a; --nled: #c76be0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--preto); color: var(--texto);
+         font: 15px/1.5 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+  header { padding: 32px 40px 20px; border-bottom: 2px solid var(--cinza);
+           background: repeating-linear-gradient(90deg, var(--grafite) 0 38px, #1b1d21 38px 40px); }
+  header h1 { margin: 0; font-size: 26px; letter-spacing: .14em; text-transform: uppercase; color: var(--metal); }
+  header p { margin: 6px 0 0; color: var(--cinza-cl); max-width: 980px; }
+  nav { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px; }
+  nav a { font-size: 12px; padding: 3px 10px; border: 1px solid var(--cinza-cl); color: var(--texto); text-decoration: none;
+          text-transform: uppercase; letter-spacing: .06em; }
+  nav a:hover { border-color: var(--vermelho); }
+  main { padding: 20px 40px 60px; max-width: 1500px; }
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .12em; color: var(--metal);
+       border-bottom: 1px solid var(--cinza); padding-bottom: 6px; margin: 38px 0 12px; }
+  h2::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 10px; background: var(--vermelho); }
+  h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: var(--cinza-cl); margin: 22px 0 8px; }
+  .legenda { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--cinza-cl); margin: 8px 0 4px; }
+  .legenda span::before { content: ""; display: inline-block; width: 18px; height: 4px; margin-right: 6px; vertical-align: middle;
+                          background: var(--c); }
+  .pecas { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 14px; }
+  .peca { background: var(--grafite); border: 1px solid var(--cinza); padding: 10px 6px 6px; }
+  .peca .cab { padding: 0 8px 4px; }
+  .peca .ref { font-weight: 700; color: #fff; margin-right: 6px; }
+  .peca .nome { color: var(--metal); }
+  .peca .obs { font-size: 12.5px; color: var(--cinza-cl); padding: 2px 8px 4px; }
+  svg text { font-family: "Cascadia Mono", "JetBrains Mono", Consolas, monospace; }
+  .rede { cursor: pointer; }
+  .rede.lit rect { stroke: #fff; stroke-width: 1.6; }
+  .rede.lit text { fill: #fff; }
+  .nota { background: var(--grafite); border: 1px solid var(--cinza); border-left: 4px solid var(--azul);
+          padding: 12px 18px; margin: 12px 0; }
+  .nota.r { border-left-color: var(--vermelho); } .nota.g { border-left-color: var(--verde); }
+  .nota b { color: #fff; }
+  table { border-collapse: collapse; background: var(--grafite); width: 100%; }
+  th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--cinza-cl);
+       padding: 7px 10px; border-bottom: 1px solid var(--cinza); background: #121316; }
+  td { padding: 6px 10px; border-bottom: 1px solid #202327; vertical-align: top; font-size: 14px; }
+  td code, .nota code { background: #000; padding: 1px 5px; color: var(--metal); }
+  .duas { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 18px; }
+  .chip-rede { display: inline-block; font: 12px "Cascadia Mono", Consolas, monospace; padding: 0 6px; margin: 1px 4px 1px 0;
+               border: 1px solid var(--c); color: var(--c); cursor: pointer; }
+  .chip-rede.lit { background: var(--c); color: #000; }
+  #visao { width: 100%; max-width: 1200px; background: var(--grafite); border: 1px solid var(--cinza); }
+  footer { color: var(--cinza-cl); font-size: 12.5px; margin-top: 40px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Controle Pod v2 · Diagrama elétrico</h1>
+  <p>Ligação completa das duas unidades. Cada pino tem uma etiqueta com o nome da rede (o fio): pinos com o mesmo
+     nome estão ligados entre si, inclusive de uma placa para outra e através dos cabos. <b>Passe o mouse ou clique numa
+     etiqueta</b> para acender todos os pontos daquela rede. No fim da página está a lista de redes, com todos os
+     pontos de cada fio.</p>
+  <nav>
+    <a href="#geral">Visão geral</a><a href="#baseD">Base direita</a><a href="#mancheD">Manche direito</a>
+    <a href="#baseE">Base esquerda</a><a href="#mancheE">Manche esquerdo</a><a href="#tabelas">Endereços e mapa</a>
+    <a href="#notas">Cuidados</a><a href="#redes">Lista de redes</a>
+  </nav>
+</header>
+<main>
+
+<h2 id="geral">Visão geral</h2>
+<svg id="visao" viewBox="0 0 1200 430" role="img" aria-label="Diagrama de blocos das duas unidades">
+  <defs>
+    <style>
+      .bx { fill: #101114; stroke: #5a5e63; stroke-width: 1.5; }
+      .tt { fill: #fff; font-size: 15px; font-weight: 700; }
+      .st { fill: #8d9196; font-size: 12px; }
+      .lb { fill: #d9dbde; font-size: 12px; }
+    </style>
+  </defs>
+  <rect class="bx" x="510" y="20" width="180" height="56"/>
+  <text class="tt" x="600" y="45" text-anchor="middle">PC</text>
+  <text class="st" x="600" y="64" text-anchor="middle">vê um controle de Xbox 360</text>
+
+  <rect class="bx" x="700" y="150" width="270" height="190"/>
+  <text class="tt" x="715" y="175">BASE DIREITA</text>
+  <text class="lb" x="715" y="200">U1 Pro Micro (ATmega32U4, XInput)</text>
+  <text class="lb" x="715" y="220">U2 TCA9548A (0x70)</text>
+  <text class="lb" x="715" y="240">U3 AS5600 (alavanca D)</text>
+  <text class="lb" x="715" y="260">Q1 driver do motor fraco</text>
+  <text class="lb" x="715" y="280">SW1 reset escondido</text>
+  <text class="st" x="715" y="320">J1 keystone RJ45 · J2 chicote 6 vias</text>
+
+  <rect class="bx" x="230" y="150" width="270" height="190"/>
+  <text class="tt" x="245" y="175">BASE ESQUERDA</text>
+  <text class="lb" x="245" y="200">U8 MCP23017 (0x22)</text>
+  <text class="lb" x="245" y="220">U9 AS5600 (alavanca E)</text>
+  <text class="lb" x="245" y="240">Q2 driver do motor forte</text>
+  <text class="lb" x="245" y="260">S7 Guia · SW2 chave de modo</text>
+  <text class="st" x="245" y="320">J3 keystone RJ45 · J4 chicote 6 vias</text>
+
+  <rect class="bx" x="1010" y="150" width="180" height="190"/>
+  <text class="tt" x="1025" y="175">MANCHE D</text>
+  <text class="lb" x="1025" y="200">U4 MCP23017 (0x20)</text>
+  <text class="lb" x="1025" y="220">U5 ADS1115 (0x48)</text>
+  <text class="lb" x="1025" y="240">A B X Y · Menu · RB</text>
+  <text class="lb" x="1025" y="260">RS + R3 · gatilho RT</text>
+  <text class="lb" x="1025" y="280">Motor fraco · 3 LEDs</text>
+
+  <rect class="bx" x="10" y="150" width="180" height="190"/>
+  <text class="tt" x="25" y="175">MANCHE E</text>
+  <text class="lb" x="25" y="200">U10 MCP23017 (0x21)</text>
+  <text class="lb" x="25" y="220">U11 ADS1115 (0x49)</text>
+  <text class="lb" x="25" y="240">D-pad · View · LB · E1 · E2</text>
+  <text class="lb" x="25" y="260">LS + L3 · gatilho LT</text>
+  <text class="lb" x="25" y="280">Motor forte · 3 LEDs</text>
+
+  <path d="M 835 150 L 835 110 L 640 110 L 640 76" fill="none" stroke="#e0473d" stroke-width="3"/>
+  <text class="lb" x="845" y="105">USB de dados (alimentação 5 V + dados)</text>
+  <line x1="500" y1="245" x2="700" y2="245" stroke="#4a8af0" stroke-width="5"/>
+  <text class="lb" x="600" y="236" text-anchor="middle">Cabo de rede RJ45, 8 vias</text>
+  <text class="st" x="600" y="266" text-anchor="middle">5 V · GND · SDA · SCL · PWM forte</text>
+  <text class="st" x="600" y="282" text-anchor="middle">GND · SDA1 · SCL1</text>
+  <line x1="970" y1="245" x2="1010" y2="245" stroke="#3cc061" stroke-width="4"/>
+  <line x1="190" y1="245" x2="230" y2="245" stroke="#3cc061" stroke-width="4"/>
+  <text class="st" x="990" y="370" text-anchor="middle">chicote J2 · 6 fios</text>
+  <text class="st" x="210" y="370" text-anchor="middle">chicote J4 · 6 fios</text>
+  <text class="st" x="600" y="400" text-anchor="middle">Cada chicote leva 5 V, GND, SDA, SCL, o negativo do motor e um fio de reserva, por dentro do braço da alavanca.</text>
+</svg>
+
+<div class="legenda">
+  <span style="--c:var(--n5v)">5 V</span><span style="--c:var(--ngnd)">GND</span><span style="--c:var(--ni2c)">I²C</span>
+  <span style="--c:var(--nana)">Sinal analógico</span><span style="--c:var(--nbtn)">Botão / entrada digital</span>
+  <span style="--c:var(--nmot)">PWM / motor</span><span style="--c:var(--nled)">LED</span>
+</div>
+
+<div id="secoes"></div>
+
+<h2 id="tabelas">Endereços I²C e mapa de funções</h2>
+<div class="duas">
+  <div>
+    <h3>Barramento I²C (Pro Micro: pino 2 = SDA, 3 = SCL)</h3>
+    <table>
+      <tr><th>Peça</th><th>Onde</th><th>Endereço</th><th>Como</th></tr>
+      <tr><td>U2 TCA9548A</td><td>Base D</td><td><code>0x70</code></td><td>A0–A2 no GND</td></tr>
+      <tr><td>U4 MCP23017</td><td>Manche D</td><td><code>0x20</code></td><td>A0–A2 no GND</td></tr>
+      <tr><td>U10 MCP23017</td><td>Manche E</td><td><code>0x21</code></td><td>A0 no 5 V, A1 e A2 no GND</td></tr>
+      <tr><td>U8 MCP23017</td><td>Base E</td><td><code>0x22</code></td><td>A1 no 5 V, A0 e A2 no GND</td></tr>
+      <tr><td>U5 ADS1115</td><td>Manche D</td><td><code>0x48</code></td><td>ADDR no GND</td></tr>
+      <tr><td>U11 ADS1115</td><td>Manche E</td><td><code>0x49</code></td><td>ADDR no VDD (5 V)</td></tr>
+      <tr><td>U3 AS5600</td><td>Base D</td><td><code>0x36</code></td><td>Atrás do TCA, canal 0 (SDA0/SCL0)</td></tr>
+      <tr><td>U9 AS5600</td><td>Base E</td><td><code>0x36</code></td><td>Atrás do TCA, canal 1 (SDA1/SCL1, pelo RJ45)</td></tr>
+    </table>
+    <h3>Cabo RJ45 entre as bases (padrão T568B nas duas pontas)</h3>
+    <table>
+      <tr><th>Pino</th><th>Cor</th><th>Rede</th></tr>
+      <tr><td>1</td><td>branco-laranja</td><td>5 V</td></tr>
+      <tr><td>2</td><td>laranja</td><td>GND</td></tr>
+      <tr><td>3</td><td>branco-verde</td><td>SDA</td></tr>
+      <tr><td>4</td><td>azul</td><td>SCL</td></tr>
+      <tr><td>5</td><td>branco-azul</td><td>PWM_FORTE</td></tr>
+      <tr><td>6</td><td>verde</td><td>GND (par do SDA)</td></tr>
+      <tr><td>7</td><td>branco-marrom</td><td>SDA1 (AS5600 esquerdo)</td></tr>
+      <tr><td>8</td><td>marrom</td><td>SCL1 (AS5600 esquerdo)</td></tr>
+    </table>
+    <h3>Chicote de cada manche (6 vias)</h3>
+    <table>
+      <tr><th>Pino</th><th>Manche direito (J2)</th><th>Manche esquerdo (J4)</th></tr>
+      <tr><td>1</td><td>5 V</td><td>5 V</td></tr>
+      <tr><td>2</td><td>GND</td><td>GND</td></tr>
+      <tr><td>3</td><td>SDA</td><td>SDA</td></tr>
+      <tr><td>4</td><td>SCL</td><td>SCL</td></tr>
+      <tr><td>5</td><td>MOT_FRACO−</td><td>MOT_FORTE−</td></tr>
+      <tr><td>6</td><td>reserva</td><td>reserva</td></tr>
+    </table>
+  </div>
+  <div>
+    <h3>O que o firmware manda para o PC (XInput)</h3>
+    <table>
+      <tr><th>Xbox</th><th>Vem de</th></tr>
+      <tr><td>A, B, X, Y</td><td>U4 GPA0–GPA3</td></tr>
+      <tr><td>Start (Menu) / Back (View)</td><td>U4 GPA4 / U10 GPA2</td></tr>
+      <tr><td>RB / LB</td><td>U4 GPA5 / U10 GPA3</td></tr>
+      <tr><td>R3 / L3</td><td>U4 GPA6 / U10 GPA4</td></tr>
+      <tr><td>Guia</td><td>U8 GPA0</td></tr>
+      <tr><td>D-pad</td><td>U10 GPB0–GPB3 (centro em GPB4, livre)</td></tr>
+      <tr><td>Analógico direito (X, Y)</td><td>U5 A0, A1</td></tr>
+      <tr><td>Analógico esquerdo (X, Y)</td><td>U11 A0, A1</td></tr>
+      <tr><td>RT / LT</td><td>maior entre gatilho (U5 A2 / U11 A2) e alavanca (AS5600), conforme o modo</td></tr>
+      <tr><td>Modo Pod / Controle</td><td>U8 GPA1 (chave alavanca)</td></tr>
+      <tr><td>Vibração fraca / forte</td><td>Pro Micro 9 / 10 (PWM)</td></tr>
+      <tr><td>LEDs do console</td><td>U4 GPB0–GPB2 (D) · U10 GPB5–GPB7 (E)</td></tr>
+      <tr><td>E1, E2</td><td>U10 GPA0, GPA1 (livres: segunda função no firmware)</td></tr>
+      <tr><td>Livres no Pro Micro</td><td>A0–A3, 4–8, 14–16 (para expansões)</td></tr>
+    </table>
+  </div>
+</div>
+
+<h2 id="notas">Cuidados na montagem</h2>
+<div class="nota r"><b>Placas dentro do manche.</b> O MCP23017 e o ADS1115 só cabem no cabo do manche <b>sem barra de
+  pinos</b>: solde os fios direto nos furos da placa. Posições conferidas no modelo, com 3 mm de parede: no direito, o
+  MCP fica na junção do cabo com a cabeça e o ADS logo atrás, os dois no lado de cima, com o motor fraco embaixo do
+  ADS; no esquerdo, MCP, ADS e motor forte ficam em fila, da cabeça para a alavanca.</div>
+<div class="nota r"><b>Analógico em 3,3 V.</b> O analógico de Xbox Series só aceita <b>3,3 V</b>: ligado em 5 V
+  ele pode queimar. Cada manche tem um regulador AMS1117-3.3 (U15 e U16) que tira 3,3 V do 5 V do chicote e alimenta
+  <b>só</b> o analógico. O ADS1115 continua em 5 V e lê o sinal de 0 a 3,3 V normalmente. O clique (L3/R3) é só um
+  contato para o GND e não usa os 3,3 V.</div>
+<div class="nota r"><b>Motores de vibração.</b> Os motores do controle de Xbox 360 trabalham com uns 3 V. Ligados em 5 V,
+  limite o PWM no firmware a uns 60 % para não esquentar. O diodo vai com a faixa (catodo) no lado do 5 V.</div>
+<div class="nota"><b>MCP23017:</b> nas versões novas do chip, GPA7 e GPB7 só funcionam como saída. Por isso nenhum
+  botão foi ligado nesses pinos (GPB7 do manche E acende o LED azul, que é saída). Os botões usam o pull-up interno:
+  uma perna no pino, a outra no GND, e o firmware lê pressionado como 0. Ligue o RESET do chip no 5 V.</div>
+<div class="nota"><b>I²C pelo cabo e pelo chicote:</b> agora o barramento passa pelo cabo de rede e pelos dois chicotes
+  que dobram com a alavanca. Use 100 kHz. Os módulos já têm pull-ups; com todos em paralelo o barramento fica com uns
+  2 kΩ, o que é bom para esse comprimento. Se aparecer erro de leitura, encurte o cabo de rede ou retire os pull-ups
+  de algum módulo. O firmware deve tratar falha de I²C sem travar (por exemplo, se o manche for desconectado).</div>
+<div class="nota"><b>AS5600:</b> o módulo tem um jumper ou ponte de 3,3 V / 5 V: deixe em 5 V. O pino DIR define o
+  sentido de giro; os dois estão no GND e a alavanca esquerda (espelhada) é invertida no firmware.</div>
+<div class="nota g"><b>Upload:</b> com a biblioteca ArduinoXInput o Pro Micro não aparece como porta serial. Para gravar,
+  clique em Upload e aperte o reset escondido (SW1) duas vezes rápido quando a IDE mostrar "Uploading".</div>
+
+<h2 id="redes">Lista de redes</h2>
+<p style="color:var(--cinza-cl)">Cada linha é um fio (ou conjunto de fios ligados). Clique numa rede para acendê-la nos desenhos.</p>
+<table id="tab-redes"><thead><tr><th>Rede</th><th>Pontos ligados</th></tr></thead><tbody></tbody></table>
+
+<footer>Baseado no modelo <code>ControlePod.FCStd</code> (commit d4f8c2c), no briefing <code>PROJETO_CONTROLE_POD.md</code>
+  e na <code>lista_materiais.html</code>. Versão com 6 fios por manche. As ordens de pinos dos módulos variam entre fabricantes: confira pela
+  serigrafia da placa que chegar. Gerado em 16/12/2026.</footer>
+</main>
+
+<script>
+// ---------- dados: [ref, nome, observação, pinos da esquerda, pinos da direita] ; pino = [nome, rede]
+const NC = "NC";
+const BTN = (lista) => [lista.map(([s, r]) => [s + ".1", r]), lista.map(([s]) => [s + ".2", "GND"])];
+
+const SECOES = [
+ ["baseD", "Base direita", [
+  ["U1", "Arduino Pro Micro (5 V)", "Pinos na ordem física, USB para cima.",
+   [["TX0", NC], ["RX1", NC], ["GND", "GND"], ["GND", "GND"], ["2", "SDA"], ["3", "SCL"], ["4", NC], ["5", NC],
+    ["6", NC], ["7", NC], ["8", NC], ["9", "PWM_FRACO"]],
+   [["RAW", NC], ["GND", "GND"], ["RST", "RST"], ["VCC", "5V"], ["A3", NC], ["A2", NC], ["A1", NC],
+    ["A0", NC], ["15", NC], ["14", NC], ["16", NC], ["10", "PWM_FORTE"]]],
+  ["U2", "TCA9548A (0x70)", "Separa os dois AS5600, que têm o mesmo endereço.",
+   [["VIN", "5V"], ["GND", "GND"], ["SDA", "SDA"], ["SCL", "SCL"], ["RST", NC], ["A0", "GND"], ["A1", "GND"], ["A2", "GND"]],
+   [["SD0", "SDA0"], ["SC0", "SCL0"], ["SD1", "SDA1"], ["SC1", "SCL1"], ["SD2–SD7", NC], ["SC2–SC7", NC]]],
+  ["U3", "AS5600 (alavanca direita)", "No suporte R08, a ~1 mm do ímã da tampa R07.",
+   [["VCC", "5V"], ["GND", "GND"], ["SDA", "SDA0"], ["SCL", "SCL0"]],
+   [["DIR", "GND"], ["OUT", NC], ["GPO", NC]]],
+  ["Q1", "AO3400 (motor fraco)", "MOSFET canal N, no adaptador SOT-23.",
+   [["G", "GATE_FRACO"], ["S", "GND"]], [["D", "MOT_FRACO-"]]],
+  ["R1", "Resistor 100 Ω", "", [["1", "PWM_FRACO"]], [["2", "GATE_FRACO"]]],
+  ["R2", "Resistor 10 kΩ", "Mantém o motor desligado no boot.", [["1", "GATE_FRACO"]], [["2", "GND"]]],
+  ["D1", "Diodo 1N4148", "Faixa (catodo) no 5 V.", [["A", "MOT_FRACO-"]], [["K", "5V"]]],
+  ["C1", "Eletrolítico 100 µF 16 V", "Perto do driver; perna curta no GND.", [["+", "5V"]], [["−", "GND"]]],
+  ["C2", "Cerâmico 100 nF", "Junto do U2.", [["1", "5V"]], [["2", "GND"]]],
+  ["SW1", "Botão tátil (reset escondido)", "", [["1", "RST"]], [["2", "GND"]]],
+  ["J1", "Keystone RJ45 (T568B)", "Para a base esquerda.",
+   [["1", "5V"], ["2", "GND"], ["3", "SDA"], ["4", "SCL"]], [["5", "PWM_FORTE"], ["6", "GND"], ["7", "SDA1"], ["8", "SCL1"]]],
+  ["J2", "Chicote do manche direito (lado da base)", "JST-XH de 6 vias. O pino 6 é reserva.", [["1", "5V"], ["2", "GND"], ["3", "SDA"]], [["4", "SCL"], ["5", "MOT_FRACO-"], ["6", NC]]],
+ ]],
+ ["mancheD", "Manche direito", [
+  ["J2'", "Chicote (lado do manche)", "Mesmo número de pino da ponta J2.", [["1", "5V"], ["2", "GND"], ["3", "SDA"]], [["4", "SCL"], ["5", "MOT_FRACO-"], ["6", NC]]],
+  ["U4", "MCP23017 (0x20)", "Sem barra de pinos: fios soldados direto. Na junção do cabo com a cabeça.",
+   [["VCC", "5V"], ["GND", "GND"], ["SDA", "SDA"], ["SCL", "SCL"], ["RESET", "5V"], ["A0", "GND"], ["A1", "GND"],
+    ["A2", "GND"], ["INTA", NC], ["INTB", NC]],
+   [["GPA0", "BTN_A"], ["GPA1", "BTN_B"], ["GPA2", "BTN_X"], ["GPA3", "BTN_Y"], ["GPA4", "BTN_MENU"],
+    ["GPA5", "BTN_RB"], ["GPA6", "BTN_R3"], ["GPA7", NC], ["GPB0", "LED_R_D"], ["GPB1", "LED_G_D"],
+    ["GPB2", "LED_B_D"], ["GPB3–7", NC]]],
+  ["U5", "ADS1115 (0x48)", "Sem barra de pinos. Ganho ±6,144 V para ler até 5 V.",
+   [["VDD", "5V"], ["GND", "GND"], ["SCL", "SCL"], ["SDA", "SDA"], ["ADDR", "GND"], ["ALRT", NC]],
+   [["A0", "RS_X"], ["A1", "RS_Y"], ["A2", "GAT_D"], ["A3", NC]]],
+  ["C3", "Cerâmico 100 nF", "Entre U4 e U5.", [["1", "5V"]], [["2", "GND"]]],
+  ["R3–R5", "Resistores 220 Ω (LEDs)", "Soldados no fio, perto do U4, com termorretrátil.",
+   [["R3.1", "LED_R_D"], ["R4.1", "LED_G_D"], ["R5.1", "LED_B_D"]],
+   [["R3.2", "LED_R_D_A"], ["R4.2", "LED_G_D_A"], ["R5.2", "LED_B_D_A"]]],
+  ["S1–S6", "Botões A, B, X, Y (M12), Menu (M12), RB (M16)", "Uma perna no sinal, a outra no GND (pode ser um fio comum passando de botão em botão).",
+   ...BTN([["S1", "BTN_A"], ["S2", "BTN_B"], ["S3", "BTN_X"], ["S4", "BTN_Y"], ["S5", "BTN_MENU"], ["S6", "BTN_RB"]])],
+  ["U15", "Regulador AMS1117-3.3 (módulo)", "Alimenta só o analógico (U6). Sem barra de pinos, perto do U5.",
+   [["VIN", "5V"], ["GND", "GND"]], [["VOUT", "3V3_D"]]],
+  ["U6", "Analógico Hall RS de Xbox Series (com clique R3)", "Componente solto: fios soldados nos terminais. Só 3,3 V!",
+   [["VCC", "3V3_D"], ["GND", "GND"], ["SW", "BTN_R3"]], [["X", "RS_X"], ["Y", "RS_Y"]]],
+  ["U7", "SS49E (gatilho RT)", "Face com escrita para você: 1 VCC, 2 GND, 3 OUT.",
+   [["1 VCC", "5V"], ["2 GND", "GND"]], [["3 OUT", "GAT_D"]]],
+  ["C4", "Cerâmico 100 nF", "Soldado nas pernas do U7.", [["1", "5V"]], [["2", "GND"]]],
+  ["M1", "Motor de vibração fraco", "No cabo, embaixo do U5.", [["+", "5V"]], [["−", "MOT_FRACO-"]]],
+  ["LED1–3", "LEDs vermelho, verde e azul (console)", "Perna longa (anodo) no resistor, curta (catodo) no GND.",
+   [["LED1 A", "LED_R_D_A"], ["LED2 A", "LED_G_D_A"], ["LED3 A", "LED_B_D_A"]],
+   [["LED1 K", "GND"], ["LED2 K", "GND"], ["LED3 K", "GND"]]],
+ ]],
+ ["baseE", "Base esquerda", [
+  ["J3", "Keystone RJ45 (T568B)", "Vem da base direita.",
+   [["1", "5V"], ["2", "GND"], ["3", "SDA"], ["4", "SCL"]], [["5", "PWM_FORTE"], ["6", "GND"], ["7", "SDA1"], ["8", "SCL1"]]],
+  ["U8", "MCP23017 (0x22)", "Só os comandos da base: Guia e chave de modo. Sobram 12 pinos para expansões.",
+   [["VCC", "5V"], ["GND", "GND"], ["SDA", "SDA"], ["SCL", "SCL"], ["RESET", "5V"], ["A0", "GND"], ["A1", "5V"],
+    ["A2", "GND"], ["INTA", NC], ["INTB", NC]],
+   [["GPA0", "BTN_GUIA"], ["GPA1", "MODO"], ["GPA2–7", NC], ["GPB0–7", NC]]],
+  ["U9", "AS5600 (alavanca esquerda)", "Chega pelo canal 1 do TCA (pinos 7 e 8 do RJ45).",
+   [["VCC", "5V"], ["GND", "GND"], ["SDA", "SDA1"], ["SCL", "SCL1"]],
+   [["DIR", "GND"], ["OUT", NC], ["GPO", NC]]],
+  ["Q2", "AO3400 (motor forte)", "", [["G", "GATE_FORTE"], ["S", "GND"]], [["D", "MOT_FORTE-"]]],
+  ["R6", "Resistor 100 Ω", "", [["1", "PWM_FORTE"]], [["2", "GATE_FORTE"]]],
+  ["R7", "Resistor 10 kΩ", "", [["1", "GATE_FORTE"]], [["2", "GND"]]],
+  ["D2", "Diodo 1N4148", "Faixa (catodo) no 5 V.", [["A", "MOT_FORTE-"]], [["K", "5V"]]],
+  ["C5", "Eletrolítico 100 µF 16 V", "", [["+", "5V"]], [["−", "GND"]]],
+  ["C6", "Cerâmico 100 nF", "Junto do U8.", [["1", "5V"]], [["2", "GND"]]],
+  ["S7", "Botão Guia (M16, sob a tampa de ignição)", "", [["1", "BTN_GUIA"]], [["2", "GND"]]],
+  ["SW2", "Chave alavanca Pod / Controle", "Use os dois terminais ON/OFF.", [["1", "MODO"]], [["2", "GND"]]],
+  ["J4", "Chicote do manche esquerdo (lado da base)", "JST-XH de 6 vias. O pino 6 é reserva.", [["1", "5V"], ["2", "GND"], ["3", "SDA"]], [["4", "SCL"], ["5", "MOT_FORTE-"], ["6", NC]]],
+ ]],
+ ["mancheE", "Manche esquerdo", [
+  ["J4'", "Chicote (lado do manche)", "Mesmo número de pino da ponta J4.", [["1", "5V"], ["2", "GND"], ["3", "SDA"]], [["4", "SCL"], ["5", "MOT_FORTE-"], ["6", NC]]],
+  ["U10", "MCP23017 (0x21)", "Sem barra de pinos. Na junção do cabo com a cabeça.",
+   [["VCC", "5V"], ["GND", "GND"], ["SDA", "SDA"], ["SCL", "SCL"], ["RESET", "5V"], ["A0", "5V"], ["A1", "GND"],
+    ["A2", "GND"], ["INTA", NC], ["INTB", NC]],
+   [["GPA0", "BTN_E1"], ["GPA1", "BTN_E2"], ["GPA2", "BTN_VIEW"], ["GPA3", "BTN_LB"], ["GPA4", "BTN_L3"],
+    ["GPA5–7", NC], ["GPB0", "DP_CIMA"], ["GPB1", "DP_BAIXO"], ["GPB2", "DP_ESQ"], ["GPB3", "DP_DIR"],
+    ["GPB4", "DP_CENTRO"], ["GPB5", "LED_R_E"], ["GPB6", "LED_G_E"], ["GPB7", "LED_B_E"]]],
+  ["U11", "ADS1115 (0x49)", "Sem barra de pinos. ADDR no VDD muda o endereço.",
+   [["VDD", "5V"], ["GND", "GND"], ["SCL", "SCL"], ["SDA", "SDA"], ["ADDR", "5V"], ["ALRT", NC]],
+   [["A0", "LS_X"], ["A1", "LS_Y"], ["A2", "GAT_E"], ["A3", NC]]],
+  ["C7", "Cerâmico 100 nF", "Entre U10 e U11.", [["1", "5V"]], [["2", "GND"]]],
+  ["R8–R10", "Resistores 220 Ω (LEDs)", "Soldados no fio, perto do U10, com termorretrátil.",
+   [["R8.1", "LED_R_E"], ["R9.1", "LED_G_E"], ["R10.1", "LED_B_E"]],
+   [["R8.2", "LED_R_E_A"], ["R9.2", "LED_G_E_A"], ["R10.2", "LED_B_E_A"]]],
+  ["S8–S11", "Botões E1, E2 (M12), View (M12), LB (M16)", "Uma perna no sinal, a outra no GND.",
+   ...BTN([["S8", "BTN_E1"], ["S9", "BTN_E2"], ["S10", "BTN_VIEW"], ["S11", "BTN_LB"]])],
+  ["U16", "Regulador AMS1117-3.3 (módulo)", "Alimenta só o analógico (U12). Perto do U11.",
+   [["VIN", "5V"], ["GND", "GND"]], [["VOUT", "3V3_E"]]],
+  ["U12", "Analógico Hall LS de Xbox Series (com clique L3)", "Só 3,3 V!",
+   [["VCC", "3V3_E"], ["GND", "GND"], ["SW", "BTN_L3"]], [["X", "LS_X"], ["Y", "LS_Y"]]],
+  ["U13", "Chave 5 vias (D-pad)", "COM é o terminal comum; confira pela serigrafia.",
+   [["COM", "GND"], ["CENTRO", "DP_CENTRO"]],
+   [["CIMA", "DP_CIMA"], ["BAIXO", "DP_BAIXO"], ["ESQ", "DP_ESQ"], ["DIR", "DP_DIR"]]],
+  ["U14", "SS49E (gatilho LT)", "", [["1 VCC", "5V"], ["2 GND", "GND"]], [["3 OUT", "GAT_E"]]],
+  ["C8", "Cerâmico 100 nF", "Soldado nas pernas do U14.", [["1", "5V"]], [["2", "GND"]]],
+  ["M2", "Motor de vibração forte", "No cabo, perto da alavanca.", [["+", "5V"]], [["−", "MOT_FORTE-"]]],
+  ["LED4–6", "LEDs vermelho, verde e azul (console)", "",
+   [["LED4 A", "LED_R_E_A"], ["LED5 A", "LED_G_E_A"], ["LED6 A", "LED_B_E_A"]],
+   [["LED4 K", "GND"], ["LED5 K", "GND"], ["LED6 K", "GND"]]],
+ ]],
+];
+
+// ---------- cores por tipo de rede
+function cor(r) {
+  if (r === NC) return "#4a4d52";
+  if (r === "5V" || /^3V3/.test(r)) return "var(--n5v)";
+  if (r === "GND") return "var(--ngnd)";
+  if (/^(SDA|SCL)/.test(r)) return "var(--ni2c)";
+  if (/^(RS_|LS_|GAT_)/.test(r)) return "var(--nana)";
+  if (/^(PWM|GATE|MOT)/.test(r)) return "var(--nmot)";
+  if (/^LED/.test(r)) return "var(--nled)";
+  return "var(--nbtn)";
+}
+
+// ---------- desenho de uma peça: caixa com os pinos e as etiquetas de rede para fora
+const NS = "http://www.w3.org/2000/svg";
+const el = (n, a, t) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (t != null) e.textContent = t; return e; };
+const pontos = {};   // rede -> ["U1.2", ...]
+
+function etiqueta(g, x, y, rede, lado) {
+  const w = Math.max(42, rede.length * 7.4 + 12), h = 16;
+  const gx = el("g", { class: rede === NC ? "" : "rede", "data-rede": rede });
+  const x0 = lado < 0 ? x - w : x;
+  gx.append(el("rect", { x: x0, y: y - h / 2, width: w, height: h, fill: "#0c0d0f", stroke: cor(rede), "stroke-width": 1,
+                         "stroke-dasharray": rede === NC ? "3 2" : "" }));
+  gx.append(el("text", { x: x0 + w / 2, y: y + 4, "text-anchor": "middle", "font-size": 11, fill: rede === NC ? "#5c6066" : cor(rede) },
+               rede === NC ? "livre" : rede));
+  g.append(gx);
+}
+
+function peca([ref, nome, obs, esq, dir]) {
+  const card = document.createElement("div"); card.className = "peca";
+  card.innerHTML = `<div class="cab"><span class="ref"></span><span class="nome"></span></div>`;
+  card.querySelector(".ref").textContent = ref; card.querySelector(".nome").textContent = nome;
+  const linhas = Math.max(esq.length, dir.length), passo = 20;
+  const W = 348, bx0 = 112, bw = 124, H = linhas * passo + 14;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: "100%" });
+  svg.append(el("rect", { x: bx0, y: 2, width: bw, height: H - 4, fill: "#101114", stroke: "#5a5e63", "stroke-width": 1.4 }));
+  const lado = (lista, s) => lista.forEach(([pino, rede], i) => {
+    const y = 14 + i * passo + (linhas - lista.length) * passo / 2;
+    const xa = s < 0 ? bx0 : bx0 + bw, xb = xa + s * 14;
+    svg.append(el("line", { x1: xa, y1: y, x2: xb, y2: y, stroke: cor(rede), "stroke-width": 1.6 }));
+    svg.append(el("text", { x: s < 0 ? bx0 + 6 : bx0 + bw - 6, y: y + 4, "text-anchor": s < 0 ? "start" : "end",
+                            "font-size": 11, fill: "#b9bcc1" }, pino));
+    etiqueta(svg, xb, y, rede, s);
+    if (rede !== NC) {
+      const grupo = ref.includes("–");
+      (pontos[rede] ||= []).push(grupo ? pino.replace(" ", ".") : ref + "." + pino.split(" ")[0]);
+    }
+  });
+  lado(esq, -1); lado(dir, 1);
+  card.append(svg);
+  if (obs) { const o = document.createElement("div"); o.className = "obs"; o.textContent = obs; card.append(o); }
+  return card;
+}
+
+const raiz = document.getElementById("secoes");
+for (const [id, titulo, pecas] of SECOES) {
+  const h = document.createElement("h2"); h.id = id; h.textContent = titulo; raiz.append(h);
+  const grade = document.createElement("div"); grade.className = "pecas";
+  pecas.forEach(p => grade.append(peca(p)));
+  raiz.append(grade);
+}
+
+// ---------- lista de redes
+const corpo = document.querySelector("#tab-redes tbody");
+const ordem = Object.keys(pontos).sort((a, b) => {
+  const pr = r => r === "5V" ? 0 : r === "GND" ? 1 : /^(SDA|SCL)/.test(r) ? 2 : 3;
+  return pr(a) - pr(b) || a.localeCompare(b);
+});
+for (const r of ordem) {
+  const tr = document.createElement("tr");
+  const td1 = document.createElement("td"), td2 = document.createElement("td");
+  const chip = document.createElement("span"); chip.className = "chip-rede rede-chip"; chip.dataset.rede = r;
+  chip.style.setProperty("--c", cor(r)); chip.textContent = r; td1.append(chip);
+  td2.textContent = pontos[r].join(" · ");
+  tr.append(td1, td2); corpo.append(tr);
+}
+
+// ---------- acender uma rede
+let fixa = null;
+function acender(r) {
+  document.querySelectorAll(".rede, .rede-chip").forEach(e => e.classList.toggle("lit", !!r && e.dataset.rede === r));
+}
+document.addEventListener("mouseover", e => { const t = e.target.closest("[data-rede]"); if (t && !fixa) acender(t.dataset.rede); });
+document.addEventListener("mouseout", e => { if (!fixa && e.target.closest("[data-rede]")) acender(null); });
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-rede]");
+  fixa = t && fixa !== t.dataset.rede ? t.dataset.rede : null; acender(fixa);
+});
+</script>
+</body>
+</html>
