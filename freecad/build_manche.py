@@ -310,8 +310,18 @@ def forma_gatilho():
         g = g.makeChamfer(CH, g.Edges)
     except Exception:
         pass
-    furo = Part.makeCylinder(1.6, GATILHO_W + 2, S(-GATILHO_W / 2 - 1, fc, uc), V(0, 0, 1))
-    return g.cut(furo)
+    c = CAUDA
+    cauda = _bloco(-c["r"], c["r"], c["f0"], c["f1"], uc, c["u1"])
+    try:
+        cauda = cauda.makeChamfer(0.6, cauda.Edges)
+    except Exception:
+        pass
+    g = g.fuse(cauda)
+    for x in (Part.makeCylinder(1.6, GATILHO_W + 2, S(-GATILHO_W / 2 - 1, fc, uc), V(0, 0, 1)),
+              _cil(S(-MEC_R, c["f1"] + 0.01, MEC_U), V(0, -1, 0), *IMA_G),
+              _cil(S(MEC_R, c["f1"] + 0.01, MEC_U), V(0, -1, 0), MOLA_G[0], MOLA_G[1])):
+        g = g.cut(x)
+    return g.Solids[0] if len(g.Solids) == 1 else g
 
 
 # --- casca e divisão em metades ---
@@ -328,6 +338,31 @@ MIOLO_U = 13                 # abaixo disso o cabo é maciço (cinta e raiz do e
 UNIAO = [(-12.5, 20, 3.8), (-12.5, 78, 3.8), (54, 135.2, 4.6), (34, 156, 4.6)]
 UNIAO_CABECA = -12.0         # r onde a cabeça do parafuso assenta
 PINO_L = 15.2                # meio comprimento do alojamento do pino do gatilho (pino de aço de 3 x 30)
+
+
+# mecanismo do gatilho: cauda acima do pino, dentro da cabeça. Puxar leva a cauda para a frente (+f), comprimindo a
+# mola (lado +r) e aproximando o ímã (lado -r) do SS49E, que fica no apoio da frente
+CAUDA = dict(f0=33, f1=39, u1=128, r=6.5)
+MEC_U, MEC_R = 123, 3.5      # altura e afastamento lateral do ímã (r = -MEC_R) e da mola (r = +MEC_R)
+APOIO = dict(f0=44.2, f1=49.4, u0=110, u1=128, r_cima=14)     # batente de fim de curso, sensor e assento da mola
+REPOUSO = dict(f0=28.5, f1=32.9, u0=120.5, u1=128)            # batente de repouso
+IMA_G = (2.1, 2.1)           # bolso do ímã 4 x 2: raio, profundidade
+MOLA_G = (2.4, 3.0, 2.5)     # bolsos da mola 4 x 12: raio, profundidade na cauda e no apoio
+SENSOR = dict(pele=0.8, esp=1.8, larg=4.4, fundo=5.2, fios=2.0)   # SS49E (4 x 3 x 1,5): entra pela face do corte
+
+
+def _bloco(r0, r1, f0, f1, u0, u1):
+    return Part.makeBox(u1 - u0, f1 - f0, r1 - r0, S(r0, f0, u1))
+
+
+def bolsos_apoio():
+    """Bolso do sensor (metade de baixo) e assento da mola (metade de cima) no apoio da frente."""
+    f, q = APOIO["f0"], SENSOR
+    a = q["larg"] / 2
+    return [_bloco(-q["fundo"], 0.01, f + q["pele"], f + q["pele"] + q["esp"], MEC_U - a, MEC_U + a),
+            _bloco(-q["fios"], 0.01, f + q["pele"], APOIO["f1"] + 1, MEC_U - a, MEC_U + a),       # saída dos fios
+            _cil(S(MEC_R, f - 0.01, MEC_U), V(0, 1, 0), MOLA_G[0], MOLA_G[2]),
+            _bloco(0, MEC_R, f - 0.01, f + MOLA_G[2] - 0.01, MEC_U - MOLA_G[0], MEC_U + MOLA_G[0])]  # em U: a mola entra ao fechar
 
 
 def cavidade():
@@ -361,6 +396,10 @@ def reforcos():
     out += [_cil(V(px, py, z), Z, 4.5, 40) for z in (GATILHO_W / 2 + 0.4, -GATILHO_W / 2 - 0.4 - 40)]
     n = frame()[3]
     out += [_cil(painel_placement(a, v, -11).Base, n, 3.6, 11) for a, v in PAINEL_PARAF]
+    b = REPOUSO
+    out.append(_bloco(-60, 60, b["f0"], b["f1"], b["u0"], b["u1"]))
+    b = APOIO                                        # em cima ele para antes das luzes do console
+    out.append(_bloco(-60, b["r_cima"], b["f0"], b["f1"], b["u0"], b["u1"]))
     return out
 
 
@@ -392,6 +431,7 @@ def furos():
                 out.append(m)
     fe = FENDA
     out.append(Part.makeBox(fe["u1"] - fe["u0"], fe["f1"] - fe["f0"], 2 * fe["r"], S(-fe["r"], fe["f0"], fe["u1"])))
+    out += bolsos_apoio()
     # fios dos LEDs do console e do braço
     c = CONSOLE
     out.append(Part.makeBox(5.4, 19, 12, S(24, c["f"] - 9.5, c["u"] + 2.7)))
