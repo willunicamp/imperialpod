@@ -6,6 +6,8 @@ import lib_pd as L
 from lib_pd import bx, cyl, sphere, sketch, poly, extrude, rrect, rbox, corner_neg
 
 SIGNS = [(sx, sy) for sx in (-1, 1) for sy in (-1, 1)]
+# fechamento magnético da tampa: ímãs de neodímio Ø4 x 2, dois empilhados em cada lado de cada canto (colados com CA)
+IMA_R, IMA_H = 2.1, 4.2
 
 
 def build_casca(lado="R"):
@@ -50,14 +52,12 @@ def build_casca(lado="R"):
     ch = L._new(b, "PartDesign::Chamfer", "chanfro_topo")
     ch.Base = (last, names)
     L.setp(ch, "Size", "base_chamfer")
-    # furos-guia M3 da tampa (atravessam o topo, como no script)
-    for i, (sx, sy) in enumerate(SIGNS):
-        cyl(b, f"furo_tampa{i}", 1.25, 80, (f"{sx} * corner_XY", f"{sy} * corner_XY", "split_Z"), sub=True)
     # recortes nas paredes
     cyl(b, "furo_friccao", 3.6, 20, ("fric_X", "-base_D / 2 - 5", "piv_Z"), (0, 1, 0), sub=True)
     if lado == "R":                       # Pro Micro só na direita
         bx(b, "usb", -63, -47, "-base_D / 2 - 5", "-base_D / 2 + 5", 4, 16, sub=True)
-        cyl(b, "reset", 2, 20, (-30, "-base_D / 2 - 5", 24), (0, 1, 0), sub=True)
+        # reset: botão metálico M12 na lateral direita (+x), na metade da frente (atrás fica o mancal externo)
+        cyl(b, "reset", "btn12_hole / 2", 12, ("base_W / 2 - 6", "reset_Y", "reset_Z"), (1, 0, 0), sub=True)
     bx(b, "keystone", "-base_W / 2 - 5", "-base_W / 2 + 5", -28.3, -11.7, 24, 40.6, sub=True)
     b.Visibility = False
     return b
@@ -67,10 +67,8 @@ def build_bandeja(casca, lado="R"):
     b = L.body("R01_base_bandeja" if lado == "R" else "E01_base_bandeja")
     b.BaseFeature = casca
     bx(b, "corte_tampa", -200, 200, -200, 200, "split_Z", 200, sub=True)
-    for i, (sx, sy) in enumerate(SIGNS):
-        p = (f"{sx} * corner_XY", f"{sy} * corner_XY")
-        cyl(b, f"furo{i}", 1.7, 30, (*p, -1), sub=True)
-        cyl(b, f"rebaixo{i}", 3.2, 3, (*p, -0.01), sub=True)
+    for i, (sx, sy) in enumerate(SIGNS):                 # ímãs no topo das colunas (no lugar dos parafusos)
+        cyl(b, f"ima{i}", IMA_R, IMA_H + 0.01, (f"{sx} * corner_XY", f"{sy} * corner_XY", f"split_Z - {IMA_H}"), sub=True)
     # lábio de alinhamento
     sk = sketch(b, "labio", "XY", (0, 0, "split_Z"))
     rrect(sk, "base_W / 2 - wall_T - clr_lip", "base_D / 2 - wall_T - clr_lip", "base_R - wall_T - clr_lip")
@@ -103,10 +101,11 @@ def build_bandeja(casca, lado="R"):
             bx(b, f"promicro{i}", x0, x0 + 1.5, -81, -46, "wall_T", "wall_T + 5")
         bx(b, "promicro_fundo", -65.7, -44.3, -46, -44.5, "wall_T", "wall_T + 5")
     else:
-        # colunas M2 da plaquinha perfurada (MCP23017 + ADS1115 + MOSFET do motor), furos a 44 x 42
+        # colunas impressas da plaquinha perfurada (MCP23017 + ADS1115 + MOSFET do motor), furos a 44 x 42:
+        # 16 mm de altura para o M2 x 20 rosquear direto no plástico (furo-guia Ø1,6)
         for i, (x, y) in enumerate(((-72, -78), (-28, -78), (-72, -36), (-28, -36))):
-            cyl(b, f"coluna_pcb{i}", 3, 5, (x, y, "wall_T"))
-            cyl(b, f"furo_pcb{i}", 0.9, 6, (x, y, "wall_T + 0.5"), sub=True)
+            cyl(b, f"coluna_pcb{i}", 3, 16, (x, y, "wall_T"))
+            cyl(b, f"furo_pcb{i}", 0.8, 18, (x, y, 0.8), sub=True)
     # rebaixos dos pés
     for i, (sx, sy) in enumerate(SIGNS):
         cyl(b, f"pe{i}", "feet_D / 2", 1, (f"{sx} * feet_XY", f"{sy} * feet_XY", -0.01), sub=True)
@@ -117,6 +116,8 @@ def build_tampa(casca, lado="R"):
     b = L.body("R02_base_tampa" if lado == "R" else "E02_base_tampa")
     b.BaseFeature = casca
     bx(b, "corte_bandeja", -200, 200, -200, 200, -1, "split_Z", sub=True)
+    for i, (sx, sy) in enumerate(SIGNS):                 # ímãs na base das colunas, de frente para os da bandeja
+        cyl(b, f"ima{i}", IMA_R, IMA_H, (f"{sx} * corner_XY", f"{sy} * corner_XY", "split_Z - 0.01"), sub=True)
     # fenda da alavanca (calculada pelo curso; ver atualizar_fenda)
     bx(b, "fenda_reforco", "arm_X0 - slot_mx - 3", "arm_X1 + slot_mx + 3", "slot_Y0 - 3", "slot_Y1 + 3",
        "base_H - wall_T - 3", "base_H - 0.5")
@@ -135,8 +136,8 @@ def build_tampa(casca, lado="R"):
     elif lado == "E":                     # só na esquerda (a direita não tem guia, ignição nem chave de modo)
         # botão Xbox (M16 vermelho) sob a tampa de ignição, no lugar do analógico R
         cyl(b, "guia", "btn16_hole / 2", 20, ("stick_X", "stick_Y", "base_H - 10"), sub=True)
-        for i, dx in enumerate((-14.25, 14.25)):        # parafusos M3 da moldura da ignição
-            cyl(b, f"ign_furo{i}", 1.25, 10, (f"stick_X + {dx}", "stick_Y - 15.5", "base_H - 8"), sub=True)
+        for i, dx in enumerate((-14.25, 14.25)):        # ímãs Ø4 x 2 da moldura da ignição
+            cyl(b, f"ign_ima{i}", IMA_R, 2.11, (f"stick_X + {dx}", "stick_Y - 15.5", "base_H - 2.1"), sub=True)
         # chave de modo (v2: chave alavanca 23 x 13,5, rosca 12) com guarda de duas abas (estilo console imperial)
         cyl(b, "modo", "mode_D / 2", 20, ("mode_X", "mode_Y", "base_H - 10"), sub=True)
         for i, dx in enumerate((-12.5, 9.5)):

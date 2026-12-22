@@ -10,7 +10,7 @@ PIV_Y, PIV_Z = f"({SY} + 14)", f"({TOP} + 7)"           # eixo da dobradiça da 
 
 
 def ignicao_base():
-    """Moldura com as orelhas da dobradiça, parafusada no topo da E02 (2x M3x10)."""
+    """Moldura com as orelhas da dobradiça, presa no topo da E02 por 2 pares de ímãs Ø4 x 2."""
     b = L.body("E25_ignicao_moldura")
     bx(b, "moldura", f"{SX} - 17.5", f"{SX} + 17.5", f"{SY} - 19.5", f"{SY} + 17", TOP, f"{TOP} + 4")
     bx(b, "vao", f"{SX} - 11", f"{SX} + 11", f"{SY} - 11", f"{SY} + 11", f"{TOP} - 1", f"{TOP} + 5", sub=True)
@@ -18,8 +18,7 @@ def ignicao_base():
         bx(b, f"orelha{i}", x0, x1, f"{SY} + 10", f"{SY} + 17", f"{TOP} + 4", f"{TOP} + 10")
     cyl(b, "pino", "ign_pin_D / 2 + 0.05", 40, (f"{SX} - 20", PIV_Y, PIV_Z), (1, 0, 0), sub=True)
     for i, dx in enumerate((-14.25, 14.25)):
-        cyl(b, f"furo{i}", 1.7, 6, (f"{SX} + {dx}", f"{SY} - 15.5", f"{TOP} - 1"), sub=True)
-        cyl(b, f"cabeca{i}", 3.1, 2, (f"{SX} + {dx}", f"{SY} - 15.5", f"{TOP} + 2.01"), sub=True)
+        cyl(b, f"ima{i}", 2.1, 2.1, (f"{SX} + {dx}", f"{SY} - 15.5", f"{TOP} - 0.01"), sub=True)
     return b
 
 

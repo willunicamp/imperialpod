@@ -331,7 +331,7 @@ PORCA = {"ombro": 11.1, "colar": 8.3}      # raio livre da porca dentro dos toco
 PAREDE_BOTAO = 2.4           # parede que o botão aperta
 PAREDE_BICO = 4.5            # frente do bico (a grade tira 2,5)
 ABERTURA = dict(half=(26.9, 25.5), c=4, borda=3.2)     # abertura atrás do painel e espessura da borda onde ele apoia
-PAINEL_PARAF = [(-25.5, 24.5), (-25.5, -24.5), (22, -24.5)]    # M3 x 10 do painel (pa, pv); o 4º canto é do analógico
+PAINEL_PARAF = [(-25.5, 24.5), (-25.5, -24.5), (22, -24.5)]    # ímãs Ø4 x 2 do painel (pa, pv); o 4º canto é do analógico
 FIO_R = 5.0                  # passagem dos fios pelo espigão
 MIOLO_U = 9                  # abaixo disso o cabo é maciço (cinta e raiz do espigão)
 # parafusos M3 x 20 escareados que unem as metades, ao longo de r, entrando por baixo (-r): (f, u, raio da torre,
@@ -515,7 +515,7 @@ def furos():
     px, py = pivo()
     out.append(_cil(V(px, py, -PINO_L), Z, 1.55, 2 * PINO_L))
     n = frame()[3]
-    out += [_cil(painel_placement(a, v, -9).Base, n, 1.25, 10) for a, v in PAINEL_PARAF]
+    out += [_cil(painel_placement(a, v, -2.1).Base, n, 2.1, 3) for a, v in PAINEL_PARAF]     # ímãs (rente ao apoio)
     # botões laterais: furo até o oco do cabo
     for nome, bt in LATERAIS.items():
         S0, d, T = lateral(nome)
@@ -621,12 +621,9 @@ def painel(lado="R"):
     furos = {"stick": "ls_D / 2", "M12": "btn12_hole / 2", "hat": 6.5}
     for k, (tipo, u, w) in lay.items():
         cyl(b, f"furo_{k}", furos[tipo], 12, (u, w, -5), sub=True)
-    for i, (u, w) in enumerate(PAINEL_PARAF):                    # M3 x 10 escareado no apoio da cabeça
-        cyl(b, f"fixacao_{i}", 1.7, 12, (u, w, -5), sub=True)
-        o = L._new(b, "PartDesign::SubtractiveCone", f"escareado_{i}")
-        o.MapMode = "Deactivated"
-        o.Radius1, o.Radius2, o.Height = 1.7, 3.7, 2.0
-        o.Placement = App.Placement(V(u, w, PLACA_T - 1.5), App.Rotation())
+    for i, (u, w) in enumerate(PAINEL_PARAF):                    # ímãs Ø4 x 2 por baixo (fica 0,9 mm de pele em cima)
+        cyl(b, f"ima_{i}", 2.1, 2.1, (u, w, -0.01), sub=True)
+    bx(b, "entalhe", -5, 5, -pv - 1, -pv + 1.5, PLACA_T - 1.2, PLACA_T + 1, sub=True)   # para levantar com a unha
     return b
 
 

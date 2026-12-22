@@ -124,6 +124,8 @@ PARAMS = [
     ("box_Y", 26, "caixa: apótema do octógono coaxial à manopla (meia largura entre faces)"),
     ("box_R", 1.5, "arredondamento das arestas externas"),
     ("btn12_hole", 12.3, "furo do botão metálico M12x0,75 (ABXY)"),
+    ("reset_Y", 20, "reset (M12 na lateral direita da base direita): y"),
+    ("reset_Z", 25, "reset: altura do centro"),
     ("btn16_hole", 16.2, "furo do botão plástico M16 (boost)"),
     ("btn_x0", -54, "x do botão Y (fileira de cima, mais perto da ponta)"),
     ("btn_pitch", 23, "distância entre os 2 botões da mesma fileira"),

@@ -91,7 +91,7 @@
   <text class="lb" x="715" y="220">U2 TCA9548A (0x70)</text>
   <text class="lb" x="715" y="240">U3 AS5600 (alavanca D)</text>
   <text class="lb" x="715" y="260">Q1 driver do motor fraco</text>
-  <text class="lb" x="715" y="280">SW1 reset escondido</text>
+  <text class="lb" x="715" y="280">SW1 reset (lateral)</text>
   <text class="st" x="715" y="320">J1 keystone RJ45 · J2 chicote 6 vias</text>
 
   <rect class="bx" x="230" y="150" width="270" height="190"/>
@@ -221,7 +221,7 @@
 <div class="nota"><b>AS5600:</b> o módulo tem um jumper ou ponte de 3,3 V / 5 V: deixe em 5 V. O pino DIR define o
   sentido de giro; os dois estão no GND e a alavanca esquerda (espelhada) é invertida no firmware.</div>
 <div class="nota g"><b>Upload:</b> com a biblioteca ArduinoXInput o Pro Micro não aparece como porta serial. Para gravar,
-  clique em Upload e aperte o reset escondido (SW1) duas vezes rápido quando a IDE mostrar "Uploading".</div>
+  clique em Upload e aperte o reset (SW1, botão de 12 mm na lateral direita da base) duas vezes rápido quando a IDE mostrar "Uploading".</div>
 
 <h2 id="redes">Lista de redes</h2>
 <p style="color:var(--cinza-cl)">Cada linha é um fio (ou conjunto de fios ligados). Clique numa rede para acendê-la nos desenhos.</p>
@@ -257,7 +257,7 @@ const SECOES = [
   ["D1", "Diodo 1N4148", "Faixa (catodo) no 5 V.", [["A", "MOT_FRACO-"]], [["K", "5V"]]],
   ["C1", "Eletrolítico 100 µF 16 V", "Perto do driver; perna curta no GND.", [["+", "5V"]], [["−", "GND"]]],
   ["C2", "Cerâmico 100 nF", "Junto do U2.", [["1", "5V"]], [["2", "GND"]]],
-  ["SW1", "Botão tátil (reset escondido)", "", [["1", "RST"]], [["2", "GND"]]],
+  ["SW1", "Botão metálico 12 mm (reset)", "Na lateral direita da base direita.", [["1", "RST"]], [["2", "GND"]]],
   ["J1", "Keystone RJ45 (T568B)", "Para a base esquerda.",
    [["1", "5V"], ["2", "GND"], ["3", "SDA"], ["4", "SCL"]], [["5", "PWM_FORTE"], ["6", "GND"], ["7", "SDA1"], ["8", "SCL1"]]],
   ["J2", "Chicote do manche direito (lado da base)", "JST-XH de 6 vias. O pino 6 é reserva.", [["1", "5V"], ["2", "GND"], ["3", "SDA"]], [["4", "SCL"], ["5", "MOT_FRACO-"], ["6", NC]]],

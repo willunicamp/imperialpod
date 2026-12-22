@@ -167,6 +167,8 @@ def _unidade(doc, g, lado):
     for i, (x, y) in enumerate((("-feet_XY", "feet_XY"), ("feet_XY", "feet_XY"), ("-feet_XY", "-feet_XY"))):
         _link(doc, cont, f"{t}22_{i}", src("R22_calco_pe_x3"), P(x, y, "-clamp_tp"))
 
+    if not E:                                             # reset do Pro Micro: M12 na lateral direita
+        _link(doc, cont, "M_C01_RESET", gb("C01_botao_M12"), P("base_W / 2", "reset_Y", "reset_Z"), rot((0, 1, 0), 90))
     if E:
         # botão Xbox (M16 vermelho) sob a tampa de ignição, View (M12) e chave de modo
         _link(doc, cont, "M_C02_GUIA", gb("C02_botao_M16"), P("stick_X", "stick_Y", "base_H"))

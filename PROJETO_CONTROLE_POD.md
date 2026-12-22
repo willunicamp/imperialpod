@@ -44,7 +44,7 @@ Em todos os modos, todo controle do Xbox 360 tem uma entrada física:
 - **Manopla esquerda:** polegar no analógico L + L3 (torre na diagonal de cima), no D-pad (face do jogador) e no LB (diagonal de baixo); **indicador + médio no freio esquerdo (LT)**; motor forte dentro.
 - **Manopla direita:** polegar em A/B/X/Y em duas fileiras (Y B em cima, X A embaixo) e no RB (diagonal de baixo); **indicador + médio no freio direito (RT)**; motor leve dentro.
 - **Base esquerda:** botão Xbox (M16 vermelho) sob tampa basculante de "ignição", View (M12), chave de modo Pod/Corrida (alavanca mini MTS-102), knob de fricção.
-- **Base direita:** analógico R + R3 (câmera), Menu, reset escondido, knob de fricção, Pro Micro.
+- **Base direita:** analógico R + R3 (câmera), Menu, reset (botão metálico de 12 mm na lateral direita), knob de fricção, Pro Micro.
 
 ## 5. Mecânica (unidade direita, já modelada; a esquerda é espelhada em X)
 - **Eixos:** X lateral (+X = lado de fora), Y frente (+Y = longe do jogador), Z para cima. Medidas em mm.
@@ -87,7 +87,7 @@ Em todos os modos, todo controle do Xbox 360 tem uma entrada física:
 
 ## 6. Regras de fabricação
 - **Impressora:** Bambu Lab A1 (mesa 256 × 256 × 256), bico 0,4.
-- **Peças:** de **encaixe ou parafusadas**, para economizar filamento. Folgas de 0,2 a 0,4 mm.
+- **Peças:** de **encaixe, magnéticas ou parafusadas**, para economizar filamento. Ímãs Ø4 × 2 fecham a tampa das bases (2 empilhados por bolso nos 4 cantos), o painel do polegar (3 pares, com entalhe para levantar) e a moldura da ignição (2 pares). Folgas de 0,2 a 0,4 mm.
 - **Cor:** imprimir em **uma cor**. AMS só para detalhes pequenos.
 - **Materiais:** PETG nas peças mecânicas (alavanca, mancais, fricção, sensor); PLA na carcaça.
 - **Orientação:** pensar na orientação de cada peça para evitar suporte sempre que possível.
