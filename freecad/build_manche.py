@@ -409,6 +409,7 @@ def motor_130():
 def ref_motor():
     b = L.DOC.getObject("C10_motor_130") or L.DOC.addObject("Part::Feature", "C10_motor_130")
     b.Shape = motor_130()
+    b.Visibility = False                                  # aparece só pelos links da montagem
     return b
 
 

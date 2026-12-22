@@ -68,12 +68,12 @@ Em todos os modos, todo controle do Xbox 360 tem uma entrada física:
   plano do meio: **R12** (de baixo, com os tocos do RB/LB e do Menu/View) e **R31** (de cima, com a placa de console).
   - Paredes: 2,8 mm no cabo, 3,3 mm na cabeça e 4,5 mm na frente do bico (menos nos sulcos decorativos).
   - União: 4 parafusos M3 × 20 escareados que entram por baixo (cabeça rente), com porca M3 presa numa fenda lateral de cada torre da metade de cima.
-    abraça as duas metades. Cada metade é impressa com a face do corte na mesa.
+    O espigão também é dividido e o encaixe do braço abraça as duas metades. Cada metade é impressa com a face do corte na mesa.
   - Gatilho (R17): gira num pino de aço Ø3 × 30 preso entre as metades. Uma cauda acima do pino, dentro da cabeça, leva
     o ímã Ø4 × 2 (colado, lado de baixo) e a mola de compressão Ø4 × 12 (lado de cima). Puxar aproxima o ímã do SS49E:
     de 6,7 para 3,2 mm, cerca de 100 a 530 G (estimativa para ímã N35), uns 0,6 V de variação. O SS49E desliza num
     bolso da metade de baixo, com a face marcada para o ímã e 0,8 mm de plástico na frente. Batentes: 0° e cerca de 15,7°.
-  - Painel do polegar (R13/E13): fecha a abertura da cabeça com 3 parafusos M3 × 10 escareados (o 4º canto é do analógico). O analógico Hall (Xbox One/Series, folha KS) vai no suporte impresso **R33** (31 × 22, simétrico, o mesmo nos dois manches), que desliza no rasgo da casca; o lado sem sensor fica virado para a parede da cabeça (o esquerdo gira 180°).
+  - Painel do polegar (R13/E13): fecha a abertura da cabeça com 3 pares de ímãs Ø4 × 2 (o 4º canto é do analógico) e tem um entalhe para levantar. O analógico Hall (Xbox One/Series, folha KS) vai no suporte impresso **R33** (31 × 22, simétrico, o mesmo nos dois manches), que desliza no rasgo da casca; o lado sem sensor fica virado para a parede da cabeça (o esquerdo gira 180°).
   - Fios: canto livre ao lado do motor, Ø10 pelo espigão e um recorte Ø9 no espigão alinhado com o furo Ø8 do braço; dali
     descem por trás do braço, presos com abraçadeiras nas 3 fendas. Passe os 6 fios **antes** de pôr o conector (o JST
     não passa no furo). Uma janela sob a placa de console leva os fios dos LEDs.
