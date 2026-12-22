@@ -202,14 +202,15 @@
 <h2 id="notas">Cuidados na montagem</h2>
 <div class="nota r"><b>Placas dentro do manche.</b> O MCP23017 e o ADS1115 só cabem no cabo do manche <b>sem barra de
   pinos</b>: solde os fios direto nos furos da placa. Posições conferidas no modelo, com 3 mm de parede: no direito, o
-  MCP fica na junção do cabo com a cabeça e o ADS logo atrás, os dois no lado de cima, com o motor fraco embaixo do
-  ADS; no esquerdo, MCP, ADS e motor forte ficam em fila, da cabeça para a alavanca.</div>
+  MCP fica na junção do cabo com a cabeça e o ADS logo atrás, os dois no lado de cima, e o motor 130 no berço
+  do cabo, abaixo do ADS; o esquerdo é igual, espelhado.</div>
 <div class="nota r"><b>Analógico em 3,3 V.</b> O analógico de Xbox Series só aceita <b>3,3 V</b>: ligado em 5 V
-  ele pode queimar. Cada manche tem um regulador AMS1117-3.3 (U15 e U16) que tira 3,3 V do 5 V do chicote e alimenta
+  ele pode queimar. Cada manche tem um regulador HT7333 (U15 e U16) que tira 3,3 V do 5 V do chicote e alimenta
   <b>só</b> o analógico. O ADS1115 continua em 5 V e lê o sinal de 0 a 3,3 V normalmente. O clique (L3/R3) é só um
   contato para o GND e não usa os 3,3 V.</div>
-<div class="nota r"><b>Motores de vibração.</b> Os motores do controle de Xbox 360 trabalham com uns 3 V. Ligados em 5 V,
-  limite o PWM no firmware a uns 60 % para não esquentar. O diodo vai com a faixa (catodo) no lado do 5 V.</div>
+<div class="nota r"><b>Motores de vibração.</b> Os dois manches usam o mesmo motor 130 (3–6 V, ~0,2–0,3 A rodando).
+  A diferença entre "forte" e "fraco" é feita no PWM. Limite a soma dos dois no firmware (por exemplo, 70 % cada e
+  no máximo um deles a 100 %) para o controle todo não passar dos 500 mA do USB. O diodo vai com a faixa (catodo) no lado do 5 V.</div>
 <div class="nota"><b>MCP23017:</b> nas versões novas do chip, GPA7 e GPB7 só funcionam como saída. Por isso nenhum
   botão foi ligado nesses pinos (GPB7 do manche E acende o LED azul, que é saída). Os botões usam o pull-up interno:
   uma perna no pino, a outra no GND, e o firmware lê pressionado como 0. Ligue o RESET do chip no 5 V.</div>
@@ -278,14 +279,14 @@ const SECOES = [
    [["R3.2", "LED_R_D_A"], ["R4.2", "LED_G_D_A"], ["R5.2", "LED_B_D_A"]]],
   ["S1–S6", "Botões A, B, X, Y (M12), Menu (M12), RB (M16)", "Uma perna no sinal, a outra no GND (pode ser um fio comum passando de botão em botão).",
    ...BTN([["S1", "BTN_A"], ["S2", "BTN_B"], ["S3", "BTN_X"], ["S4", "BTN_Y"], ["S5", "BTN_MENU"], ["S6", "BTN_RB"]])],
-  ["U15", "Regulador AMS1117-3.3 (módulo)", "Alimenta só o analógico (U6). Sem barra de pinos, perto do U5.",
+  ["U15", "Regulador HT7333-A (TO-92)", "Alimenta só o analógico (U6). Soldado no feixe perto do analógico, com 10 µF na entrada e na saída (ao GND) e termorretrátil. Pinagem: confira -A ou -1 na folha do fabricante.",
    [["VIN", "5V"], ["GND", "GND"]], [["VOUT", "3V3_D"]]],
-  ["U6", "Analógico Hall RS de Xbox Series (com clique R3)", "Componente solto: fios soldados nos terminais. Só 3,3 V!",
+  ["U6", "Analógico Hall RS de Xbox One/Series (com clique R3)", "Componente solto no suporte R33: fios soldados nos terminais. Só 3,3 V! Os dois eixos têm a ordem invertida: um GND-OUT-VCC, o outro VCC-OUT-GND.",
    [["VCC", "3V3_D"], ["GND", "GND"], ["SW", "BTN_R3"]], [["X", "RS_X"], ["Y", "RS_Y"]]],
   ["U7", "SS49E (gatilho RT)", "Face com escrita para você: 1 VCC, 2 GND, 3 OUT.",
    [["1 VCC", "5V"], ["2 GND", "GND"]], [["3 OUT", "GAT_D"]]],
   ["C4", "Cerâmico 100 nF", "Soldado nas pernas do U7.", [["1", "5V"]], [["2", "GND"]]],
-  ["M1", "Motor de vibração fraco", "No cabo, embaixo do U5.", [["+", "5V"]], [["−", "MOT_FRACO-"]]],
+  ["M1", "Motor 130 (vibração fraca)", "No berço do cabo, terminais para baixo.", [["+", "5V"]], [["−", "MOT_FRACO-"]]],
   ["LED1–3", "LEDs vermelho, verde e azul (console)", "Perna longa (anodo) no resistor, curta (catodo) no GND.",
    [["LED1 A", "LED_R_D_A"], ["LED2 A", "LED_G_D_A"], ["LED3 A", "LED_B_D_A"]],
    [["LED1 K", "GND"], ["LED2 K", "GND"], ["LED3 K", "GND"]]],
@@ -327,16 +328,16 @@ const SECOES = [
    [["R8.2", "LED_R_E_A"], ["R9.2", "LED_G_E_A"], ["R10.2", "LED_B_E_A"]]],
   ["S8–S11", "Botões E1, E2 (M12), View (M12), LB (M16)", "Uma perna no sinal, a outra no GND.",
    ...BTN([["S8", "BTN_E1"], ["S9", "BTN_E2"], ["S10", "BTN_VIEW"], ["S11", "BTN_LB"]])],
-  ["U16", "Regulador AMS1117-3.3 (módulo)", "Alimenta só o analógico (U12). Perto do U11.",
+  ["U16", "Regulador HT7333-A (TO-92)", "Alimenta só o analógico (U12). Igual ao U15, com os dois capacitores de 10 µF.",
    [["VIN", "5V"], ["GND", "GND"]], [["VOUT", "3V3_E"]]],
-  ["U12", "Analógico Hall LS de Xbox Series (com clique L3)", "Só 3,3 V!",
+  ["U12", "Analógico Hall LS de Xbox One/Series (com clique L3)", "Só 3,3 V! Mesma pinagem invertida entre os eixos do U6.",
    [["VCC", "3V3_E"], ["GND", "GND"], ["SW", "BTN_L3"]], [["X", "LS_X"], ["Y", "LS_Y"]]],
   ["U13", "Chave 5 vias (D-pad)", "COM é o terminal comum; confira pela serigrafia.",
    [["COM", "GND"], ["CENTRO", "DP_CENTRO"]],
    [["CIMA", "DP_CIMA"], ["BAIXO", "DP_BAIXO"], ["ESQ", "DP_ESQ"], ["DIR", "DP_DIR"]]],
   ["U14", "SS49E (gatilho LT)", "", [["1 VCC", "5V"], ["2 GND", "GND"]], [["3 OUT", "GAT_E"]]],
   ["C8", "Cerâmico 100 nF", "Soldado nas pernas do U14.", [["1", "5V"]], [["2", "GND"]]],
-  ["M2", "Motor de vibração forte", "No cabo, perto da alavanca.", [["+", "5V"]], [["−", "MOT_FORTE-"]]],
+  ["M2", "Motor 130 (vibração forte)", "No berço do cabo, terminais para baixo.", [["+", "5V"]], [["−", "MOT_FORTE-"]]],
   ["LED4–6", "LEDs vermelho, verde e azul (console)", "",
    [["LED4 A", "LED_R_E_A"], ["LED5 A", "LED_G_E_A"], ["LED6 A", "LED_B_E_A"]],
    [["LED4 K", "GND"], ["LED5 K", "GND"], ["LED6 K", "GND"]]],

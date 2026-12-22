@@ -80,13 +80,14 @@
     o negativo do motor e um de reserva. Conferi no modelo que as duas placas e o motor cabem dentro do cabo de cada
     manche, com 3 mm de parede, desde que as placas vão <b>sem barra de pinos</b> (fios soldados direto).</div>
   <div class="nota"><b>Conferir medidas quando chegar:</b> rosca da chave alavanca (o modelo supõe 12 mm), módulo do
-    analógico Hall (furo e base de 31 × 22 mm), placa do AS5600 e chave de 5 vias. Os furos no modelo ainda usam
+    porca do botão de 12 mm (16 mm de ponta a ponta pelo desenho), corpo do motor 130, capa do analógico (folga no giro),
+    placa do AS5600 e chave de 5 vias. Os furos no modelo ainda usam
     medidas genéricas.</div>
-  <div class="nota"><b>Parafusos com comprimento estimado:</b> só os da tampa da base. Os da casca do manche, os do
-    painel e o pino do gatilho já seguem o modelo com o manche oco. O kit sortido de M3 cobre a placa de console e os ajustes.</div>
+  <div class="nota"><b>Parafusos com comprimento estimado:</b> só os da tampa da base. Os do manche são escareados do seu
+    kit (M3 × 20 com porca na casca, M3 × 10 no painel). O kit sortido de M3 cobre a placa de console e os ajustes.</div>
 
-  <footer>Baseado no modelo <code>ControlePod.FCStd</code> (commit d4f8c2c) e no briefing <code>PROJETO_CONTROLE_POD.md</code>.
-    Gerado em 16/12/2026.</footer>
+  <footer>Baseado no modelo <code>ControlePod.FCStd</code> (v2) e no briefing <code>PROJETO_CONTROLE_POD.md</code>.
+    Atualizado em 22/12/2026.</footer>
 </main>
 
 <script>
@@ -119,15 +120,18 @@ const GRUPOS = [
      "ima neodimio 4x2mm", "neodymium magnet 4x2mm"],
   ]],
   ["Comandos dos manches e das bases", [
-    ["hall_stick", "Analógico 3D Hall de reposição do controle Xbox Series", "2", "Painel de cada manche (LS e RS)",
-     "Com clique (L3 / R3). Funciona só com 3,3 V (vem do AMS1117). Componente solto, sem placa: os fios são soldados nos terminais. Confira se o anúncio diz \"Hall effect\".",
-     "analogico hall xbox series reposicao", "xbox series hall effect joystick replacement"],
+    ["hall_stick", "Analógico 3D Hall de reposição Xbox One / Series (3rd Gen)", "2", "Painel de cada manche (LS e RS), no suporte impresso R33",
+     "Com clique (L3 / R3). Alimentado com 3,3 V (HT7333). Componente solto: corpo 13,1 × 13,1 mm, 4 pernas do quadro em 10,0 × 12,6 mm, ponta da haste 19,45 mm acima da base. As pernas passam pelo suporte R33 e são dobradas; os fios são soldados nos terminais por baixo. Na versão Xbox os dois eixos têm a ordem dos pinos invertida (GND-OUT-VCC e VCC-OUT-GND). Compre 1 de reserva.",
+     "analogico hall xbox one series reposicao", "xbox series hall effect joystick replacement"],
+    ["capa_stick", "Capa de analógico (thumbstick) de Xbox One / Series", "2", "Na haste de cada analógico",
+     "Encaixe na haste Ø4 com faces planas. O modelo usa uma capa genérica de Ø19: no giro máximo (26°) sobram ~0,2 a 0,6 mm até o painel. Confira com a capa real antes de imprimir o painel.",
+     "capa analogico xbox one", "xbox one thumbstick cap replacement"],
     ["m12", "Botão metálico 12 mm cabeça alta, momentâneo (NA)", "8", "Manche D: A, B, X, Y e Menu · Manche E: View e mais 2 botões",
-     "Rosca M12 × 0,75, furo Ø12,3, corpo ~20 mm. A, B e X podem vir com anel de LED verde, vermelho e azul, combinando com a paleta.",
+     "Rosca M12 × 0,75, furo Ø12,3, cabeça Ø14 (3,3 mm acima do painel), corpo 20 mm, porca 16 mm de ponta a ponta. Você já comprou 6: faltam 2 para o manche esquerdo.",
      "botao metalico 12mm momentaneo", "12mm metal push button momentary"],
     ["m16", "Botão 16 mm momentâneo (NA), vermelho", "3", "RB, LB e botão Guia (sob a tampa de ignição)",
-     "Furo Ø16,2, aro Ø19, porca 19 mm.",
-     "botao 16mm vermelho momentaneo", "16mm push button red momentary"],
+     "R13-507: rosca M16 × 1,0, furo Ø16,2, aro Ø19, ~19 mm atrás do painel com os terminais. Comprado (6).",
+     "botao 16mm vermelho momentaneo", "16mm push button red momentary", true],
     ["5vias", "Chave de navegação 5 vias 10 × 10 mm (THT)", "1", "D-pad do manche esquerdo",
      "Quatro direções e clique central. Venda comum como \"chave 5 direções\" ou módulo joystick 5 vias.",
      "chave navegacao 5 vias 10x10", "5 way navigation switch 10x10"],
@@ -139,8 +143,8 @@ const GRUPOS = [
      "push button tactil 6x6", "tactile switch 6x6mm"],
   ]],
   ["Luzes do console", [
-    ["led_r", "LED quadrado 5 mm vermelho", "2", "Placa de console de cada manche",
-     "Formato quadrado (2 × 5 × 7 mm ou 5 × 5 mm). Pode usar redondo de 5 mm se não achar.",
+    ["led_r", "LED quadrado 2 × 5 × 7 mm vermelho", "2", "Placa de console de cada manche",
+     "Lente transparente, tamanho 2 × 5 × 7 mm (não o 2 × 3 × 4). O pacote de 5 cores × 20 sai mais barato que as cores separadas.",
      "led quadrado vermelho", "square led red"],
     ["led_g", "LED quadrado 5 mm verde", "2", "Placa de console de cada manche", "",
      "led quadrado verde", "square led green"],
@@ -148,9 +152,9 @@ const GRUPOS = [
      "led quadrado azul", "square led blue"],
   ]],
   ["Vibração", [
-    ["motores", "Par de motores de vibração de controle Xbox 360 (forte + fraco)", "1 par", "Forte no manche esquerdo, fraco no direito",
-     "Peça de reposição; o PC aciona pela vibração nativa do XInput.",
-     "motor vibracao controle xbox 360", "xbox 360 controller vibration motor"],
+    ["motores", "Motor de vibração 130 de 20 mm com peso excêntrico", "2", "Um no cabo de cada manche",
+     "Corpo 20 × 15,3 mm (faces retas) × 25 mm, peso de 9,8 mm na ponta, 36,8 mm no total. O mesmo motor nos dois manches: a diferença entre forte e fraco é feita no PWM. Puxa ~0,2–0,3 A: o firmware limita os dois juntos para não passar dos 500 mA do USB.",
+     "motor vibracao 130 excentrico", "130 vibration motor eccentric 20mm"],
     ["ao3400", "MOSFET AO3400 (canal N, nível lógico, SOT-23)", "2", "Um por motor",
      "Pinos PWM 9 e 10. É SMD: compre junto os adaptadores SOT-23 para DIP.",
      "mosfet ao3400", "ao3400 mosfet"],
@@ -167,9 +171,12 @@ const GRUPOS = [
      "capacitor ceramico 100nf", "100nf ceramic capacitor"],
     ["c100u", "Capacitor eletrolítico 100 µF 16 V", "2", "Alimentação dos motores, um por base", "",
      "capacitor eletrolitico 100uf 16v", "100uf 16v electrolytic capacitor"],
-    ["ams1117", "Regulador AMS1117-3.3 (módulo)", "2", "Um dentro de cada manche, perto do ADS1115",
-     "Obrigatório: o analógico de Xbox Series só aceita 3,3 V. Alimenta só o analógico. Plaquinha pequena (~10 × 7 mm a 22 × 11 mm); não solde barra de pinos.",
-     "modulo ams1117 3.3v", "ams1117 3.3v module"],
+    ["ht7333", "Regulador HT7333-A (3,3 V, TO-92)", "2", "Um em cada manche, soldado no feixe perto do analógico",
+     "Alimenta só o analógico (3,3 V). Vai no próprio feixe de fios, coberto com termorretrátil. Confira se é -A ou -1: a ordem dos pinos muda.",
+     "regulador ht7333 to92", "ht7333 to-92"],
+    ["c10u", "Capacitor 10 µF (cerâmico ou eletrolítico)", "4", "Entrada e saída de cada HT7333",
+     "Você já tem.",
+     "capacitor ceramico 10uf", "10uf ceramic capacitor", true],
   ]],
   ["Ligação entre as bases e com o PC", [
     ["keystone", "Keystone RJ45 fêmea", "2", "Parede de cada base",
@@ -183,12 +190,13 @@ const GRUPOS = [
      "cabo usb c dados 2m", "usb c data cable 2m"],
   ]],
   ["Fiação, montagem e consumíveis", [
-    ["multivias", "Cabo flexível de 6 vias, 24–26 AWG (silicone ou cabo de alarme)", "2 × 50 cm", "De cada manche até a base, pelo braço da alavanca",
-     "5 V, GND, SDA, SCL, negativo do motor e reserva. Precisa ser flexível: dobra a cada movimento da alavanca. Se achar, prefira com SDA e SCL em pares trançados com GND.",
-     "cabo flexivel 6 vias", "6 core flexible cable 26awg"],
+    ["multivias", "Cabo UL2464 26 AWG, 6 vias (Ø4,5 mm)", "2 m", "De cada manche até a base, pelo braço da alavanca (~50 cm cada)",
+     "5 V, GND, SDA, SCL, negativo do motor e reserva. A passagem foi testada com Ø5. Deixe uma folga de cabo perto do eixo da alavanca.",
+     "cabo ul2464 26awg 6 vias", "ul2464 26awg 6 core cable"],
     ["jst", "Kit de conectores JST-XH (2 a 10 vias)", "1 kit", "Para soltar o manche da base sem cortar fios (um de 6 vias em cada ponta)", "",
      "kit conector jst xh", "jst xh connector kit"],
-    ["fio", "Fio flexível de silicone 26 AWG (kit de cores)", "1 kit", "Ligações dentro das bases e dos manches", "",
+    ["fio", "Fio flexível de silicone 26 AWG (kit de cores)", "1 kit", "Ligações dentro dos manches",
+     "O fio 22 AWG que você comprou serve dentro das bases; dentro do manche ele é grosso demais.",
      "fio silicone 26awg kit", "26awg silicone wire kit"],
     ["perf", "Placa perfurada ilhada 5 × 7 cm", "2", "Uma em cada base (pode cortar sobras para os resistores dos LEDs nos manches)",
      "A esquerda vai nas 4 colunas M2 do modelo (furos a 44 × 42 mm).",
@@ -214,9 +222,9 @@ const GRUPOS = [
     ["mola_tracao", "Mola de tração pequena (kit sortido)", "2", "Retorno da alavanca, do gancho do braço ao poste da bandeja",
      "Ganchos para pino de ~3,5 mm. O kit sortido permite testar a força; comece pela mais fraca.",
      "kit molas de tracao pequenas", "small extension spring assortment"],
-    ["mola_compressao", "Mola de compressão Ø4 × 12 mm", "2", "Retorno de cada gatilho",
-     "Trabalha entre 10,7 e 6,8 mm. A mola de uma caneta serve, cortada em 12 mm. Se comprar, um kit sortido de molas de compressão pequenas.",
-     "kit molas de compressao pequenas", "small compression spring assortment"],
+    ["mola_compressao", "Mola de compressão Ø4 × 15 mm, arame 0,4 mm (pacote de 5)", "2", "Retorno de cada gatilho",
+     "Trabalha entre 10,7 e 6,8 mm (com 15 mm já sai pré-comprimida). Vale levar também o pacote de arame 0,5 mm para testar a força; se ficar dura, corte uma espira.",
+     "mola compressao 4mm 15mm", "compression spring 4mm 15mm 0.4mm wire"],
     ["pino_ign", "Arame ou prego Ø2 mm", "1 pedaço", "Dobradiça da tampa de ignição (base esquerda)",
      "Uns 40 mm. Um clipe grosso ou prego cortado resolve.",
      "pino aco 2mm", "2mm steel pin"],
@@ -229,19 +237,19 @@ const GRUPOS = [
      "parafuso m3 x 20 autoatarraxante", "m3 x 20 self tapping screw"],
     ["m3_10", "Parafuso M3 × 10", "4", "Suporte do sensor (1 por base) e moldura da ignição (2)", "",
      "parafuso m3 x 10 allen", "m3 x 10 socket head screw"],
-    ["m3_casca", "Parafuso M3 × 20 autoatarraxante para plástico", "8", "União das duas metades de cada manche (4 por manche)",
-     "Entram por baixo, com a cabeça escondida (até Ø6). Mesmo modelo dos da tampa da base: compre 16 no total.",
-     "parafuso m3 x 20 autoatarraxante", "m3 x 20 self tapping screw"],
-    ["m3_painel", "Parafuso M3 × 10 autoatarraxante para plástico", "6", "Painel do polegar (3 por manche)",
-     "Ficam à vista nos cantos do painel; pretos combinam com o visual.",
-     "parafuso m3 x 10 autoatarraxante preto", "m3 x 10 self tapping screw black"],
+    ["m3_casca", "Parafuso M3 × 20 escareado (cabeça chata 90°) + porca M3", "8 + 8 porcas", "União das duas metades de cada manche (4 por manche)",
+     "Entram por baixo, com a cabeça rente. A porca entra pela fenda lateral de cada torre da metade de cima antes de fechar. Do seu kit M3 escareado.",
+     "parafuso m3 x 20 escareado", "m3 x 20 countersunk screw", true],
+    ["m3_painel", "Parafuso M3 × 10 escareado (cabeça chata 90°)", "6", "Painel do polegar (3 por manche)",
+     "Rosca direto no plástico (furo-guia de 2,5 mm), cabeça rente ao painel. Do seu kit M3 escareado.",
+     "parafuso m3 x 10 escareado preto", "m3 x 10 countersunk screw black", true],
     ["pino_gatilho", "Pino de aço Ø3 × 30 mm", "2", "Eixo de cada gatilho",
      "Fica preso entre as duas metades do manche, sem porca e sem furo aparente.",
-     "pino guia aco 3x30mm", "3mm x 30mm steel dowel pin"],
+     "pino guia aco 3x30mm", "3mm x 30mm stainless dowel pin"],
     ["kit_m3", "Kit sortido de parafusos, porcas e arruelas M3", "1 kit", "Placa de console e ajustes",
      "Cobre o que ainda não está detalhado no modelo.",
      "kit parafusos m3 sortido", "m3 screw nut assortment kit"],
-    ["inserto", "Insertos roscados M3 para impressão 3D (heat-set)", "1 kit", "Onde o parafuso é desmontado com frequência (tampa da base e casca do manche)",
+    ["inserto", "Insertos roscados M3 para impressão 3D (heat-set)", "1 kit", "Onde o parafuso é desmontado com frequência (tampa da base)",
      "Opcional, mas deixa a rosca muito mais durável que o plástico. Coloca com a ponta do ferro de solda.",
      "inserto roscado m3 impressao 3d", "m3 heat set insert"],
     ["m6_fric", "Parafuso M6 × 40 + porca M6", "2", "Knob de fricção, um por base",

@@ -46,16 +46,20 @@ def cruz_dpad():
 
 
 def ref_analogico():
-    """Referência genérica de módulo analógico Hall (tipo reposição de controle) numa placa 31 x 22.
-    z = 0 no topo da torre."""
+    """Referência do analógico Hall de reposição (Xbox One/Series, folha KS) com uma capa genérica.
+    z = 0 na face de cima do painel; a placa (suporte R33) fica em z = h0."""
+    import build_manche as MC
+    h0 = MC.ANALOGICO["h0"]
     b = L.body("C03_analogico_hall")
-    z1 = "(-wall_T - ls_gap)"                              # topo do corpo do módulo
-    bx(b, "placa", -15.5, 15.5, -11, 11, f"{z1} - ls_mod_H - 1.6", f"{z1} - ls_mod_H")
-    bx(b, "corpo", -9.5, 9.5, -9.5, 9.5, f"{z1} - ls_mod_H", z1)
-    cyl(b, "haste", 2.5, f"-({z1}) + 4", (0, 0, z1))   # haste até a capa, 4 mm acima da torre
-    cyl(b, "capa", 10, 3.5, (0, 0, 4))
-    for i, dx in enumerate(("-ls_post_dx", "ls_post_dx")):
-        cyl(b, f"furo{i}", 1.1, 3, (dx, 0, f"{z1} - ls_mod_H - 2"), sub=True)
+    bx(b, "quadro", -6.55, 6.55, -6.55, 6.55, h0, h0 + 11.7)
+    cyl(b, "domo", 6, 1.1, (0, 0, h0 + 11.7))
+    cyl(b, "haste", 2, 6.65, (0, 0, h0 + 12.8))
+    # lado +x livre (é o que fica junto da parede da cabeça): clique em +y, sensores em -x e -y
+    bx(b, "clique", -4.5, 4.5, 6.55, 11.6, h0, h0 + 6.45)
+    bx(b, "sensor_1", -10.2, -6.55, -4.8, 4.8, h0, h0 + 11.2)
+    bx(b, "sensor_2", -4.8, 4.8, -10.2, -6.55, h0, h0 + 11.2)
+    cyl(b, "capa_haste", 4.5, 6, (0, 0, h0 + 14.45))
+    cyl(b, "capa", 9.5, 2.5, (0, 0, h0 + 20.45))
     return b
 
 

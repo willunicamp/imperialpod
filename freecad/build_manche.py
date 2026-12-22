@@ -333,10 +333,12 @@ PAREDE_BICO = 4.5            # frente do bico (a grade tira 2,5)
 ABERTURA = dict(half=(26.9, 25.5), c=4, borda=3.2)     # abertura atrás do painel e espessura da borda onde ele apoia
 PAINEL_PARAF = [(-25.5, 24.5), (-25.5, -24.5), (22, -24.5)]    # M3 x 10 do painel (pa, pv); o 4º canto é do analógico
 FIO_R = 5.0                  # passagem dos fios pelo espigão
-MIOLO_U = 13                 # abaixo disso o cabo é maciço (cinta e raiz do espigão)
-# parafusos M3 x 20 que unem as metades, ao longo de r, entrando por baixo (-r): (f, u, raio da torre)
-UNIAO = [(-12.5, 20, 3.8), (-12.5, 78, 3.8), (54, 135.2, 4.6), (34, 156, 4.6)]
-UNIAO_CABECA = -12.0         # r onde a cabeça do parafuso assenta
+MIOLO_U = 9                  # abaixo disso o cabo é maciço (cinta e raiz do espigão)
+# parafusos M3 x 20 escareados que unem as metades, ao longo de r, entrando por baixo (-r): (f, u, raio da torre,
+# direção (f, u) da fenda lateral por onde a porca M3 entra na torre da metade de cima)
+UNIAO = [(-12.5, 20, 3.8, (1, 0)), (-12.5, 78, 3.8, (1, 0)), (54, 135.2, 4.6, (-1, 0)), (34, 154, 4.6, (0, -1))]
+UNIAO_CABECA = -12.0         # r da face maior da cabeça escareada (Ø6, 90°); a ponta fica em r = +8
+PORCA_M3 = dict(r=(3.5, 6.2), af=5.8, fora=6.0)   # fenda da porca (2,4 x 5,5 entre faces) na torre de cima
 PINO_L = 15.2                # meio comprimento do alojamento do pino do gatilho (pino de aço de 3 x 30)
 
 
@@ -351,8 +353,9 @@ MOLA_G = (2.4, 3.0, 2.5)     # bolsos da mola 4 x 12: raio, profundidade na caud
 SENSOR = dict(pele=0.8, esp=1.8, larg=4.4, fundo=5.2, fios=2.0)   # SS49E (4 x 3 x 1,5): entra pela face do corte
 
 
-# suportes no cabo. Motor deitado no eixo u: forte (esquerda) direto no berço, fraco (direita) com a luva R32
-MOTOR = dict(f=2, u0=19, u1=51, D=20, D_fraco=14, folga=0.2, nervuras=((22, 25), (35, 38)), luva=18)
+# suportes no cabo. Motor 130 (corpo Ø20 com faces retas a 15,3, 25 de comprimento) deitado no eixo u, igual nos
+# dois manches: corpo embaixo (terminais para baixo, junto da curva dos fios), peso excêntrico em cima girando solto
+MOTOR = dict(f=2, u0=14, u1=39, D=20, plano=15.3, folga=0.2, nervuras=((16, 19), (33, 36)), peso=(39.5, 51.3), R_peso=10)
 CANAL = dict(f=9, r=7)       # canto livre nas nervuras do motor (f >= 9, |r| >= 7) para os 6 fios
 # placas deitadas na metade de cima. O ADS1115 desce entre os postes do MCP23017 e desliza no trilho até o batente;
 # o MCP23017 encaixa a borda da frente no rasgo e gira para dentro (atrás é aberto: um pingo de cola quente segura)
@@ -368,6 +371,8 @@ def suportes():
     out = []
     m, k = MOTOR, CANAL
     vao = _cil(S(0, m["f"], m["u0"] - 1), V(-1, 0, 0), m["D"] / 2 + m["folga"], m["u1"] - m["u0"] + 2)
+    h = m["plano"] / 2 + m["folga"]                       # faces retas viradas para r: as nervuras travam o giro
+    vao = vao.common(_bloco(-h, h, -60, 60, m["u0"] - 2, m["u1"] + 2))
     for u0, u1 in m["nervuras"]:
         n = _bloco(-60, 60, -60, 60, u0, u1).cut(vao)
         for r0, r1 in ((-60, -k["r"]), (k["r"], 60)):
@@ -385,19 +390,53 @@ def suportes():
     return out
 
 
-def luva_motor():
-    """Luva do motor fraco (direita): Ø do berço por fora, Ø do motor por dentro, com fenda para abraçar."""
-    b = L.body("R32_luva_motor")
+def motor_placement():
+    """Eixo z local ao longo de +u, x local = r (faces retas em x = ±plano/2), origem no fundo do corpo."""
     m = MOTOR
-    cyl(b, "tubo", m["D"] / 2, m["luva"], (0, 0, 0))
-    cyl(b, "furo", m["D_fraco"] / 2 + 0.15, m["luva"] + 2, (0, 0, -1), sub=True)
-    bx(b, "fenda", 0, 15, -1.5, 1.5, -1, m["luva"] + 1, sub=True)
+    return App.Placement(S(0, m["f"], m["u0"]), rot_cols(V(0, 0, 1), V(0, 1, 0), V(-1, 0, 0)))
+
+
+def motor_130():
+    """Envelope do motor 130 (local): corpo em D e o volume varrido pelo peso."""
+    m = MOTOR
+    h = m["plano"] / 2
+    L0 = m["u1"] - m["u0"]
+    corpo = Part.makeCylinder(m["D"] / 2, L0).common(Part.makeBox(2 * h, 30, L0, V(-h, -15, 0)))
+    p0, p1 = m["peso"]
+    return corpo.fuse(Part.makeCylinder(m["R_peso"], p1 - p0, V(0, 0, p0 - m["u0"])))
+
+
+def ref_motor():
+    b = L.DOC.getObject("C10_motor_130") or L.DOC.addObject("Part::Feature", "C10_motor_130")
+    b.Shape = motor_130()
     return b
 
 
-def luva_placement():
-    m = MOTOR
-    return App.Placement(S(0, m["f"], m["nervuras"][0][0] - 1), App.Rotation(V(0, 0, 1), V(-1, 0, 0)))
+# analógico Hall de reposição (folha KS: corpo 13,1 x 13,1, topo do quadro 11,7, ponta da haste 19,45 acima da placa,
+# 4 pernas Ø1,2 do quadro em 10,0 x 12,6; girado com o lado sem sensor para +x). Ele vai num suporte impresso que desliza no rasgo da casca, no lugar da
+# placa de 31 x 22. z local do painel: 0 na face de cima; h0 = face de cima do suporte (onde o analógico assenta)
+ANALOGICO = dict(h0=-14.6, fundo=-18.6, alma=1.2, trilho=2.0, pernas=(6.3, 5.0), r_perna=0.75)   # pernas: 12,6 em x, 10,0 em y
+
+
+def suporte_analogico():
+    """Suporte do analógico (impresso, igual nos dois manches): alma de 1,2 mm com as 4 pernas do quadro e janelas para
+    os pinos dos sensores e do clique; por baixo fica aberto para soldar os fios. Simétrico: serve virado para qualquer lado."""
+    a = ANALOGICO
+    b = L.body("R33_suporte_analogico")
+    e = a["h0"] - a["fundo"]
+    bx(b, "placa", -15.5, 15.5, -11, 11, -e, 0)
+    bx(b, "vao", -15.5 + a["trilho"], 15.5 - a["trilho"], -12, 12, -e - 1, -a["alma"], sub=True)
+    px, py = a["pernas"]
+    for i, (sx, sy) in enumerate(((1, 1), (1, -1), (-1, 1), (-1, -1))):
+        cyl(b, f"perna{i}", a["r_perna"], 3, (sx * px, sy * py, -2), sub=True)
+    for s in (1, -1):
+        y0, y1 = sorted((s * 7.3, s * 10.3))
+        bx(b, f"pinos_y{s}", -6.5, 6.5, y0, y1, -2, 1, sub=True)
+        y0, y1 = sorted((s * 6.8, s * 13.5))
+        bx(b, f"clique_y{s}", -4.6, 4.6, y0, y1, -2, 1, sub=True)
+        x0, x1 = sorted((s * 7.5, s * 10.3))
+        bx(b, f"pinos_x{s}", x0, x1, -6.5, 6.5, -2, 1, sub=True)
+    return b
 
 
 def _bloco(r0, r1, f0, f1, u0, u1):
@@ -440,7 +479,7 @@ def _cil(p, d, r, h):
 def reforcos():
     """O que volta a ser cheio dentro da casca: torres dos parafusos, apoios do pino e do painel."""
     Z = V(0, 0, 1)
-    out = [_cil(S(-60, f, u), Z, R, 120) for f, u, R in UNIAO]
+    out = [_cil(S(-60, f, u), Z, R, 120) for f, u, R, _ in UNIAO]
     px, py = pivo()
     out += [_cil(V(px, py, z), Z, 4.5, 40) for z in (GATILHO_W / 2 + 0.4, -GATILHO_W / 2 - 0.4 - 40)]
     n = frame()[3]
@@ -456,10 +495,23 @@ def reforcos():
 def furos():
     Z = V(0, 0, 1)
     out = []
-    for f, u, R in UNIAO:
-        out.append(_cil(S(UNIAO_CABECA - 60, f, u), Z, 3.1, 60))
-        out.append(_cil(S(UNIAO_CABECA - 1, f, u), Z, 1.7, 1 - UNIAO_CABECA))
-        out.append(_cil(S(-0.01, f, u), Z, 1.25, 10))
+    pm = PORCA_M3
+    for f, u, R, (df, du) in UNIAO:
+        out.append(_cil(S(UNIAO_CABECA - 60, f, u), Z, 3.2, 60))                         # acesso da chave
+        out.append(Part.makeCone(3.2, 1.7, 1.5, S(UNIAO_CABECA, f, u), Z))                 # escareado 90°
+        out.append(_cil(S(UNIAO_CABECA, f, u), Z, 1.7, 9 - UNIAO_CABECA))                  # passagem até a ponta
+        # porca: sextavado com as faces paralelas às paredes da fenda (não gira) + fenda até o oco
+        r0, r1 = pm["r"]
+        d = S(0, df, du) - S(0, 0, 0)
+        ang = math.degrees(math.atan2(d.y, d.x))
+        hx = Part.makePolygon([V(pm["af"] / math.sqrt(3) * math.cos(math.radians(60 * k)),
+                                 pm["af"] / math.sqrt(3) * math.sin(math.radians(60 * k)), 0) for k in range(7)])
+        hx = Part.Face(hx).extrude(V(0, 0, r1 - r0))
+        fenda = Part.makeBox(pm["fora"], pm["af"], r1 - r0, V(0, -pm["af"] / 2, 0))
+        p = hx.fuse(fenda)
+        p.rotate(V(), Z, ang)
+        p.translate(S(r0, f, u))
+        out.append(p)
     px, py = pivo()
     out.append(_cil(V(px, py, -PINO_L), Z, 1.55, 2 * PINO_L))
     n = frame()[3]
@@ -475,8 +527,9 @@ def furos():
             if tipo == "M12":
                 out.append(_cil(painel_placement(a, v, -4).Base, n, 8.4, 5))
             elif tipo == "stick":
-                # só a placa (31 x 22, no fundo) passa da abertura; o rasgo vai até a divisão para ela entrar
-                m = Part.makeBox(31.6, 11.3 + v + 0.1, 5.2, V(-15.8, -v - 0.1, -18.7))
+                # só o suporte (31 x 22, no fundo) passa da abertura; o rasgo vai até a divisão para ele entrar
+                an = ANALOGICO
+                m = Part.makeBox(31.6, 11.3 + v + 0.1, an["h0"] + 0.2 - (an["fundo"] - 0.1), V(-15.8, -v - 0.1, an["fundo"] - 0.1))
                 m.Placement = painel_placement(a, v, altura(tipo))
                 out.append(m)
     fe = FENDA
@@ -485,6 +538,11 @@ def furos():
     # fios dos LEDs do console e do braço
     c = CONSOLE
     out.append(Part.makeBox(5.4, 19, 12, S(24, c["f"] - 9.5, c["u"] + 2.7)))
+    out += [_cil(console_placement(x, y, -8).Base, Z, 1.35, 12) for x, y in PINOS_CONSOLE]
+    hx, hy = c["half"]                                            # rebaixo raso no formato da placa
+    reb = Part.Face(_poly([V(x, y, 0) for x, y in _oct(0, 0, hx + 0.15, hy + 0.15, c["c"])])).extrude(V(0, 0, 5))
+    reb.Placement = console_placement()
+    out.append(reb)
     out.append(_cil(S(0, 0, MIOLO_U + 2), V(1, 0, 0), FIO_R, MIOLO_U + 30))
     q = SAIDA
     out.append(_cil(S(q["r"], 0, q["u"]), V(0, -1, 0), q["R"], 15))
@@ -563,8 +621,12 @@ def painel(lado="R"):
     furos = {"stick": "ls_D / 2", "M12": "btn12_hole / 2", "hat": 6.5}
     for k, (tipo, u, w) in lay.items():
         cyl(b, f"furo_{k}", furos[tipo], 12, (u, w, -5), sub=True)
-    for i, (u, w) in enumerate(PAINEL_PARAF):                    # M3 x 10 no apoio da cabeça
+    for i, (u, w) in enumerate(PAINEL_PARAF):                    # M3 x 10 escareado no apoio da cabeça
         cyl(b, f"fixacao_{i}", 1.7, 12, (u, w, -5), sub=True)
+        o = L._new(b, "PartDesign::SubtractiveCone", f"escareado_{i}")
+        o.MapMode = "Deactivated"
+        o.Radius1, o.Radius2, o.Height = 1.7, 3.7, 2.0
+        o.Placement = App.Placement(V(u, w, PLACA_T - 1.5), App.Rotation())
     return b
 
 
@@ -572,6 +634,9 @@ def painel(lado="R"):
 # quadradas (vermelha, verde, azul) - podem ser LEDs de 5 mm quadrados; x local = f, y local = u, z = +r
 CONSOLE = dict(f=51, u=125, half=(12, 6.5), c=1.5, t=2.3, r0=30.7, luzes=(-7, 0, 7), luz=2.6, luz_h=3.2)
 LUZES = (("C06_luz_vermelha", -7), ("C07_luz_verde", 0), ("C08_luz_azul", 7))
+
+
+PINOS_CONSOLE = [(x, y) for x in (-7, 7) for y in (-4.7, 4.7)]      # pinos Ø2,4 da placa em furos Ø2,7 da cabeça
 
 
 def console_placement(x=0.0, y=0.0, z=0.0):
@@ -588,6 +653,8 @@ def placa_console():
     L.extrude(b, "placa_pad", sk, c["t"])
     for i, x in enumerate(c["luzes"]):
         bx(b, f"janela_{i}", x - c["luz"] - 0.2, x + c["luz"] + 0.2, -c["luz"] - 0.2, c["luz"] + 0.2, -1, 5, sub=True)
+    for i, (x, y) in enumerate(PINOS_CONSOLE):               # encaixe na cabeça (cola ou pressão)
+        cyl(b, f"pino_{i}", 1.2, 3.5, (x, y, -3))
     # duas fendas de "ventilação" ao lado das luzes
     for i, y in enumerate((-4.2, 4.2)):
         bx(b, f"friso_{i}", -10.5, 10.5, y - 0.5, y + 0.5, c["t"] - 0.6, 5, sub=True)
@@ -616,7 +683,8 @@ def chapeu_dpad():
 
 
 def build_all():
-    return manche() + [painel("R"), gatilho(), placa_console(), luva_motor()] + luzes()
+    ref_motor()
+    return manche() + [painel("R"), gatilho(), placa_console(), suporte_analogico()] + luzes()
 
 
 def build_esquerda():

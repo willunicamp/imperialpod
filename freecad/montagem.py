@@ -23,7 +23,7 @@ COLORS = {
     # v2 - paleta "império" no manche: preto, cinza, detalhes em vermelho/verde/azul
     "R14": (0.50, 0.51, 0.53), "C06": (0.90, 0.12, 0.10), "C07": (0.15, 0.80, 0.30), "C08": (0.15, 0.40, 0.95),
 }
-COLORS.update({"R12": (0.06, 0.06, 0.07), "R31": (0.06, 0.06, 0.07), "R32": (0.36, 0.37, 0.39), "R13": (0.45, 0.46, 0.48), "R17": (0.75, 0.10, 0.10),
+COLORS.update({"R12": (0.06, 0.06, 0.07), "R31": (0.06, 0.06, 0.07), "R33": (0.36, 0.37, 0.39), "R13": (0.45, 0.46, 0.48), "R17": (0.75, 0.10, 0.10),
                "C01": (0.62, 0.63, 0.66), "C03": (0.08, 0.08, 0.09), "R27": (0.30, 0.31, 0.33)})
 # v2 - paleta "império" no conjunto todo: preto e cinzas, acentos vermelho/verde/azul
 _PRETO, _GRAFITE, _CINZA, _CINZA_CL, _METAL = (0.06, 0.06, 0.07), (0.17, 0.18, 0.19), (0.36, 0.37, 0.39), \
@@ -214,6 +214,9 @@ def _unidade(doc, g, lado):
             if tipo == "hat":
                 no_manche("M_C04_DPAD", gb("C04_chave_5vias"), MC.painel_placement(u, w, MC.altura(tipo)))
                 no_manche(t + "27", src("E27_chapeu_dpad"), MC.painel_placement(u, w, MC.altura(tipo)))
+            elif tipo == "stick" and E:                   # o espelho troca o lado livre do analógico: gira 180°
+                pl = MC.painel_placement(u, w, MC.altura(tipo)).multiply(App.Placement(App.Vector(), App.Rotation(App.Vector(0, 0, 1), 180)))
+                no_manche(f"M_{ref[tipo][:3]}_{k}", gb(ref[tipo]), pl)
             else:
                 no_manche(f"M_{ref[tipo][:3]}_{k}", gb(ref[tipo]), MC.painel_placement(u, w, MC.altura(tipo)))
         # botões laterais: ombro (RB/LB, M16) e baixo (Menu/View, M12)
@@ -223,8 +226,10 @@ def _unidade(doc, g, lado):
     no_manche(t + "14", gb("R14_placa_console"), MC.console_placement())
     for nome, x in MC.LUZES:
         no_manche(f"M_{nome[:3]}_{'E' if E else 'D'}", gb(nome), MC.console_placement(x, 0, 0.3))
-    if not E:                                             # luva do motor fraco, só no manche direito
-        no_manche(t + "32", gb("R32_luva_motor"), MC.luva_placement())
+    # suporte do analógico (o mesmo nos dois lados) e motor de vibração 130
+    ku, kw = [(u, w) for tipo, u, w in lay.values() if tipo == "stick"][0]
+    no_manche(t + "33", gb("R33_suporte_analogico"), MC.painel_placement(ku, kw, MC.altura("stick") + MC.ANALOGICO["h0"]))
+    no_manche("M_C10_" + ("E" if E else "D"), gb("C10_motor_130"), MC.motor_placement())
     # gatilho: gira em torno do eixo vertical (brake_px, brake_py) da manopla
     alvo = src("R17_gatilho")
     if alvo:

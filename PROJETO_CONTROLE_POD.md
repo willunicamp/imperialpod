@@ -67,19 +67,21 @@ Em todos os modos, todo controle do Xbox 360 tem uma entrada física:
 - **Manche da v2 (substitui a manopla, a ponta e o suporte do freio descritos acima):** oco, dividido em duas metades no
   plano do meio: **R12** (de baixo, com os tocos do RB/LB e do Menu/View) e **R31** (de cima, com a placa de console).
   - Paredes: 2,8 mm no cabo, 3,3 mm na cabeça e 4,5 mm na frente do bico (menos nos sulcos decorativos).
-  - União: 4 parafusos M3 × 20 autoatarraxantes que entram por baixo. O espigão também é dividido e o encaixe do braço
+  - União: 4 parafusos M3 × 20 escareados que entram por baixo (cabeça rente), com porca M3 presa numa fenda lateral de cada torre da metade de cima.
     abraça as duas metades. Cada metade é impressa com a face do corte na mesa.
   - Gatilho (R17): gira num pino de aço Ø3 × 30 preso entre as metades. Uma cauda acima do pino, dentro da cabeça, leva
     o ímã Ø4 × 2 (colado, lado de baixo) e a mola de compressão Ø4 × 12 (lado de cima). Puxar aproxima o ímã do SS49E:
     de 6,7 para 3,2 mm, cerca de 100 a 530 G (estimativa para ímã N35), uns 0,6 V de variação. O SS49E desliza num
     bolso da metade de baixo, com a face marcada para o ímã e 0,8 mm de plástico na frente. Batentes: 0° e cerca de 15,7°.
-  - Painel do polegar (R13/E13): fecha a abertura da cabeça com 3 parafusos M3 × 10 (o 4º canto é do analógico).
+  - Painel do polegar (R13/E13): fecha a abertura da cabeça com 3 parafusos M3 × 10 escareados (o 4º canto é do analógico). O analógico Hall (Xbox One/Series, folha KS) vai no suporte impresso **R33** (31 × 22, simétrico, o mesmo nos dois manches), que desliza no rasgo da casca; o lado sem sensor fica virado para a parede da cabeça (o esquerdo gira 180°).
   - Fios: canto livre ao lado do motor, Ø10 pelo espigão e um recorte Ø9 no espigão alinhado com o furo Ø8 do braço; dali
     descem por trás do braço, presos com abraçadeiras nas 3 fendas. Passe os 6 fios **antes** de pôr o conector (o JST
     não passa no furo). Uma janela sob a placa de console leva os fios dos LEDs.
-  - Suportes (u = distância da face da alavanca): motor em u 19–51, em duas nervuras com berço Ø20 (o motor fraco, Ø14,
-    leva a luva **R32**, só na direita); na metade de cima, ADS1115 em u 54–82 (desliza no trilho) e MCP23017 em u 83–109
-    (encaixa a borda da frente, gira e leva um pingo de cola quente atrás). Medidas do motor e das placas são genéricas.
+  - Suportes (u = distância da face da alavanca): motor 130 (corpo 20 × 15,3 × 25, peso excêntrico na ponta) em u 14–51,
+    o mesmo nos dois manches, em duas nervuras com berço em D que travam o giro; o oco do cabo começa em u 9. Na metade de
+    cima, ADS1115 (18 × 28) em u 54–82 (desliza no trilho) e MCP23017 (CJMCU-2317) em u 83–109 (encaixa a borda da frente,
+    gira e leva um pingo de cola quente atrás). Regulador 3,3 V: HT7333 soldado no feixe.
+  - Placa de console (R14): 4 pinos Ø2,4 em furos Ø2,7 da cabeça, num rebaixo raso; um pingo de cola segura. Uma por manche.
   - Trava no braço: a ponta de um M3 × 12 entra num rebaixo do espigão, para o manche não girar nem sair.
 - **Mão do usuário:** 20 cm (do pulso à ponta do dedo médio).
 
@@ -97,5 +99,6 @@ Em todos os modos, todo controle do Xbox 360 tem uma entrada física:
 3. ~~Modelar a unidade esquerda~~ — feito (L01–L27). Falta conferir o analógico Hall e a chave de 5 vias reais (sugestão de compra: módulo analógico Hall de reposição de controle e chave de navegação 5 vias 10×10 THT), além do ADS1115.
 4. Passada estética "pod racer": chapas sobrepostas, recortes no braço e uma caixa do polegar menos cúbica.
 4b. Manche da v2: ~~esvaziar e dividir em metades~~ — feito. Gatilho por dentro (ímã, SS49E, mola e batentes) — feito. Suportes do motor e
-   das placas e passagem dos fios — feito. Falta: conferir medidas reais, fixação da placa de console e exportar os STLs da v2.
+   das placas e passagem dos fios — feito. Placa de console
+   fixada e STLs da v2 exportados (`stl/`; teste do gatilho em `stl/teste_gatilho/`) — feito. Falta: conferir medidas reais e imprimir o teste.
 5. Esquema elétrico e firmware XInput, seguindo as tabelas da seção 3 (freio direito em A0 → RT, freio esquerdo no ADS1115 → LT, valendo o maior entre freio e alavanca).

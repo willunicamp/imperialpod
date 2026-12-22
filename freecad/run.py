@@ -78,16 +78,57 @@ def atualizar_fenda(doc, step=5):
 TODOS = ["base", "mecanismo", "alavanca", "manopla", "presilha", "esquerda", "montagem"]
 
 
+# posição de impressão: giro que põe a face certa na mesa (as outras peças saem como modeladas)
+VIRAR = {"12": ((1, 0, 0), 180), "14": ((1, 0, 0), 180), "33": ((1, 0, 0), 180)}
+
+
+def _malha(shape, caminho):
+    import MeshPart
+    s = shape.copy()
+    pts = [p.z for p in s.tessellate(0.1)[0]]
+    s.translate(App.Vector(0, 0, -min(pts)))
+    m = MeshPart.meshFromShape(Shape=s, LinearDeflection=0.05, AngularDeflection=0.25, Relative=False)
+    m.write(caminho)
+    b = m.BoundBox
+    ok = m.isSolid() and not m.hasNonManifolds() and not m.hasSelfIntersections()
+    return ok, tuple(round(x, 1) for x in (b.XLength, b.YLength, b.ZLength))
+
+
+def _virada(o):
+    s = o.Shape.copy()
+    if o.Name[1:3] in VIRAR:
+        eixo, ang = VIRAR[o.Name[1:3]]
+        s.rotate(App.Vector(), App.Vector(*eixo), ang)
+    return s
+
+
 def exportar_stl(doc, pasta=PROJ + "/stl"):
-    """Um STL por peça impressa: Bodies R (menos R00) e as peças L espelhadas. C* são compradas."""
-    import Mesh, os, glob
+    """Um STL por peça impressa: Bodies R (menos R00) e as peças L espelhadas, apoiados em z = 0. C* são compradas."""
+    import os, glob
     for f in glob.glob(pasta + "/*.stl"):
         os.remove(f)
-    n = 0
+    n = {}
     for o in doc.Objects:
         nome = o.Name
         if (o.TypeId == "PartDesign::Body" and nome[0] == "R" and not nome.startswith("R00")) or \
                 (o.TypeId == "Part::Mirroring" and nome[0] == "L"):
-            Mesh.export([o], f"{pasta}/{nome}.stl")
-            n += 1
+            n[nome] = _malha(_virada(o), f"{pasta}/{nome}.stl")
+    return n
+
+
+def exportar_teste(doc, pasta=PROJ + "/stl/teste_gatilho"):
+    """Pedaço da cabeça em volta do gatilho (as duas metades), para testar mola, pino, sensor e folgas."""
+    import os
+    os.makedirs(pasta, exist_ok=True)
+    caixa = Part.makeBox(45, 48, 120, App.Vector(-40, 20, -60))       # u 95..140, f 20..68
+    n = {}
+    for nome in ("R12_manopla", "R31_manopla_cima"):
+        s = doc.getObject(nome).Shape.common(caixa)
+        s = max(s.Solids, key=lambda x: x.Volume).copy()
+        if nome[1:3] in VIRAR:
+            s.rotate(App.Vector(), App.Vector(1, 0, 0), 180)
+        n[nome] = _malha(s, f"{pasta}/teste_{nome}.stl") + (round(s.Volume / 1000, 1),)
+    o = doc.getObject("R17_gatilho")
+    s = o.Shape.copy()
+    n["R17"] = _malha(s, f"{pasta}/teste_R17_gatilho.stl") + (round(s.Volume / 1000, 1),)
     return n

@@ -3,7 +3,7 @@
 import FreeCAD as App
 
 FIXAS = ["M_R02", "M_R04", "M_R05", "M_R09", "M_R10", "M_R06a", "M_R06b", "M_R01", "M_R08", "M_R07", "M_R19", "M_R20", "M_R21", "M_R22_0", "M_R22_1", "M_R22_2"]
-MOVEIS = ["M_R03", "M_R12", "M_R31", "M_R13", "M_C03_RS", "M_C01_Y", "M_C01_B", "M_C01_X", "M_C01_A", "M_C02_RB", "M_C01_MENU", "M_R17"]
+MOVEIS = ["M_R03", "M_R12", "M_R31", "M_R13", "M_C03_RS", "M_C01_Y", "M_C01_B", "M_C01_X", "M_C01_A", "M_C02_RB", "M_C01_MENU", "M_R17", "M_R33", "M_C10_D"]
 
 
 def forma_global(obj):
@@ -19,7 +19,7 @@ def forma_global(obj):
 
 
 FIXAS_E = [n.replace("M_R", "M_L") for n in FIXAS] + ["M_L25", "M_L26", "M_C02_GUIA", "M_C05_MODO"]
-MOVEIS_E = ["M_L03", "M_L12", "M_L31", "M_L13", "M_C03_LS", "M_C04_DPAD", "M_L27", "M_C01_E1", "M_C01_E2", "M_C02_LB", "M_C01_VIEW", "M_L17"]
+MOVEIS_E = ["M_L03", "M_L12", "M_L31", "M_L13", "M_C03_LS", "M_C04_DPAD", "M_L27", "M_C01_E1", "M_C01_E2", "M_C02_LB", "M_C01_VIEW", "M_L17", "M_L33", "M_C10_E"]
 
 
 def varrer(doc, angulos, moveis=MOVEIS, fixas=FIXAS, tol=1e-3, param="lever_ang"):
