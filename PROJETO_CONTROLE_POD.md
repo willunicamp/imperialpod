@@ -9,14 +9,14 @@ Controle de duas alavancas no estilo pod racer, inspirado no pod do Anakin (Epis
 
 ## 2. Eletrônica (já decidida)
 - **Arduino Pro Micro (ATmega32U4)** com a biblioteca **ArduinoXInput** (dmadison). O PC enxerga um **controle de Xbox 360**, então a vibração funciona nativamente. O Galactic Racer não permite remapear controles, por isso o modo Xbox é obrigatório.
-- **Alavancas:** sensor magnético **AS5600** (I²C, 12 bits) + ímã diametral 6×2,5 mm na ponta do eixo. Como os dois AS5600 têm o mesmo endereço, usar um multiplexador **TCA9548A**.
+- **Alavancas:** sensor magnético **AS5600** (I²C, 12 bits) + ímã diametral 6×2,5 mm na ponta do eixo. Os dois têm o mesmo endereço: o direito vai pelo I²C e o esquerdo usa a saída analógica OUT, lida por um ADS1115 (0x4A) na base esquerda. Sem TCA9548A.
 - **Botões:** um **MCP23017** em cada base (I²C).
 - **Analógicos:** módulos com sensor **Hall**.
 - **Freios analógicos (um em cada manopla):** sensor Hall linear **SS49E** (TO-92S) + ímã de neodímio **axial Ø4×2 mm** na cauda da manete, com capacitor de 100 nF entre 5 V e GND perto do sensor. O da direita vai no pino **A0** do Pro Micro; o da esquerda vai no ADS1115 da base esquerda. Calibração de mínimo/máximo no firmware.
 - **Analógicos dos polegares:** o L fica na ponta da manopla esquerda e o R no topo da base direita. A base esquerda tem um **ADS1115** (ADC I²C de 4 canais) que lê o analógico L (X, Y) e o freio esquerdo, para não gastar fios no cabo. O analógico R vai em A1/A2 do Pro Micro.
-- **Cabo RJ45 entre as bases (8 vias):** 5 V, GND, GND, SDA, SCL, PWM do motor forte (o MOSFET fica na base esquerda) e 2 vias livres.
+- **Cabo entre as bases (4 vias, conector aviação GX20):** 5 V, GND, SDA e SCL. O MOSFET do motor forte fica na base esquerda e é ligado num pino do MCP23017 de lá (PWM por software, ~100 Hz).
 - **Vibração:** motores ERM (reposição de controle Xbox), o forte na manopla esquerda e o leve na direita. Cada um acionado por MOSFET de nível lógico (AO3400) com diodo 1N4148, nos pinos PWM 9 e 10.
-- **Ligação entre as bases:** cabo RJ45 (keystone na parede interna de cada base).
+- **Ligação entre as bases:** GX20 de 4 pinos na parede interna de cada base (furo Ø19,5), cabo de até ~1 m.
 - **Reset:** botão escondido ligando RST ao GND, necessário para fazer upload com o XInput.
 
 ## 3. Modos do firmware (chave na base esquerda)

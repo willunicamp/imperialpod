@@ -38,8 +38,8 @@ analógico). Imprima primeiro o teste do gatilho, em `stl/teste_gatilho/`.
 **Eletrônica:** um Arduino Pro Micro (ATmega32U4) com a biblioteca
 [ArduinoXInput](https://github.com/dmadison/ArduinoXInput) fica na base direita. Cada manche tem um MCP23017 (botões e
 LEDs) e um ADS1115 (analógico e gatilho), então só 6 fios passam pelo braço da alavanca: 5 V, GND, SDA, SCL, o negativo
-do motor e um de reserva. As duas bases se ligam por um cabo de rede comum. Um TCA9548A separa os dois AS5600, que têm o
-mesmo endereço I²C.
+do motor e um de reserva. As duas bases se ligam por um cabo de 4 vias com conectores aviação GX20 (5 V, GND, SDA e
+SCL). O motor do manche esquerdo e o AS5600 da alavanca esquerda são lidos e acionados pelos módulos I²C da base esquerda.
 
 ![Manche direito por dentro: motor 130 no cabo, gatilho, analógico no suporte R33 e botões no painel](capturas/v2_27_manche_por_dentro.png)
 

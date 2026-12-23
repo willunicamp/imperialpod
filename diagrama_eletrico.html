@@ -88,19 +88,19 @@
   <rect class="bx" x="700" y="150" width="270" height="190"/>
   <text class="tt" x="715" y="175">BASE DIREITA</text>
   <text class="lb" x="715" y="200">U1 Pro Micro (ATmega32U4, XInput)</text>
-  <text class="lb" x="715" y="220">U2 TCA9548A (0x70)</text>
-  <text class="lb" x="715" y="240">U3 AS5600 (alavanca D)</text>
-  <text class="lb" x="715" y="260">Q1 driver do motor fraco</text>
-  <text class="lb" x="715" y="280">SW1 reset (lateral)</text>
-  <text class="st" x="715" y="320">J1 keystone RJ45 · J2 chicote 6 vias</text>
+  <text class="lb" x="715" y="220">U3 AS5600 (alavanca D, 0x36)</text>
+  <text class="lb" x="715" y="240">Q1 driver do motor fraco</text>
+  <text class="lb" x="715" y="260">SW1 reset (lateral)</text>
+  <text class="st" x="715" y="320">J1 GX20 4 pinos · J2 chicote 6 vias</text>
 
   <rect class="bx" x="230" y="150" width="270" height="190"/>
   <text class="tt" x="245" y="175">BASE ESQUERDA</text>
   <text class="lb" x="245" y="200">U8 MCP23017 (0x22)</text>
-  <text class="lb" x="245" y="220">U9 AS5600 (alavanca E)</text>
-  <text class="lb" x="245" y="240">Q2 driver do motor forte</text>
-  <text class="lb" x="245" y="260">S7 Guia · SW2 chave de modo</text>
-  <text class="st" x="245" y="320">J3 keystone RJ45 · J4 chicote 6 vias</text>
+  <text class="lb" x="245" y="220">U17 ADS1115 (0x4A)</text>
+  <text class="lb" x="245" y="240">U9 AS5600 (alavanca E, saída OUT)</text>
+  <text class="lb" x="245" y="260">Q2 driver do motor forte (U8)</text>
+  <text class="lb" x="245" y="280">S7 Guia · SW2 chave de modo</text>
+  <text class="st" x="245" y="320">J3 GX20 4 pinos · J4 chicote 6 vias</text>
 
   <rect class="bx" x="1010" y="150" width="180" height="190"/>
   <text class="tt" x="1025" y="175">MANCHE D</text>
@@ -121,9 +121,9 @@
   <path d="M 835 150 L 835 110 L 640 110 L 640 76" fill="none" stroke="#e0473d" stroke-width="3"/>
   <text class="lb" x="845" y="105">USB de dados (alimentação 5 V + dados)</text>
   <line x1="500" y1="245" x2="700" y2="245" stroke="#4a8af0" stroke-width="5"/>
-  <text class="lb" x="600" y="236" text-anchor="middle">Cabo de rede RJ45, 8 vias</text>
-  <text class="st" x="600" y="266" text-anchor="middle">5 V · GND · SDA · SCL · PWM forte</text>
-  <text class="st" x="600" y="282" text-anchor="middle">GND · SDA1 · SCL1</text>
+  <text class="lb" x="600" y="236" text-anchor="middle">Cabo de 4 vias, conectores GX20</text>
+  <text class="st" x="600" y="266" text-anchor="middle">5 V · GND · SDA · SCL</text>
+  <text class="st" x="600" y="282" text-anchor="middle">até ~1 m</text>
   <line x1="970" y1="245" x2="1010" y2="245" stroke="#3cc061" stroke-width="4"/>
   <line x1="190" y1="245" x2="230" y2="245" stroke="#3cc061" stroke-width="4"/>
   <text class="st" x="990" y="370" text-anchor="middle">chicote J2 · 6 fios</text>
@@ -145,26 +145,22 @@
     <h3>Barramento I²C (Pro Micro: pino 2 = SDA, 3 = SCL)</h3>
     <table>
       <tr><th>Peça</th><th>Onde</th><th>Endereço</th><th>Como</th></tr>
-      <tr><td>U2 TCA9548A</td><td>Base D</td><td><code>0x70</code></td><td>A0–A2 no GND</td></tr>
       <tr><td>U4 MCP23017</td><td>Manche D</td><td><code>0x20</code></td><td>A0–A2 no GND</td></tr>
       <tr><td>U10 MCP23017</td><td>Manche E</td><td><code>0x21</code></td><td>A0 no 5 V, A1 e A2 no GND</td></tr>
       <tr><td>U8 MCP23017</td><td>Base E</td><td><code>0x22</code></td><td>A1 no 5 V, A0 e A2 no GND</td></tr>
       <tr><td>U5 ADS1115</td><td>Manche D</td><td><code>0x48</code></td><td>ADDR no GND</td></tr>
       <tr><td>U11 ADS1115</td><td>Manche E</td><td><code>0x49</code></td><td>ADDR no VDD (5 V)</td></tr>
-      <tr><td>U3 AS5600</td><td>Base D</td><td><code>0x36</code></td><td>Atrás do TCA, canal 0 (SDA0/SCL0)</td></tr>
-      <tr><td>U9 AS5600</td><td>Base E</td><td><code>0x36</code></td><td>Atrás do TCA, canal 1 (SDA1/SCL1, pelo RJ45)</td></tr>
+      <tr><td>U17 ADS1115</td><td>Base E</td><td><code>0x4A</code></td><td>ADDR no SDA</td></tr>
+      <tr><td>U3 AS5600</td><td>Base D</td><td><code>0x36</code></td><td>Direto no barramento</td></tr>
+      <tr><td>U9 AS5600</td><td>Base E</td><td>—</td><td>Fora do I²C: a saída OUT vai no U17 A0</td></tr>
     </table>
-    <h3>Cabo RJ45 entre as bases (padrão T568B nas duas pontas)</h3>
+    <h3>Cabo entre as bases (GX20 de 4 pinos, mesmo número nas duas pontas)</h3>
     <table>
-      <tr><th>Pino</th><th>Cor</th><th>Rede</th></tr>
-      <tr><td>1</td><td>branco-laranja</td><td>5 V</td></tr>
-      <tr><td>2</td><td>laranja</td><td>GND</td></tr>
-      <tr><td>3</td><td>branco-verde</td><td>SDA</td></tr>
-      <tr><td>4</td><td>azul</td><td>SCL</td></tr>
-      <tr><td>5</td><td>branco-azul</td><td>PWM_FORTE</td></tr>
-      <tr><td>6</td><td>verde</td><td>GND (par do SDA)</td></tr>
-      <tr><td>7</td><td>branco-marrom</td><td>SDA1 (AS5600 esquerdo)</td></tr>
-      <tr><td>8</td><td>marrom</td><td>SCL1 (AS5600 esquerdo)</td></tr>
+      <tr><th>Pino</th><th>Rede</th></tr>
+      <tr><td>1</td><td>5 V (mais uma via do cabo em paralelo)</td></tr>
+      <tr><td>2</td><td>GND (mais uma via do cabo em paralelo)</td></tr>
+      <tr><td>3</td><td>SDA</td></tr>
+      <tr><td>4</td><td>SCL</td></tr>
     </table>
     <h3>Chicote de cada manche (6 vias)</h3>
     <table>
@@ -189,12 +185,12 @@
       <tr><td>D-pad</td><td>U10 GPB0–GPB3 (centro em GPB4, livre)</td></tr>
       <tr><td>Analógico direito (X, Y)</td><td>U5 A0, A1</td></tr>
       <tr><td>Analógico esquerdo (X, Y)</td><td>U11 A0, A1</td></tr>
-      <tr><td>RT / LT</td><td>maior entre gatilho (U5 A2 / U11 A2) e alavanca (AS5600), conforme o modo</td></tr>
+      <tr><td>RT / LT</td><td>maior entre gatilho (U5 A2 / U11 A2) e alavanca (U3 pelo I²C / U9 pelo U17 A0), conforme o modo</td></tr>
       <tr><td>Modo Pod / Controle</td><td>U8 GPA1 (chave alavanca)</td></tr>
-      <tr><td>Vibração fraca / forte</td><td>Pro Micro 9 / 10 (PWM)</td></tr>
+      <tr><td>Vibração fraca / forte</td><td>Pro Micro 9 (PWM) / U8 GPA2 (PWM por software, ~100 Hz)</td></tr>
       <tr><td>LEDs do console</td><td>U4 GPB0–GPB2 (D) · U10 GPB5–GPB7 (E)</td></tr>
       <tr><td>E1, E2</td><td>U10 GPA0, GPA1 (livres: segunda função no firmware)</td></tr>
-      <tr><td>Livres no Pro Micro</td><td>A0–A3, 4–8, 14–16 (para expansões)</td></tr>
+      <tr><td>Livres no Pro Micro</td><td>A0–A3, 4–8, 10, 14–16 (para expansões)</td></tr>
     </table>
   </div>
 </div>
@@ -214,12 +210,17 @@
 <div class="nota"><b>MCP23017:</b> nas versões novas do chip, GPA7 e GPB7 só funcionam como saída. Por isso nenhum
   botão foi ligado nesses pinos (GPB7 do manche E acende o LED azul, que é saída). Os botões usam o pull-up interno:
   uma perna no pino, a outra no GND, e o firmware lê pressionado como 0. Ligue o RESET do chip no 5 V.</div>
-<div class="nota"><b>I²C pelo cabo e pelo chicote:</b> agora o barramento passa pelo cabo de rede e pelos dois chicotes
-  que dobram com a alavanca. Use 100 kHz. Os módulos já têm pull-ups; com todos em paralelo o barramento fica com uns
-  2 kΩ, o que é bom para esse comprimento. Se aparecer erro de leitura, encurte o cabo de rede ou retire os pull-ups
-  de algum módulo. O firmware deve tratar falha de I²C sem travar (por exemplo, se o manche for desconectado).</div>
-<div class="nota"><b>AS5600:</b> o módulo tem um jumper ou ponte de 3,3 V / 5 V: deixe em 5 V. O pino DIR define o
-  sentido de giro; os dois estão no GND e a alavanca esquerda (espelhada) é invertida no firmware.</div>
+<div class="nota"><b>I²C pelo cabo e pelo chicote:</b> o barramento passa pelo cabo GX20 entre as bases e pelos dois
+  chicotes que dobram com a alavanca. Use 100 kHz e cabo de até ~1 m. Os módulos já têm pull-ups; com todos em paralelo
+  o barramento fica com uns 2 kΩ, o que é bom para esse comprimento. Se aparecer erro de leitura, encurte o cabo ou
+  retire os pull-ups de algum módulo. O firmware deve tratar falha de I²C sem travar (por exemplo, se o manche for desconectado).</div>
+<div class="nota"><b>AS5600:</b> se o módulo tiver jumper ou ponte de 3,3 V / 5 V, deixe em 5 V. O pino DIR define o
+  sentido de giro; os dois estão no GND e a alavanca esquerda (espelhada) é invertida no firmware. O esquerdo (U9) não
+  usa I²C: a saída OUT, de fábrica, dá 0 a 5 V na volta inteira, e o U17 lê isso (ganho ±6,144 V). No curso de 60° da
+  alavanca são ~680 passos, a mesma resolução do direito.</div>
+<div class="nota"><b>Motor forte por software:</b> o gate do Q2 vai no GPA2 do U8. O firmware liga e desliga esse pino
+  pelo I²C num ciclo de ~10 ms (100 Hz, uns 10 níveis de força). É suficiente para motor de vibração e ocupa menos de
+  10 % do barramento.</div>
 <div class="nota g"><b>Upload:</b> com a biblioteca ArduinoXInput o Pro Micro não aparece como porta serial. Para gravar,
   clique em Upload e aperte o reset (SW1, botão de 12 mm na lateral direita da base) duas vezes rápido quando a IDE mostrar "Uploading".</div>
 
@@ -228,7 +229,7 @@
 <table id="tab-redes"><thead><tr><th>Rede</th><th>Pontos ligados</th></tr></thead><tbody></tbody></table>
 
 <footer>Baseado no modelo <code>ControlePod.FCStd</code> (commit d4f8c2c), no briefing <code>PROJETO_CONTROLE_POD.md</code>
-  e na <code>lista_materiais.html</code>. Versão com 6 fios por manche. As ordens de pinos dos módulos variam entre fabricantes: confira pela
+  e na <code>lista_materiais.html</code>. Versão com 6 fios por manche e 4 entre as bases (GX20). As ordens de pinos dos módulos variam entre fabricantes: confira pela
   serigrafia da placa que chegar. Gerado em 16/12/2026.</footer>
 </main>
 
@@ -243,12 +244,9 @@ const SECOES = [
    [["TX0", NC], ["RX1", NC], ["GND", "GND"], ["GND", "GND"], ["2", "SDA"], ["3", "SCL"], ["4", NC], ["5", NC],
     ["6", NC], ["7", NC], ["8", NC], ["9", "PWM_FRACO"]],
    [["RAW", NC], ["GND", "GND"], ["RST", "RST"], ["VCC", "5V"], ["A3", NC], ["A2", NC], ["A1", NC],
-    ["A0", NC], ["15", NC], ["14", NC], ["16", NC], ["10", "PWM_FORTE"]]],
-  ["U2", "TCA9548A (0x70)", "Separa os dois AS5600, que têm o mesmo endereço.",
-   [["VIN", "5V"], ["GND", "GND"], ["SDA", "SDA"], ["SCL", "SCL"], ["RST", NC], ["A0", "GND"], ["A1", "GND"], ["A2", "GND"]],
-   [["SD0", "SDA0"], ["SC0", "SCL0"], ["SD1", "SDA1"], ["SC1", "SCL1"], ["SD2–SD7", NC], ["SC2–SC7", NC]]],
-  ["U3", "AS5600 (alavanca direita)", "No suporte R08, a ~1 mm do ímã da tampa R07.",
-   [["VCC", "5V"], ["GND", "GND"], ["SDA", "SDA0"], ["SCL", "SCL0"]],
+    ["A0", NC], ["15", NC], ["14", NC], ["16", NC], ["10", NC]]],
+  ["U3", "AS5600 (alavanca direita)", "No suporte R08, a ~1 mm do ímã da tampa R07. Direto no barramento (0x36).",
+   [["VCC", "5V"], ["GND", "GND"], ["SDA", "SDA"], ["SCL", "SCL"]],
    [["DIR", "GND"], ["OUT", NC], ["GPO", NC]]],
   ["Q1", "AO3400 (motor fraco)", "MOSFET canal N, no adaptador SOT-23.",
    [["G", "GATE_FRACO"], ["S", "GND"]], [["D", "MOT_FRACO-"]]],
@@ -256,10 +254,10 @@ const SECOES = [
   ["R2", "Resistor 10 kΩ", "Mantém o motor desligado no boot.", [["1", "GATE_FRACO"]], [["2", "GND"]]],
   ["D1", "Diodo 1N4148", "Faixa (catodo) no 5 V.", [["A", "MOT_FRACO-"]], [["K", "5V"]]],
   ["C1", "Eletrolítico 100 µF 16 V", "Perto do driver; perna curta no GND.", [["+", "5V"]], [["−", "GND"]]],
-  ["C2", "Cerâmico 100 nF", "Junto do U2.", [["1", "5V"]], [["2", "GND"]]],
+  ["C2", "Cerâmico 100 nF", "Junto do U3.", [["1", "5V"]], [["2", "GND"]]],
   ["SW1", "Botão metálico 12 mm (reset)", "Na lateral direita da base direita.", [["1", "RST"]], [["2", "GND"]]],
-  ["J1", "Keystone RJ45 (T568B)", "Para a base esquerda.",
-   [["1", "5V"], ["2", "GND"], ["3", "SDA"], ["4", "SCL"]], [["5", "PWM_FORTE"], ["6", "GND"], ["7", "SDA1"], ["8", "SCL1"]]],
+  ["J1", "GX20 de 4 pinos (painel)", "Para a base esquerda.",
+   [["1", "5V"], ["2", "GND"]], [["3", "SDA"], ["4", "SCL"]]],
   ["J2", "Chicote do manche direito (lado da base)", "JST-XH de 6 vias. O pino 6 é reserva.", [["1", "5V"], ["2", "GND"], ["3", "SDA"]], [["4", "SCL"], ["5", "MOT_FRACO-"], ["6", NC]]],
  ]],
  ["mancheD", "Manche direito", [
@@ -292,17 +290,20 @@ const SECOES = [
    [["LED1 K", "GND"], ["LED2 K", "GND"], ["LED3 K", "GND"]]],
  ]],
  ["baseE", "Base esquerda", [
-  ["J3", "Keystone RJ45 (T568B)", "Vem da base direita.",
-   [["1", "5V"], ["2", "GND"], ["3", "SDA"], ["4", "SCL"]], [["5", "PWM_FORTE"], ["6", "GND"], ["7", "SDA1"], ["8", "SCL1"]]],
-  ["U8", "MCP23017 (0x22)", "Só os comandos da base: Guia e chave de modo. Sobram 12 pinos para expansões.",
+  ["J3", "GX20 de 4 pinos (painel)", "Vem da base direita.",
+   [["1", "5V"], ["2", "GND"]], [["3", "SDA"], ["4", "SCL"]]],
+  ["U8", "MCP23017 (0x22)", "Comandos da base (Guia e chave de modo) e o motor forte. Sobram 11 pinos para expansões.",
    [["VCC", "5V"], ["GND", "GND"], ["SDA", "SDA"], ["SCL", "SCL"], ["RESET", "5V"], ["A0", "GND"], ["A1", "5V"],
     ["A2", "GND"], ["INTA", NC], ["INTB", NC]],
-   [["GPA0", "BTN_GUIA"], ["GPA1", "MODO"], ["GPA2–7", NC], ["GPB0–7", NC]]],
-  ["U9", "AS5600 (alavanca esquerda)", "Chega pelo canal 1 do TCA (pinos 7 e 8 do RJ45).",
-   [["VCC", "5V"], ["GND", "GND"], ["SDA", "SDA1"], ["SCL", "SCL1"]],
-   [["DIR", "GND"], ["OUT", NC], ["GPO", NC]]],
+   [["GPA0", "BTN_GUIA"], ["GPA1", "MODO"], ["GPA2", "PWM_FORTE"], ["GPA3–7", NC], ["GPB0–7", NC]]],
+  ["U17", "ADS1115 (0x4A)", "Na placa perfurada da base esquerda. ADDR no SDA dá o endereço 0x4A. Ganho ±6,144 V.",
+   [["VDD", "5V"], ["GND", "GND"], ["SCL", "SCL"], ["SDA", "SDA"], ["ADDR", "SDA"], ["ALRT", NC]],
+   [["A0", "ALAV_E"], ["A1–A3", NC]]],
+  ["U9", "AS5600 (alavanca esquerda)", "Fora do I²C: só a saída analógica OUT, lida pelo U17.",
+   [["VCC", "5V"], ["GND", "GND"], ["SDA", NC], ["SCL", NC]],
+   [["DIR", "GND"], ["OUT", "ALAV_E"], ["GPO", NC]]],
   ["Q2", "AO3400 (motor forte)", "", [["G", "GATE_FORTE"], ["S", "GND"]], [["D", "MOT_FORTE-"]]],
-  ["R6", "Resistor 100 Ω", "", [["1", "PWM_FORTE"]], [["2", "GATE_FORTE"]]],
+  ["R6", "Resistor 100 Ω", "Do GPA2 do U8 ao gate.", [["1", "PWM_FORTE"]], [["2", "GATE_FORTE"]]],
   ["R7", "Resistor 10 kΩ", "", [["1", "GATE_FORTE"]], [["2", "GND"]]],
   ["D2", "Diodo 1N4148", "Faixa (catodo) no 5 V.", [["A", "MOT_FORTE-"]], [["K", "5V"]]],
   ["C5", "Eletrolítico 100 µF 16 V", "", [["+", "5V"]], [["−", "GND"]]],

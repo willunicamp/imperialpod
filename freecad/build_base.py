@@ -58,7 +58,8 @@ def build_casca(lado="R"):
         bx(b, "usb", -63, -47, "-base_D / 2 - 5", "-base_D / 2 + 5", 4, 16, sub=True)
         # reset: botão metálico M12 na lateral direita (+x), na metade da frente (atrás fica o mancal externo)
         cyl(b, "reset", "btn12_hole / 2", 12, ("base_W / 2 - 6", "reset_Y", "reset_Z"), (1, 0, 0), sub=True)
-    bx(b, "keystone", "-base_W / 2 - 5", "-base_W / 2 + 5", -28.3, -11.7, 24, 40.6, sub=True)
+    # conector aviação GX20 de 4 pinos (rosca 19 mm, flange Ø22 por fora, porca por dentro) na parede interna
+    cyl(b, "gx20", 9.75, 12, ("-base_W / 2 - 6", -20, 32), (1, 0, 0), sub=True)
     b.Visibility = False
     return b
 
