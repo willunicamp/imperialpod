@@ -58,8 +58,9 @@ def suporte_sensor():
         poly(sk, [(-14, "wall_T + 3"), (-5, "wall_T + 3"), (-5, 30)])
         extrude(b, f"reforco{i}_pad", sk, 3)
     bx(b, "rasgo_ajuste", -12.5, -3.5, "piv_Y - 1.7", "piv_Y + 1.7", -1, 20, sub=True)
-    for i, y in enumerate(("piv_Y - 9", "piv_Y + 9")):
-        bx(b, f"rasgo_M2_{i}", -10, 5, f"{y} - 1.1", f"{y} + 1.1", "piv_Z - 8", "piv_Z + 8", sub=True)
+    # AS5600 (placa branca 22,9 x 22,5, furos nos cantos a ~17 mm): rasgos largos aceitam furos de 16 a 18 mm
+    for i, y in enumerate(("piv_Y - 8.5", "piv_Y + 8.5")):
+        bx(b, f"rasgo_M2_{i}", -10, 5, f"{y} - 1.3", f"{y} + 1.3", "piv_Z - 8", "piv_Z + 8", sub=True)
     bx(b, "marca_v", -2.6, -1, "piv_Y - 0.4", "piv_Y + 0.4", 50, 60, sub=True)
     bx(b, "marca_h", -2.6, -1, "piv_Y - 20", "piv_Y - 10", "piv_Z - 0.4", "piv_Z + 0.4", sub=True)
     return b

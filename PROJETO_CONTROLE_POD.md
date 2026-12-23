@@ -73,6 +73,7 @@ Em todos os modos, todo controle do Xbox 360 tem uma entrada física:
     o ímã Ø4 × 2 (colado, lado de baixo) e a mola de compressão Ø4 × 12 (lado de cima). Puxar aproxima o ímã do SS49E:
     de 6,7 para 3,2 mm, cerca de 100 a 530 G (estimativa para ímã N35), uns 0,6 V de variação. O SS49E desliza num
     bolso da metade de baixo, com a face marcada para o ímã e 0,8 mm de plástico na frente. Batentes: 0° e cerca de 15,7°.
+  - D-pad (manche esquerdo): chave 5 vias DIP 10 × 10 × 10 numa plaquinha perfurada de 28 × 16 mm, presa por 2 parafusos M2 em colunas que descem do painel E13. O chapéu L27 tem um furo quadrado justo na haste (□2,5 estimado; `DPAD` em `build_manche.py`).
   - Painel do polegar (R13/E13): fecha a abertura da cabeça com 3 pares de ímãs Ø4 × 2 (o 4º canto é do analógico) e tem um entalhe para levantar. O analógico Hall (Xbox One/Series, folha KS) vai no suporte impresso **R33** (31 × 22, simétrico, o mesmo nos dois manches), que desliza no rasgo da casca; o lado sem sensor fica virado para a parede da cabeça (o esquerdo gira 180°).
   - Fios: canto livre ao lado do motor, Ø10 pelo espigão e um recorte Ø9 no espigão alinhado com o furo Ø8 do braço; dali
     descem por trás do braço, presos com abraçadeiras nas 3 fendas. Passe os 6 fios **antes** de pôr o conector (o JST

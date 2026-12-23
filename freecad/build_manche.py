@@ -70,6 +70,10 @@ RESSALTO = {"M12": (10.5, 0), "stick": (14, 0), "hat": (12, 0)}
 PAINEL_DIR = {"RS": ("stick", 17, 13.2), "Y": ("M12", -9, 8.1), "A": ("M12", -9, -16.1),
               "X": ("M12", -21.1, -4), "B": ("M12", 3.1, -4)}
 PAINEL_ESQ = {"LS": ("stick", 17, 13.2), "DPAD": ("hat", -9, -8), "E1": ("M12", -14, 12), "E2": ("M12", 17, -14)}
+# chave 5 vias DIP 10 x 10 x 10 (z = 0 no topo do painel): corpo 5 mm, colar redondo, haste quadrada que entra
+# justa no chapéu. A haste real é estimada (□2,5 pela folha da versão SMD): confira com paquímetro.
+DPAD = dict(haste=2.5, folga=0.05, encaixe=3.0, topo_haste=-0.7, corpo=5.0, colar=(2.4, 1.6),
+            placa=(14, 8, 1.6), colunas=(11.5, 2.5, 0.8))
 # botões laterais: raiz (r, f, u), direção (r, f, u), comprimento do toco, raio, furo e alongamento da base
 # (nerv: o toco nasce do cabo como um galho, com a base esticada para o lado da alavanca; None = cilindro)
 LATERAIS = {
@@ -625,6 +629,14 @@ def painel(lado="R"):
     for i, (u, w) in enumerate(PAINEL_PARAF):                    # ímãs Ø4 x 2 por baixo (fica 0,9 mm de pele em cima)
         cyl(b, f"ima_{i}", 2.1, 2.1, (u, w, -0.01), sub=True)
     bx(b, "entalhe", -5, 5, -pv - 1, -pv + 1.5, PLACA_T - 1.2, PLACA_T + 1, sub=True)   # para levantar com a unha
+    if lado == "E":                                               # 2 colunas M2 que seguram a plaquinha da chave 5 vias
+        d = DPAD
+        _, u0, w0 = PAINEL_ESQ["DPAD"]
+        z_placa = PLACA_T + d["topo_haste"] - 10      # face de cima da plaquinha, no z da placa (chave de 10 mm)
+        dx, rc, rf = d["colunas"]
+        for i, s in enumerate((-1, 1)):
+            cyl(b, f"coluna_dpad{i}", rc, -z_placa, (u0 + s * dx, w0, z_placa))
+            cyl(b, f"furo_dpad{i}", rf, 8, (u0 + s * dx, w0, z_placa - 0.01), sub=True)
     return b
 
 
@@ -676,7 +688,9 @@ def chapeu_dpad():
     sk = L.sketch(b, "disco_sk", "XY", (0, 0, 2))                   # chapéu octogonal
     L.octagon(sk, -9, 9, -9, 9, 5.27)
     L.extrude(b, "disco", sk, 3)
-    cyl(b, "encaixe_atuador", 1.9, 2.5, (0, 0, -3.51), sub=True)
+    d = DPAD
+    q = d["haste"] / 2 + d["folga"]
+    bx(b, "encaixe_haste", -q, q, -q, q, -3.51, -3.5 + d["encaixe"], sub=True)     # quadrado justo na haste
     return b
 
 

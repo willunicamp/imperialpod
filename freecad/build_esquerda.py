@@ -63,14 +63,22 @@ def ref_analogico():
 
 
 def ref_chave5():
-    """Referência: chave de navegação 5 vias 10 x 10 numa plaquinha 28 x 16. z = 0 na face externa."""
+    """Referência: chave de navegação 5 vias DIP 10 x 10 x 10 soldada numa plaquinha 28 x 16, presa por 2
+    parafusos M2 nas colunas do painel E13. z = 0 no topo do painel."""
+    import build_manche as MC
+    d = MC.DPAD
     b = L.body("C04_chave_5vias")
-    zc = "(-wall_T - 1.7)"                                  # topo do corpo da chave
-    bx(b, "placa", -14, 14, -8, 8, f"{zc} - 5 - 1.6", f"{zc} - 5")
-    for i, dx in enumerate((-11.5, 11.5)):
-        cyl(b, f"furo{i}", 1.1, 3, (dx, 0, f"{zc} - 5 - 2"), sub=True)
-    bx(b, "corpo", -5, 5, -5, 5, f"{zc} - 5", zc)
-    cyl(b, "atuador", 1.75, 1.5, (0, 0, zc))
+    zt = d["topo_haste"]                     # topo da haste
+    zb = zt - 10                             # face de cima da plaquinha (a chave tem 10 mm de altura)
+    pu, pv, pt = d["placa"]
+    bx(b, "placa", -pu, pu, -pv, pv, zb - pt, zb)
+    for i, dx in enumerate((-d["colunas"][0], d["colunas"][0])):
+        cyl(b, f"furo{i}", 1.1, 3, (dx, 0, zb - 2), sub=True)
+    bx(b, "corpo", -5, 5, -5, 5, zb, zb + d["corpo"])
+    rc, hc = d["colar"]
+    cyl(b, "colar", rc, hc, (0, 0, zb + d["corpo"]))
+    q = d["haste"] / 2
+    bx(b, "haste", -q, q, -q, q, zb + d["corpo"] + hc, zt)
     return b
 
 
