@@ -102,11 +102,17 @@ def build_bandeja(casca, lado="R"):
             bx(b, f"promicro{i}", x0, x0 + 1.5, -81, -46, "wall_T", "wall_T + 5")
         bx(b, "promicro_fundo", -65.7, -44.3, -46, -44.5, "wall_T", "wall_T + 5")
     else:
-        # colunas impressas da plaquinha perfurada (MCP23017 + ADS1115 + MOSFET do motor), furos a 44 x 42:
+        # colunas impressas de 2 placas perfuradas 3 x 7 cm (furos dos cantos a pcb_hx x pcb_hy), em pé no eixo y:
+        # placa A atrás (MCP23017 + MOSFET do motor), placa B na frente (ADS1115 + JST do manche)
         # 16 mm de altura para o M2 x 20 rosquear direto no plástico (furo-guia Ø1,6)
-        for i, (x, y) in enumerate(((-72, -78), (-28, -78), (-72, -36), (-28, -36))):
-            cyl(b, f"coluna_pcb{i}", 3, 16, (x, y, "wall_T"))
-            cyl(b, f"furo_pcb{i}", 0.8, 18, (x, y, 0.8), sub=True)
+        i = 0
+        for yc in ("pcb_yA", "pcb_yB"):
+            for sx in (-1, 1):
+                for sy in (-1, 1):
+                    x, y = f"pcb_x + {sx} * pcb_hx / 2", f"{yc} + {sy} * pcb_hy / 2"
+                    cyl(b, f"coluna_pcb{i}", 3, 16, (x, y, "wall_T"))
+                    cyl(b, f"furo_pcb{i}", 0.8, 18, (x, y, 0.8), sub=True)
+                    i += 1
     # rebaixos dos pés
     for i, (sx, sy) in enumerate(SIGNS):
         cyl(b, f"pe{i}", "feet_D / 2", 1, (f"{sx} * feet_XY", f"{sy} * feet_XY", -0.01), sub=True)
