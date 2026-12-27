@@ -90,7 +90,7 @@ Em todos os modos, todo controle do Xbox 360 tem uma entrada física:
 - **Impressora:** Bambu Lab A1 (mesa 256 × 256 × 256), bico 0,4.
 - **Peças:** de **encaixe, magnéticas ou parafusadas**, para economizar filamento. Ímãs Ø4 × 2 fecham a tampa das bases (2 empilhados por bolso nos 4 cantos), o painel do polegar (3 pares, com entalhe para levantar) e a moldura da ignição (2 pares). Folgas de 0,2 a 0,4 mm.
 - **Cor:** imprimir em **uma cor**. AMS só para detalhes pequenos.
-- **Materiais:** PETG nas peças mecânicas (alavanca, mancais, fricção, sensor); PLA na carcaça.
+- **Material:** PETG nas peças que fazem força e nos manches (alavancas cinza chumbo, manches e presilhas pretos, mecânica escondida branca); PLA nas bases (preto), nos painéis/console/moldura/chapéu (cinza escuro) e nos gatilhos/tampa de ignição (vermelho). Pastas em `stl/<material>/<cor>/` (`FILAMENTO` em `run.py`).
 - **Orientação:** pensar na orientação de cada peça para evitar suporte sempre que possível.
 
 ## 7. Pendências / próximos passos

@@ -62,7 +62,7 @@ SCL). O motor do manche esquerdo e o AS5600 da alavanca esquerda são lidos e ac
 |---|---|
 | `ControlePod.FCStd` | Modelo completo no FreeCAD (as duas unidades montadas, com a planilha `Params`) |
 | `freecad/` | Scripts Python que geram o modelo do zero (`run.py` é o ponto de entrada) |
-| `stl/` | Um STL por peça impressa, já apoiado na mesa. `R*` = unidade direita, `L*` = esquerda |
+| `stl/` | Um STL por peça impressa, já apoiado na mesa, separado em `PETG/` e `PLA/` e por cor. `R*` = unidade direita, `L*` = esquerda |
 | `stl/teste_gatilho/` | Pedaço da cabeça do manche com o gatilho, para testar mola, pino e sensor antes de imprimir tudo |
 | `lista_materiais.html` | Lista de materiais com links de busca (Mercado Livre e AliExpress) e marcação do que já foi comprado |
 | `diagrama_eletrico.html` | Diagrama elétrico completo, com a pinagem de cada módulo e os cuidados de montagem |
@@ -77,8 +77,14 @@ repositório clonado.
 
 Feito para uma Bambu Lab A1 (mesa de 256 mm). Todas as peças cabem na mesa, e a maior é a metade do manche, com 193 × 85 mm.
 
-- **Materiais:** PETG nas peças mecânicas (alavanca, mancais, buchas, fricção, suporte do sensor, presilha) e PLA na
-  carcaça.
+- **Material e cor:** cada STL já está na pasta do filamento certo:
+  - `PETG/cinza_chumbo`: as 2 alavancas (~155 g).
+  - `PETG/preto`: metades dos manches, presilhas, knobs, manípulos, sapatas, calços e tampas do ímã (~490 g).
+  - `PETG/branco`: mecânica escondida na base: mancais, buchas, fricção, suportes do sensor e do analógico (~115 g).
+  - `PLA/preto`: bandejas e tampas das bases (~615 g).
+  - `PLA/cinza_escuro`: painéis do polegar, placa de console, moldura da ignição e chapéu do D-pad (~27 g).
+  - `PLA/vermelho`: gatilhos e tampa de ignição (~15 g).
+  - O PETG vai onde há força ou onde a mão segura. Nas metades do manche, capriche no suporte e na retração.
 - **Orientação:** as metades do manche (`*12`, `*31`), a placa de console (`R14`) e o suporte do analógico (`R33`) já
   saem na posição de impressão. As metades do manche precisam de suporte por dentro, sob o teto da cabeça. As outras
   peças saem como foram modeladas: ajuste no fatiador, principalmente o braço da alavanca (`*03`).

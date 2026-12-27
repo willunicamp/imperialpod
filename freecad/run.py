@@ -102,17 +102,38 @@ def _virada(o):
     return s
 
 
+# material e cor de cada peça (código de 2 dígitos) -> pasta stl/<material>/<cor>/
+FILAMENTO = {
+    "PETG/cinza_chumbo": ("03",),                                            # alavancas
+    "PETG/preto": ("07", "11", "12", "19", "20", "21", "22", "31"),          # manches, presilhas, knobs
+    "PETG/branco": ("04", "05", "06", "08", "09", "10", "16", "33"),         # mecânica escondida
+    "PLA/preto": ("01", "02"),                                               # bandejas e tampas das bases
+    "PLA/cinza_escuro": ("13", "14", "25", "27"),                            # painéis, console, moldura, chapéu
+    "PLA/vermelho": ("17", "26"),                                            # gatilhos, tampa de ignição
+}
+
+
+def pasta_filamento(nome):
+    for sub, cods in FILAMENTO.items():
+        if nome[1:3] in cods:
+            return sub
+    return "sem_cor"
+
+
 def exportar_stl(doc, pasta=PROJ + "/stl"):
-    """Um STL por peça impressa: Bodies R (menos R00) e as peças L espelhadas, apoiados em z = 0. C* são compradas."""
+    """Um STL por peça impressa: Bodies R (menos R00) e as peças L espelhadas, apoiados em z = 0. C* são compradas.
+    Cada uma vai para stl/<material>/<cor>/ conforme FILAMENTO."""
     import os, glob
-    for f in glob.glob(pasta + "/*.stl"):
+    for f in glob.glob(pasta + "/*.stl") + glob.glob(pasta + "/P*/*/*.stl") + glob.glob(pasta + "/sem_cor/*.stl"):
         os.remove(f)
     n = {}
     for o in doc.Objects:
         nome = o.Name
         if (o.TypeId == "PartDesign::Body" and nome[0] == "R" and not nome.startswith("R00")) or \
                 (o.TypeId == "Part::Mirroring" and nome[0] == "L"):
-            n[nome] = _malha(_virada(o), f"{pasta}/{nome}.stl")
+            sub = f"{pasta}/{pasta_filamento(nome)}"
+            os.makedirs(sub, exist_ok=True)
+            n[nome] = _malha(_virada(o), f"{sub}/{nome}.stl")
     return n
 
 
