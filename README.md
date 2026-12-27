@@ -63,6 +63,7 @@ SCL). O motor do manche esquerdo e o AS5600 da alavanca esquerda são lidos e ac
 | `ControlePod.FCStd` | Modelo completo no FreeCAD (as duas unidades montadas, com a planilha `Params`) |
 | `freecad/` | Scripts Python que geram o modelo do zero (`run.py` é o ponto de entrada) |
 | `stl/` | Um STL por peça impressa, já apoiado na mesa, separado em `PETG/` e `PLA/` e por cor. `R*` = unidade direita, `L*` = esquerda |
+| `impressao/imperial_pod_A1.3mf` | Projeto do Bambu Studio para a A1: 11 mesas, uma por filamento e cor, peças já orientadas e configuradas |
 | `stl/teste_gatilho/` | Pedaço da cabeça do manche com o gatilho, para testar mola, pino e sensor antes de imprimir tudo |
 | `lista_materiais.html` | Lista de materiais com links de busca (Mercado Livre e AliExpress) e marcação do que já foi comprado |
 | `diagrama_eletrico.html` | Diagrama elétrico completo, com a pinagem de cada módulo e os cuidados de montagem |

@@ -1,0 +1,9 @@
+t1/
+out/
+fin/
+prev/
+*.log
+*_brut.3mf
+teste1.3mf
+lista.txt
+montagem.txt
