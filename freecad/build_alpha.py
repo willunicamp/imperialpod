@@ -575,6 +575,50 @@ def furos(corpo):
     return out
 
 
+# ============================== detalhes imperiais (frisos rasos, fora das áreas de pegada) ==============================
+IMPERIAL = dict(
+    capuz_x=(-7.0, 7.0), capuz_z=146.0, capuz_y=4.0,   # dois frisos sobre o capuz, da ponta até perto do painel
+    ventis_z=(126.0, 131.0, 136.0), ventis_y=(-7.0, 9.0), ventis_x=24.5,   # respiro na lateral de fora da cabeça
+    r=0.85)                              # raio do tubo = profundidade do friso
+
+
+def _tubo(e, r):
+    """tubo de raio r ao longo da aresta e, com pontas arredondadas."""
+    p0 = e.valueAt(e.FirstParameter)
+    t0 = e.tangentAt(e.FirstParameter)
+    c = Part.Wire([Part.makeCircle(r, p0, t0)])
+    tb = Part.Wire([e]).makePipeShell([c], True, True)
+    tb = Part.Solid(tb.Shells[0])
+    if tb.Volume < 0:
+        tb.reverse()
+    p1 = e.valueAt(e.LastParameter)
+    return tb.fuse([Part.makeSphere(r, p0), Part.makeSphere(r, p1)])
+
+
+def _plano(p, n, big=300.0):
+    return Part.Plane(p, n).toShape(-big, big, -big, big)
+
+
+def _corte(ext, plano, caixa):
+    sec = ext.section(plano)
+    return [x for e in sec.Edges for x in e.common(caixa).Edges if x.Length > 2.0]
+
+
+def frisos_imperiais(ext):
+    I = IMPERIAL
+    r = I["r"]
+    out = []
+    for x in I["capuz_x"]:          # frisos longitudinais no topo do capuz
+        pl = _plano(V(x, 0, 0), V(1, 0, 0))
+        cx = Part.makeBox(4, 200, 100, V(x - 2, I["capuz_y"], I["capuz_z"]))
+        out += [_tubo(e, r) for e in _corte(ext, pl, cx) if e.BoundBox.YLength > 15]   # só o dorso, não a aba de trás
+    for z in I["ventis_z"]:         # respiro: ranhuras horizontais na lateral de fora
+        pl = _plano(V(0, 0, z), V(0, 0, 1))
+        cx = Part.makeBox(40, I["ventis_y"][1] - I["ventis_y"][0], 4, V(I["ventis_x"], I["ventis_y"][0], z - 2))
+        out += [_tubo(e, r) for e in _corte(ext, pl, cx)]
+    return out
+
+
 def casca():
     ext = externo()
     fp = face_painel(ext)
@@ -586,6 +630,8 @@ def casca():
     sh = sh.fuse([pe(), apoio_palma()])
     for f in furos(ext):
         sh = sh.cut(f)
+    if IMPERIAL:
+        sh = sh.cut(frisos_imperiais(ext))
     return sh
 
 

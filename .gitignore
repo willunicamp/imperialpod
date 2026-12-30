@@ -6,3 +6,5 @@ __pycache__/
 *.pyc
 # capturas temporárias
 capturas/tmp/
+# vídeos curtos (material de divulgação, pesado)
+shorts/

@@ -191,7 +191,7 @@
       <tr><td>Modo Pod / Controle</td><td>U8 GPA1 (chave alavanca)</td></tr>
       <tr><td>Vibração fraca / forte</td><td>Pro Micro 9 (PWM) / U8 GPA2 (PWM por software, ~100 Hz)</td></tr>
       <tr><td>E1, E2</td><td>U10 GPA0 (médio), GPA1 (cilindro do polegar): livres, segunda função no firmware</td></tr>
-      <tr><td>Livres no Pro Micro</td><td>A0–A3, 5–8, 10, 14–16 (para expansões)</td></tr>
+      <tr><td>Livres no Pro Micro</td><td>A0–A3, 7, 8, 14–16 (para expansões); 5, 6 e 10 acendem os LEDs da base direita</td></tr>
     </table>
   </div>
 </div>
@@ -242,10 +242,10 @@ const BTN = (lista) => [lista.map(([s, r]) => [s + ".1", r]), lista.map(([s]) =>
 const SECOES = [
  ["baseD", "Base direita", [
   ["U1", "Arduino Pro Micro (5 V)", "Pinos na ordem física, USB para cima.",
-   [["TX0", NC], ["RX1", NC], ["GND", "GND"], ["GND", "GND"], ["2", "SDA"], ["3", "SCL"], ["4", "BTN_MENU"], ["5", NC],
-    ["6", NC], ["7", NC], ["8", NC], ["9", "PWM_FRACO"]],
+   [["TX0", NC], ["RX1", NC], ["GND", "GND"], ["GND", "GND"], ["2", "SDA"], ["3", "SCL"], ["4", "BTN_MENU"], ["5", "LED_D_R"],
+    ["6", "LED_D_G"], ["7", NC], ["8", NC], ["9", "PWM_FRACO"]],
    [["RAW", NC], ["GND", "GND"], ["RST", "RST"], ["VCC", "5V"], ["A3", NC], ["A2", NC], ["A1", NC],
-    ["A0", NC], ["15", NC], ["14", NC], ["16", NC], ["10", NC]]],
+    ["A0", NC], ["15", NC], ["14", NC], ["16", NC], ["10", "LED_D_B"]]],
   ["U3", "AS5600 (alavanca direita)", "No suporte R08, a ~1 mm do ímã da tampa R07. Direto no barramento (0x36).",
    [["VCC", "5V"], ["GND", "GND"], ["SDA", "SDA"], ["SCL", "SCL"]],
    [["DIR", "GND"], ["OUT", NC], ["GPO", NC]]],
@@ -257,6 +257,12 @@ const SECOES = [
   ["C1", "Eletrolítico 100 µF 16 V", "Perto do driver; perna curta no GND.", [["+", "5V"]], [["−", "GND"]]],
   ["C2", "Cerâmico 100 nF", "Junto do U3.", [["1", "5V"]], [["2", "GND"]]],
   ["SW1", "Botão metálico 12 mm (reset)", "Na lateral direita da base direita.", [["1", "RST"]], [["2", "GND"]]],
+  ["R20", "Resistor 220 Ω", "", [["1", "LED_D_R"]], [["2", "LED_D_R_K"]]],
+  ["LD1", "LED quadrado 2 × 5 × 7 vermelho", "Faixa de LEDs no topo da base direita (perna longa = A). Pinos 5, 6 e 10 têm PWM: dá para pulsar.", [["A", "LED_D_R_K"]], [["K", "GND"]]],
+  ["R21", "Resistor 220 Ω", "", [["1", "LED_D_G"]], [["2", "LED_D_G_K"]]],
+  ["LD2", "LED quadrado 2 × 5 × 7 verde", "", [["A", "LED_D_G_K"]], [["K", "GND"]]],
+  ["R22", "Resistor 220 Ω", "", [["1", "LED_D_B"]], [["2", "LED_D_B_K"]]],
+  ["LD3", "LED quadrado 2 × 5 × 7 azul", "", [["A", "LED_D_B_K"]], [["K", "GND"]]],
   ["S5", "Botão START / Menu (M12)", "No topo da base direita, do lado de dentro. Pull-up interno do Pro Micro.", [["1", "BTN_MENU"]], [["2", "GND"]]],
   ["J1", "GX20 de 4 pinos (painel)", "Para a base esquerda.",
    [["1", "5V"], ["2", "GND"]], [["3", "SDA"], ["4", "SCL"]]],
@@ -292,7 +298,7 @@ const SECOES = [
    [["VCC", "5V"], ["GND", "GND"], ["SDA", "SDA"], ["SCL", "SCL"], ["RESET", "5V"], ["A0", "GND"], ["A1", "5V"],
     ["A2", "GND"], ["INTA", NC], ["INTB", NC]],
    [["GPA0", "BTN_GUIA"], ["GPA1", "MODO"], ["GPA2", "PWM_FORTE"], ["GPA3", "BTN_VIEW"], ["GPA4–7", NC],
-    ["GPB0", "DP_CIMA"], ["GPB1", "DP_BAIXO"], ["GPB2", "DP_ESQ"], ["GPB3", "DP_DIR"], ["GPB4", "DP_CENTRO"], ["GPB5–7", NC]]],
+    ["GPB0", "DP_CIMA"], ["GPB1", "DP_BAIXO"], ["GPB2", "DP_ESQ"], ["GPB3", "DP_DIR"], ["GPB4", "DP_CENTRO"], ["GPB5", "LED_E_R"], ["GPB6", "LED_E_G"], ["GPB7", "LED_E_B"]]],
   ["U17", "ADS1115 (0x4A)", "Na placa perfurada da base esquerda. ADDR no SDA dá o endereço 0x4A. Ganho ±6,144 V.",
    [["VDD", "5V"], ["GND", "GND"], ["SCL", "SCL"], ["SDA", "SDA"], ["ADDR", "SDA"], ["ALRT", NC]],
    [["A0", "ALAV_E"], ["A1–A3", NC]]],
@@ -307,6 +313,12 @@ const SECOES = [
   ["C6", "Cerâmico 100 nF", "Junto do U8.", [["1", "5V"]], [["2", "GND"]]],
   ["S7", "Botão Guia (M16, sob a tampa de ignição)", "", [["1", "BTN_GUIA"]], [["2", "GND"]]],
   ["SW2", "Chave alavanca Pod / Controle", "Use os dois terminais ON/OFF.", [["1", "MODO"]], [["2", "GND"]]],
+  ["R23", "Resistor 220 Ω", "", [["1", "LED_E_R"]], [["2", "LED_E_R_K"]]],
+  ["LD4", "LED quadrado 2 × 5 × 7 vermelho", "Faixa de LEDs no topo da base esquerda. GPB5–7 como saída (liga/desliga).", [["A", "LED_E_R_K"]], [["K", "GND"]]],
+  ["R24", "Resistor 220 Ω", "", [["1", "LED_E_G"]], [["2", "LED_E_G_K"]]],
+  ["LD5", "LED quadrado 2 × 5 × 7 verde", "", [["A", "LED_E_G_K"]], [["K", "GND"]]],
+  ["R25", "Resistor 220 Ω", "", [["1", "LED_E_B"]], [["2", "LED_E_B_K"]]],
+  ["LD6", "LED quadrado 2 × 5 × 7 azul", "", [["A", "LED_E_B_K"]], [["K", "GND"]]],
   ["S10", "Botão SELECT / View (M12)", "No topo da base esquerda, do lado de dentro.", [["1", "BTN_VIEW"]], [["2", "GND"]]],
   ["U13", "Chave 5 vias (D-pad)", "No topo da base esquerda, numa plaquinha 21 × 16 presa em 2 colunas M2. COM é o terminal comum; confira pela serigrafia.",
    [["COM", "GND"], ["CENTRO", "DP_CENTRO"]],

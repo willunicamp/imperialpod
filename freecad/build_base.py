@@ -169,8 +169,29 @@ def build_tampa(casca, lado="R"):
     # rebites
     for i, x in enumerate(range(-75, 80, 15)):
         sphere(b, f"rebite_a{i}", 1.6, (x, -78, "base_H"))
-    for i, x in enumerate((-75, -60, -45, -30, -15)):
+    for i, x in enumerate((-75, -15)):     # os rebites do meio deram lugar à faixa de LEDs
         sphere(b, f"rebite_b{i}", 1.6, (x, 10, "base_H"))
+    # faixa de LEDs (estilo painel imperial): moldura rebaixada com 3 LEDs quadrados 2 x 5 x 7
+    # (vermelho, verde, azul), colados por baixo num berço que segura o corpo de 7 mm
+    bx(b, "led_moldura", "led_X - 1.5 * led_dx - 3", "led_X + 1.5 * led_dx + 3", "led_Y - 3.2", "led_Y + 3.2",
+       "base_H - 0.8", "base_H + 1", sub=True)
+    for i in range(3):
+        x = f"led_X + {i - 1} * led_dx"
+        bx(b, f"led_berco{i}", f"{x} - led_w / 2 - 1.6", f"{x} + led_w / 2 + 1.6",
+           "led_Y - led_t / 2 - 1.6", "led_Y + led_t / 2 + 1.6", "base_H - wall_T - 4", "base_H - wall_T + 0.1")
+        bx(b, f"led_furo{i}", f"{x} - led_w / 2", f"{x} + led_w / 2", "led_Y - led_t / 2", "led_Y + led_t / 2",
+           "base_H - wall_T - 4.5", "base_H + 1", sub=True)
+        for j, dx in enumerate((-1, 1)):    # risquinhos de marcação dos dois lados de cada LED
+            bx(b, f"led_marca{i}_{j}", f"{x} + {dx} * (led_w / 2 + 2.2) - 0.4", f"{x} + {dx} * (led_w / 2 + 2.2) + 0.4",
+               "led_Y - 2", "led_Y + 2", "base_H - 1.2", "base_H - 0.7", sub=True)
+    if lado == "R":                       # placa de dados no lugar da ignição da esquerda: ranhuras de console
+        bx(b, "dados_placa", "stick_X - 17", "stick_X + 17", "stick_Y - 13", "stick_Y + 13",
+           "base_H - 0.6", "base_H + 1", sub=True)
+        for i in range(5):
+            y = f"stick_Y - 9 + {i} * 4.5"
+            w = (26, 18, 26, 10, 26)[i]
+            bx(b, f"dados_ranhura{i}", f"stick_X - 13", f"stick_X - 13 + {w}", f"{y} - 0.6", f"{y} + 0.6",
+               "base_H - 1.4", "base_H - 0.5", sub=True)
     # grelha decorativa na rampa
     tz = "(base_H - (50 - base_Y_slope) * (base_H - base_H_front) / (base_D / 2 - base_Y_slope))"
     for i in range(6):
