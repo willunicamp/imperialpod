@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Controle Pod v2 — Diagrama elétrico</title>
+<title>Controle Pod v5 — Diagrama elétrico</title>
 <style>
   :root {
     --preto: #0c0d0f; --grafite: #17191c; --cinza: #2a2d31; --cinza-cl: #8d9196; --texto: #d9dbde;
@@ -58,7 +58,7 @@
 </head>
 <body>
 <header>
-  <h1>Controle Pod v2 · Diagrama elétrico</h1>
+  <h1>Controle Pod v5 · Diagrama elétrico</h1>
   <p>Ligação completa das duas unidades. Cada pino tem uma etiqueta com o nome da rede (o fio): pinos com o mesmo
      nome estão ligados entre si, inclusive de uma placa para outra e através dos cabos. <b>Passe o mouse ou clique numa
      etiqueta</b> para acender todos os pontos daquela rede. No fim da página está a lista de redes, com todos os
@@ -90,7 +90,7 @@
   <text class="lb" x="715" y="200">U1 Pro Micro (ATmega32U4, XInput)</text>
   <text class="lb" x="715" y="220">U3 AS5600 (alavanca D, 0x36)</text>
   <text class="lb" x="715" y="240">Q1 driver do motor fraco</text>
-  <text class="lb" x="715" y="260">SW1 reset (lateral)</text>
+  <text class="lb" x="715" y="260">SW1 reset (lateral) · S5 START (topo)</text>
   <text class="st" x="715" y="320">J1 GX20 4 pinos · J2 chicote 6 vias</text>
 
   <rect class="bx" x="230" y="150" width="270" height="190"/>
@@ -99,24 +99,25 @@
   <text class="lb" x="245" y="220">U17 ADS1115 (0x4A)</text>
   <text class="lb" x="245" y="240">U9 AS5600 (alavanca E, saída OUT)</text>
   <text class="lb" x="245" y="260">Q2 driver do motor forte (U8)</text>
-  <text class="lb" x="245" y="280">S7 Guia · SW2 chave de modo</text>
+  <text class="lb" x="245" y="280">S7 HOME · S10 SELECT · U13 D-pad</text>
+  <text class="lb" x="245" y="300">SW2 chave de modo</text>
   <text class="st" x="245" y="320">J3 GX20 4 pinos · J4 chicote 6 vias</text>
 
   <rect class="bx" x="1010" y="150" width="180" height="190"/>
   <text class="tt" x="1025" y="175">MANCHE D</text>
   <text class="lb" x="1025" y="200">U4 MCP23017 (0x20)</text>
   <text class="lb" x="1025" y="220">U5 ADS1115 (0x48)</text>
-  <text class="lb" x="1025" y="240">A B X Y · Menu · RB</text>
+  <text class="lb" x="1025" y="240">A · B · X · RB (KW11)</text>
   <text class="lb" x="1025" y="260">RS + R3 · gatilho RT</text>
-  <text class="lb" x="1025" y="280">Motor fraco · 3 LEDs</text>
+  <text class="lb" x="1025" y="280">Motor fraco</text>
 
   <rect class="bx" x="10" y="150" width="180" height="190"/>
   <text class="tt" x="25" y="175">MANCHE E</text>
   <text class="lb" x="25" y="200">U10 MCP23017 (0x21)</text>
   <text class="lb" x="25" y="220">U11 ADS1115 (0x49)</text>
-  <text class="lb" x="25" y="240">D-pad · View · LB · E1 · E2</text>
+  <text class="lb" x="25" y="240">Y · E1 · E2 · LB (KW11)</text>
   <text class="lb" x="25" y="260">LS + L3 · gatilho LT</text>
-  <text class="lb" x="25" y="280">Motor forte · 3 LEDs</text>
+  <text class="lb" x="25" y="280">Motor forte</text>
 
   <path d="M 835 150 L 835 110 L 640 110 L 640 76" fill="none" stroke="#e0473d" stroke-width="3"/>
   <text class="lb" x="845" y="105">USB de dados (alimentação 5 V + dados)</text>
@@ -128,7 +129,7 @@
   <line x1="190" y1="245" x2="230" y2="245" stroke="#3cc061" stroke-width="4"/>
   <text class="st" x="990" y="370" text-anchor="middle">chicote J2 · 6 fios</text>
   <text class="st" x="210" y="370" text-anchor="middle">chicote J4 · 6 fios</text>
-  <text class="st" x="600" y="400" text-anchor="middle">Cada chicote leva 5 V, GND, SDA, SCL, o negativo do motor e um fio de reserva, por dentro do braço da alavanca.</text>
+  <text class="st" x="600" y="400" text-anchor="middle">Cada chicote leva 5 V, GND, SDA, SCL, o negativo do motor e o INT do MCP (opcional), pela extensão em Z e pela alavanca.</text>
 </svg>
 
 <div class="legenda">
@@ -170,27 +171,27 @@
       <tr><td>3</td><td>SDA</td><td>SDA</td></tr>
       <tr><td>4</td><td>SCL</td><td>SCL</td></tr>
       <tr><td>5</td><td>MOT_FRACO−</td><td>MOT_FORTE−</td></tr>
-      <tr><td>6</td><td>reserva</td><td>reserva</td></tr>
+      <tr><td>6</td><td>INT_D (opcional)</td><td>INT_E (opcional)</td></tr>
     </table>
   </div>
   <div>
     <h3>O que o firmware manda para o PC (XInput)</h3>
     <table>
       <tr><th>Xbox</th><th>Vem de</th></tr>
-      <tr><td>A, B, X, Y</td><td>U4 GPA0–GPA3</td></tr>
-      <tr><td>Start (Menu) / Back (View)</td><td>U4 GPA4 / U10 GPA2</td></tr>
-      <tr><td>RB / LB</td><td>U4 GPA5 / U10 GPA3</td></tr>
-      <tr><td>R3 / L3</td><td>U4 GPA6 / U10 GPA4</td></tr>
-      <tr><td>Guia</td><td>U8 GPA0</td></tr>
-      <tr><td>D-pad</td><td>U10 GPB0–GPB3 (centro em GPB4, livre)</td></tr>
+      <tr><td>A, B, X</td><td>U4 GPA0–GPA2 (A no médio, X no painel, B no cilindro do polegar)</td></tr>
+      <tr><td>Y</td><td>U10 GPA2 (painel do manche esquerdo)</td></tr>
+      <tr><td>Start (Menu) / Back (View)</td><td>Pro Micro pino 4 (topo da base D) / U8 GPA3 (topo da base E)</td></tr>
+      <tr><td>RB / LB</td><td>U4 GPA3 / U10 GPA3 (gatilho da frente, micro KW11)</td></tr>
+      <tr><td>R3 / L3</td><td>U4 GPA4 / U10 GPA4</td></tr>
+      <tr><td>Guia (HOME)</td><td>U8 GPA0 (sob a tampa de ignição)</td></tr>
+      <tr><td>D-pad</td><td>U8 GPB0–GPB3, no topo da base E (centro em GPB4, livre)</td></tr>
       <tr><td>Analógico direito (X, Y)</td><td>U5 A0, A1</td></tr>
       <tr><td>Analógico esquerdo (X, Y)</td><td>U11 A0, A1</td></tr>
       <tr><td>RT / LT</td><td>maior entre gatilho (U5 A2 / U11 A2) e alavanca (U3 pelo I²C / U9 pelo U17 A0), conforme o modo</td></tr>
       <tr><td>Modo Pod / Controle</td><td>U8 GPA1 (chave alavanca)</td></tr>
       <tr><td>Vibração fraca / forte</td><td>Pro Micro 9 (PWM) / U8 GPA2 (PWM por software, ~100 Hz)</td></tr>
-      <tr><td>LEDs do console</td><td>U4 GPB0–GPB2 (D) · U10 GPB5–GPB7 (E)</td></tr>
-      <tr><td>E1, E2</td><td>U10 GPA0, GPA1 (livres: segunda função no firmware)</td></tr>
-      <tr><td>Livres no Pro Micro</td><td>A0–A3, 4–8, 10, 14–16 (para expansões)</td></tr>
+      <tr><td>E1, E2</td><td>U10 GPA0 (médio), GPA1 (cilindro do polegar): livres, segunda função no firmware</td></tr>
+      <tr><td>Livres no Pro Micro</td><td>A0–A3, 5–8, 10, 14–16 (para expansões)</td></tr>
     </table>
   </div>
 </div>
@@ -198,8 +199,7 @@
 <h2 id="notas">Cuidados na montagem</h2>
 <div class="nota r"><b>Placas dentro do manche.</b> O MCP23017 e o ADS1115 só cabem no cabo do manche <b>sem barra de
   pinos</b>: solde os fios direto nos furos da placa. Posições conferidas no modelo, com 3 mm de parede: no direito, o
-  MCP fica na junção do cabo com a cabeça e o ADS logo atrás, os dois no lado de cima, e o motor 130 no berço
-  do cabo, abaixo do ADS; o esquerdo é igual, espelhado.</div>
+  ADS e o MCP ficam em pé nas costas do cabo, em trilhos, e o motor 130 em pé no cabo; o esquerdo é igual, espelhado.</div>
 <div class="nota r"><b>Analógico em 3,3 V.</b> O analógico de Xbox Series só aceita <b>3,3 V</b>: ligado em 5 V
   ele pode queimar. Cada manche tem um regulador HT7333 (U15 e U16) que tira 3,3 V do 5 V do chicote e alimenta
   <b>só</b> o analógico. O ADS1115 continua em 5 V e lê o sinal de 0 a 3,3 V normalmente. O clique (L3/R3) é só um
@@ -208,7 +208,7 @@
   A diferença entre "forte" e "fraco" é feita no PWM. Limite a soma dos dois no firmware (por exemplo, 70 % cada e
   no máximo um deles a 100 %) para o controle todo não passar dos 500 mA do USB. O diodo vai com a faixa (catodo) no lado do 5 V.</div>
 <div class="nota"><b>MCP23017:</b> nas versões novas do chip, GPA7 e GPB7 só funcionam como saída. Por isso nenhum
-  botão foi ligado nesses pinos (GPB7 do manche E acende o LED azul, que é saída). Os botões usam o pull-up interno:
+  botão foi ligado nesses pinos . Os botões usam o pull-up interno:
   uma perna no pino, a outra no GND, e o firmware lê pressionado como 0. Ligue o RESET do chip no 5 V.</div>
 <div class="nota"><b>I²C pelo cabo e pelo chicote:</b> o barramento passa pelo cabo GX20 entre as bases e pelos dois
   chicotes que dobram com a alavanca. Use 100 kHz e cabo de até ~1 m. Os módulos já têm pull-ups; com todos em paralelo
@@ -223,13 +223,14 @@
   10 % do barramento.</div>
 <div class="nota g"><b>Upload:</b> com a biblioteca ArduinoXInput o Pro Micro não aparece como porta serial. Para gravar,
   clique em Upload e aperte o reset (SW1, botão de 12 mm na lateral direita da base) duas vezes rápido quando a IDE mostrar "Uploading".</div>
+<div class="nota g"><b>Conjunto removível:</b> alavanca + extensão + manche se soltam da base pelo JST-XH de 6 vias, sempre na ordem 5 V, GND, SDA, SCL, motor, INT. Assim o mesmo conjunto serve numa outra base no futuro (um HOTAS, por exemplo).</div>
 
 <h2 id="redes">Lista de redes</h2>
 <p style="color:var(--cinza-cl)">Cada linha é um fio (ou conjunto de fios ligados). Clique numa rede para acendê-la nos desenhos.</p>
 <table id="tab-redes"><thead><tr><th>Rede</th><th>Pontos ligados</th></tr></thead><tbody></tbody></table>
 
 <footer>Baseado no modelo <code>ControlePod.FCStd</code> (commit d4f8c2c), no briefing <code>PROJETO_CONTROLE_POD.md</code>
-  e na <code>lista_materiais.html</code>. Versão com 6 fios por manche e 4 entre as bases (GX20). As ordens de pinos dos módulos variam entre fabricantes: confira pela
+  e na <code>lista_materiais.html</code>. v5: manches estilo Alpha (sem LEDs de console), D-pad, SELECT e HOME na base esquerda, START na direita; 6 fios por manche e 4 entre as bases (GX20). As ordens de pinos dos módulos variam entre fabricantes: confira pela
   serigrafia da placa que chegar. Gerado em 16/12/2026.</footer>
 </main>
 
@@ -241,7 +242,7 @@ const BTN = (lista) => [lista.map(([s, r]) => [s + ".1", r]), lista.map(([s]) =>
 const SECOES = [
  ["baseD", "Base direita", [
   ["U1", "Arduino Pro Micro (5 V)", "Pinos na ordem física, USB para cima.",
-   [["TX0", NC], ["RX1", NC], ["GND", "GND"], ["GND", "GND"], ["2", "SDA"], ["3", "SCL"], ["4", NC], ["5", NC],
+   [["TX0", NC], ["RX1", NC], ["GND", "GND"], ["GND", "GND"], ["2", "SDA"], ["3", "SCL"], ["4", "BTN_MENU"], ["5", NC],
     ["6", NC], ["7", NC], ["8", NC], ["9", "PWM_FRACO"]],
    [["RAW", NC], ["GND", "GND"], ["RST", "RST"], ["VCC", "5V"], ["A3", NC], ["A2", NC], ["A1", NC],
     ["A0", NC], ["15", NC], ["14", NC], ["16", NC], ["10", NC]]],
@@ -256,27 +257,25 @@ const SECOES = [
   ["C1", "Eletrolítico 100 µF 16 V", "Perto do driver; perna curta no GND.", [["+", "5V"]], [["−", "GND"]]],
   ["C2", "Cerâmico 100 nF", "Junto do U3.", [["1", "5V"]], [["2", "GND"]]],
   ["SW1", "Botão metálico 12 mm (reset)", "Na lateral direita da base direita.", [["1", "RST"]], [["2", "GND"]]],
+  ["S5", "Botão START / Menu (M12)", "No topo da base direita, do lado de dentro. Pull-up interno do Pro Micro.", [["1", "BTN_MENU"]], [["2", "GND"]]],
   ["J1", "GX20 de 4 pinos (painel)", "Para a base esquerda.",
    [["1", "5V"], ["2", "GND"]], [["3", "SDA"], ["4", "SCL"]]],
-  ["J2", "Chicote do manche direito (lado da base)", "JST-XH de 6 vias. O pino 6 é reserva.", [["1", "5V"], ["2", "GND"], ["3", "SDA"]], [["4", "SCL"], ["5", "MOT_FRACO-"], ["6", NC]]],
+  ["J2", "Chicote do manche direito (lado da base)", "JST-XH de 6 vias. O pino 6 (INT) é opcional.", [["1", "5V"], ["2", "GND"], ["3", "SDA"]], [["4", "SCL"], ["5", "MOT_FRACO-"], ["6", "INT_D"]]],
  ]],
  ["mancheD", "Manche direito", [
-  ["J2'", "Chicote (lado do manche)", "Mesmo número de pino da ponta J2.", [["1", "5V"], ["2", "GND"], ["3", "SDA"]], [["4", "SCL"], ["5", "MOT_FRACO-"], ["6", NC]]],
-  ["U4", "MCP23017 (0x20)", "Sem barra de pinos: fios soldados direto. Na junção do cabo com a cabeça.",
+  ["J2'", "Chicote (lado do manche)", "Mesmo número de pino da ponta J2.", [["1", "5V"], ["2", "GND"], ["3", "SDA"]], [["4", "SCL"], ["5", "MOT_FRACO-"], ["6", "INT_D"]]],
+  ["U4", "MCP23017 (0x20)", "Sem barra de pinos: fios soldados direto. Em pé nas costas do cabo. INTA no pino 6 do chicote (opcional, configure em espelho/OR).",
    [["VCC", "5V"], ["GND", "GND"], ["SDA", "SDA"], ["SCL", "SCL"], ["RESET", "5V"], ["A0", "GND"], ["A1", "GND"],
-    ["A2", "GND"], ["INTA", NC], ["INTB", NC]],
-   [["GPA0", "BTN_A"], ["GPA1", "BTN_B"], ["GPA2", "BTN_X"], ["GPA3", "BTN_Y"], ["GPA4", "BTN_MENU"],
-    ["GPA5", "BTN_RB"], ["GPA6", "BTN_R3"], ["GPA7", NC], ["GPB0", "LED_R_D"], ["GPB1", "LED_G_D"],
-    ["GPB2", "LED_B_D"], ["GPB3–7", NC]]],
+    ["A2", "GND"], ["INTA", "INT_D"], ["INTB", NC]],
+   [["GPA0", "BTN_A"], ["GPA1", "BTN_B"], ["GPA2", "BTN_X"], ["GPA3", "BTN_RB"], ["GPA4", "BTN_R3"],
+    ["GPA5–7", NC], ["GPB0–7", NC]]],
   ["U5", "ADS1115 (0x48)", "Sem barra de pinos. Ganho ±6,144 V para ler até 5 V.",
    [["VDD", "5V"], ["GND", "GND"], ["SCL", "SCL"], ["SDA", "SDA"], ["ADDR", "GND"], ["ALRT", NC]],
    [["A0", "RS_X"], ["A1", "RS_Y"], ["A2", "GAT_D"], ["A3", NC]]],
   ["C3", "Cerâmico 100 nF", "Entre U4 e U5.", [["1", "5V"]], [["2", "GND"]]],
-  ["R3–R5", "Resistores 220 Ω (LEDs)", "Soldados no fio, perto do U4, com termorretrátil.",
-   [["R3.1", "LED_R_D"], ["R4.1", "LED_G_D"], ["R5.1", "LED_B_D"]],
-   [["R3.2", "LED_R_D_A"], ["R4.2", "LED_G_D_A"], ["R5.2", "LED_B_D_A"]]],
-  ["S1–S6", "Botões A, B, X, Y (M12), Menu (M12), RB (M16)", "Uma perna no sinal, a outra no GND (pode ser um fio comum passando de botão em botão).",
-   ...BTN([["S1", "BTN_A"], ["S2", "BTN_B"], ["S3", "BTN_X"], ["S4", "BTN_Y"], ["S5", "BTN_MENU"], ["S6", "BTN_RB"]])],
+  ["S1–S3", "Botões A (médio), B (cilindro do polegar), X (painel) — M12", "Uma perna no sinal, a outra no GND (pode ser um fio comum passando de botão em botão).",
+   ...BTN([["S1", "BTN_A"], ["S2", "BTN_B"], ["S3", "BTN_X"]])],
+  ["S4", "Micro KW11 (RB, gatilho da frente)", "Use COM e NA (normalmente aberto).", [["NA", "BTN_RB"]], [["COM", "GND"]]],
   ["U15", "Regulador HT7333-A (TO-92)", "Alimenta só o analógico (U6). Soldado no feixe perto do analógico, com 10 µF na entrada e na saída (ao GND) e termorretrátil. Pinagem: confira -A ou -1 na folha do fabricante.",
    [["VIN", "5V"], ["GND", "GND"]], [["VOUT", "3V3_D"]]],
   ["U6", "Analógico Hall RS de Xbox One/Series (com clique R3)", "Componente solto no suporte R33: fios soldados nos terminais. Só 3,3 V! Os dois eixos têm a ordem invertida: um GND-OUT-VCC, o outro VCC-OUT-GND.",
@@ -285,17 +284,15 @@ const SECOES = [
    [["1 VCC", "5V"], ["2 GND", "GND"]], [["3 OUT", "GAT_D"]]],
   ["C4", "Cerâmico 100 nF", "Soldado nas pernas do U7.", [["1", "5V"]], [["2", "GND"]]],
   ["M1", "Motor 130 (vibração fraca)", "No berço do cabo, terminais para baixo.", [["+", "5V"]], [["−", "MOT_FRACO-"]]],
-  ["LED1–3", "LEDs vermelho, verde e azul (console)", "Perna longa (anodo) no resistor, curta (catodo) no GND.",
-   [["LED1 A", "LED_R_D_A"], ["LED2 A", "LED_G_D_A"], ["LED3 A", "LED_B_D_A"]],
-   [["LED1 K", "GND"], ["LED2 K", "GND"], ["LED3 K", "GND"]]],
  ]],
  ["baseE", "Base esquerda", [
   ["J3", "GX20 de 4 pinos (painel)", "Vem da base direita.",
    [["1", "5V"], ["2", "GND"]], [["3", "SDA"], ["4", "SCL"]]],
-  ["U8", "MCP23017 (0x22)", "Comandos da base (Guia e chave de modo) e o motor forte. Sobram 11 pinos para expansões.",
+  ["U8", "MCP23017 (0x22)", "Comandos da base (HOME, SELECT, D-pad e chave de modo) e o motor forte.",
    [["VCC", "5V"], ["GND", "GND"], ["SDA", "SDA"], ["SCL", "SCL"], ["RESET", "5V"], ["A0", "GND"], ["A1", "5V"],
     ["A2", "GND"], ["INTA", NC], ["INTB", NC]],
-   [["GPA0", "BTN_GUIA"], ["GPA1", "MODO"], ["GPA2", "PWM_FORTE"], ["GPA3–7", NC], ["GPB0–7", NC]]],
+   [["GPA0", "BTN_GUIA"], ["GPA1", "MODO"], ["GPA2", "PWM_FORTE"], ["GPA3", "BTN_VIEW"], ["GPA4–7", NC],
+    ["GPB0", "DP_CIMA"], ["GPB1", "DP_BAIXO"], ["GPB2", "DP_ESQ"], ["GPB3", "DP_DIR"], ["GPB4", "DP_CENTRO"], ["GPB5–7", NC]]],
   ["U17", "ADS1115 (0x4A)", "Na placa perfurada da base esquerda. ADDR no SDA dá o endereço 0x4A. Ganho ±6,144 V.",
    [["VDD", "5V"], ["GND", "GND"], ["SCL", "SCL"], ["SDA", "SDA"], ["ADDR", "SDA"], ["ALRT", NC]],
    [["A0", "ALAV_E"], ["A1–A3", NC]]],
@@ -310,38 +307,33 @@ const SECOES = [
   ["C6", "Cerâmico 100 nF", "Junto do U8.", [["1", "5V"]], [["2", "GND"]]],
   ["S7", "Botão Guia (M16, sob a tampa de ignição)", "", [["1", "BTN_GUIA"]], [["2", "GND"]]],
   ["SW2", "Chave alavanca Pod / Controle", "Use os dois terminais ON/OFF.", [["1", "MODO"]], [["2", "GND"]]],
-  ["J4", "Chicote do manche esquerdo (lado da base)", "JST-XH de 6 vias. O pino 6 é reserva.", [["1", "5V"], ["2", "GND"], ["3", "SDA"]], [["4", "SCL"], ["5", "MOT_FORTE-"], ["6", NC]]],
+  ["S10", "Botão SELECT / View (M12)", "No topo da base esquerda, do lado de dentro.", [["1", "BTN_VIEW"]], [["2", "GND"]]],
+  ["U13", "Chave 5 vias (D-pad)", "No topo da base esquerda, numa plaquinha 21 × 16 presa em 2 colunas M2. COM é o terminal comum; confira pela serigrafia.",
+   [["COM", "GND"], ["CENTRO", "DP_CENTRO"]],
+   [["CIMA", "DP_CIMA"], ["BAIXO", "DP_BAIXO"], ["ESQ", "DP_ESQ"], ["DIR", "DP_DIR"]]],
+  ["J4", "Chicote do manche esquerdo (lado da base)", "JST-XH de 6 vias. O pino 6 (INT) é opcional.", [["1", "5V"], ["2", "GND"], ["3", "SDA"]], [["4", "SCL"], ["5", "MOT_FORTE-"], ["6", "INT_E"]]],
  ]],
  ["mancheE", "Manche esquerdo", [
-  ["J4'", "Chicote (lado do manche)", "Mesmo número de pino da ponta J4.", [["1", "5V"], ["2", "GND"], ["3", "SDA"]], [["4", "SCL"], ["5", "MOT_FORTE-"], ["6", NC]]],
-  ["U10", "MCP23017 (0x21)", "Sem barra de pinos. Na junção do cabo com a cabeça.",
+  ["J4'", "Chicote (lado do manche)", "Mesmo número de pino da ponta J4.", [["1", "5V"], ["2", "GND"], ["3", "SDA"]], [["4", "SCL"], ["5", "MOT_FORTE-"], ["6", "INT_E"]]],
+  ["U10", "MCP23017 (0x21)", "Sem barra de pinos. Em pé nas costas do cabo (espelho do direito).",
    [["VCC", "5V"], ["GND", "GND"], ["SDA", "SDA"], ["SCL", "SCL"], ["RESET", "5V"], ["A0", "5V"], ["A1", "GND"],
-    ["A2", "GND"], ["INTA", NC], ["INTB", NC]],
-   [["GPA0", "BTN_E1"], ["GPA1", "BTN_E2"], ["GPA2", "BTN_VIEW"], ["GPA3", "BTN_LB"], ["GPA4", "BTN_L3"],
-    ["GPA5–7", NC], ["GPB0", "DP_CIMA"], ["GPB1", "DP_BAIXO"], ["GPB2", "DP_ESQ"], ["GPB3", "DP_DIR"],
-    ["GPB4", "DP_CENTRO"], ["GPB5", "LED_R_E"], ["GPB6", "LED_G_E"], ["GPB7", "LED_B_E"]]],
+    ["A2", "GND"], ["INTA", "INT_E"], ["INTB", NC]],
+   [["GPA0", "BTN_E1"], ["GPA1", "BTN_E2"], ["GPA2", "BTN_Y"], ["GPA3", "BTN_LB"], ["GPA4", "BTN_L3"],
+    ["GPA5–7", NC], ["GPB0–7", NC]]],
   ["U11", "ADS1115 (0x49)", "Sem barra de pinos. ADDR no VDD muda o endereço.",
    [["VDD", "5V"], ["GND", "GND"], ["SCL", "SCL"], ["SDA", "SDA"], ["ADDR", "5V"], ["ALRT", NC]],
    [["A0", "LS_X"], ["A1", "LS_Y"], ["A2", "GAT_E"], ["A3", NC]]],
   ["C7", "Cerâmico 100 nF", "Entre U10 e U11.", [["1", "5V"]], [["2", "GND"]]],
-  ["R8–R10", "Resistores 220 Ω (LEDs)", "Soldados no fio, perto do U10, com termorretrátil.",
-   [["R8.1", "LED_R_E"], ["R9.1", "LED_G_E"], ["R10.1", "LED_B_E"]],
-   [["R8.2", "LED_R_E_A"], ["R9.2", "LED_G_E_A"], ["R10.2", "LED_B_E_A"]]],
-  ["S8–S11", "Botões E1, E2 (M12), View (M12), LB (M16)", "Uma perna no sinal, a outra no GND.",
-   ...BTN([["S8", "BTN_E1"], ["S9", "BTN_E2"], ["S10", "BTN_VIEW"], ["S11", "BTN_LB"]])],
+  ["S8–S9, S11", "Botões E1 (médio), E2 (cilindro do polegar), Y (painel) — M12", "Uma perna no sinal, a outra no GND.",
+   ...BTN([["S8", "BTN_E1"], ["S9", "BTN_E2"], ["S11", "BTN_Y"]])],
+  ["S12", "Micro KW11 (LB, gatilho da frente)", "Use COM e NA.", [["NA", "BTN_LB"]], [["COM", "GND"]]],
   ["U16", "Regulador HT7333-A (TO-92)", "Alimenta só o analógico (U12). Igual ao U15, com os dois capacitores de 10 µF.",
    [["VIN", "5V"], ["GND", "GND"]], [["VOUT", "3V3_E"]]],
   ["U12", "Analógico Hall LS de Xbox One/Series (com clique L3)", "Só 3,3 V! Mesma pinagem invertida entre os eixos do U6.",
    [["VCC", "3V3_E"], ["GND", "GND"], ["SW", "BTN_L3"]], [["X", "LS_X"], ["Y", "LS_Y"]]],
-  ["U13", "Chave 5 vias (D-pad)", "COM é o terminal comum; confira pela serigrafia.",
-   [["COM", "GND"], ["CENTRO", "DP_CENTRO"]],
-   [["CIMA", "DP_CIMA"], ["BAIXO", "DP_BAIXO"], ["ESQ", "DP_ESQ"], ["DIR", "DP_DIR"]]],
   ["U14", "SS49E (gatilho LT)", "", [["1 VCC", "5V"], ["2 GND", "GND"]], [["3 OUT", "GAT_E"]]],
   ["C8", "Cerâmico 100 nF", "Soldado nas pernas do U14.", [["1", "5V"]], [["2", "GND"]]],
   ["M2", "Motor 130 (vibração forte)", "No berço do cabo, terminais para baixo.", [["+", "5V"]], [["−", "MOT_FORTE-"]]],
-  ["LED4–6", "LEDs vermelho, verde e azul (console)", "",
-   [["LED4 A", "LED_R_E_A"], ["LED5 A", "LED_G_E_A"], ["LED6 A", "LED_B_E_A"]],
-   [["LED4 K", "GND"], ["LED5 K", "GND"], ["LED6 K", "GND"]]],
  ]],
 ];
 

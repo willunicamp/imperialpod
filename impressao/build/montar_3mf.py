@@ -5,19 +5,26 @@ Depois: bambu-studio --export-3mf imperial_pod.3mf imperial_pod_brut.3mf (regrav
 import glob, json, math, os, struct, sys, uuid, zipfile
 import numpy as np
 
-PROJ = "/home/will/workspace/anakin_v2"
+PROJ = "/home/will/workspace/anakin_v5"
 AQUI = os.path.dirname(os.path.abspath(__file__))
 SAIDA = sys.argv[1] if len(sys.argv) > 1 else f"{AQUI}/imperial_pod_brut.3mf"
 
 # filamento (slot do projeto, 1..6) por pasta
 SLOTS = [("PLA/preto", 1, "PLA preto"), ("PLA/cinza_escuro", 2, "PLA cinza escuro"), ("PLA/vermelho", 3, "PLA vermelho"),
          ("PETG/cinza_chumbo", 4, "PETG cinza chumbo"), ("PETG/preto", 5, "PETG preto"), ("PETG/branco", 6, "PETG branco")]
-MEC = {"03", "04", "05", "06", "07", "08", "09", "10", "11", "16", "17", "19", "20", "21", "22"}
-MANTER = {"12", "31", "14", "33"}          # já saem na posição de impressão
-COPIAS = {"22": 3}
+# ajustes que o usuário fez no Bambu Studio (27/12): suporte geral desligado e ligado só nestas peças;
+# a tampa R02 sai em PETG preto (slot 5), na mesma mesa
+SUPORTE_GERAL = "0"
+AJUSTES = {"L03_alavanca_braco": {"enable_support": "1"}, "R03_alavanca_braco": {"enable_support": "1"},
+           # v5: metades do manche deitadas na face de corte (o capuz e o cilindro do polegar ficam em balanço),
+           # cotovelo em pé com a rosca na vertical (a articulação fica em balanço) e o painel curvo
+           **{f"{l}{c}": {"enable_support": "1"} for l in "RL" for c in ("12_manopla", "31_manopla_cima", "41_ext_cotovelo", "13_painel")},
+           "R02_base_tampa": {"extruder": "5", "enable_support": "1", "support_style": "default"}}
+MEC = {"03", "04", "05", "06", "07", "08", "09", "10", "11", "16", "17", "18", "19", "20", "21", "22", "40", "41", "42", "43"}
+MANTER = {"12", "31", "33", "17", "18", "40", "41", "43"}   # já saem na posição de impressão (run.py: _orientar)
+COPIAS = {"22": 3, "33": 2}          # o suporte do analógico é o mesmo nos dois manches
 # peças com orientação definida no projeto: só estas faces podem ir na mesa (vence a de maior apoio)
-FACES = {"03": ([1, 0, 0], [-1, 0, 0]),      # alavanca deitada na face lateral do cubo
-         "17": ([0, 0, 1], [0, 0, -1])}      # gatilho deitado
+FACES = {"03": ([1, 0, 0], [-1, 0, 0])}      # alavanca deitada na face lateral do cubo
 BED, MARGEM, GAP = 256.0, 8.0, 16.0
 PASSO = BED * 1.2                          # distância entre mesas no Bambu Studio
 
@@ -207,6 +214,8 @@ def main():
                 md += [("sparse_infill_density", "40%"), ("wall_loops", "4")]
             if p["cod"] in ("12", "31"):
                 md += [("support_type", "tree(auto)"), ("enable_support", "1")]
+            aj = AJUSTES.get(p["nome"], {})
+            md = [(k, aj.get(k, v)) for k, v in md] + [(k, v) for k, v in aj.items() if k not in dict(md)]
             cfg_obj.append(f'  <object id="{raiz}">\n' + "".join(f'    <metadata key="{k}" value="{v}"/>\n' for k, v in md) +
                            f'    <metadata face_count="{nf}"/>\n'
                            f'    <part id="{sub}" subtype="normal_part">\n      <metadata key="name" value="{p["nome"]}"/>\n'
@@ -222,6 +231,7 @@ def main():
     model = (cab + " <resources>\n" + "".join(res) + " </resources>\n <build>\n" + "".join(build) + " </build>\n</model>\n")
     cfg = '<?xml version="1.0" encoding="UTF-8"?>\n<config>\n' + "".join(cfg_obj) + "".join(cfg_pl) + "  <assemble>\n  </assemble>\n</config>\n"
     proj = json.load(open(f"{AQUI}/molde/Metadata/project_settings.config"))
+    proj["enable_support"] = SUPORTE_GERAL
     seq = {f"plate_{i+1}": {"nozzle_sequence": [], "optimal_assignment": [], "sequence": []} for i in range(n)}
     with zipfile.ZipFile(SAIDA, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("[Content_Types].xml", open(f"{AQUI}/molde/[Content_Types].xml").read())

@@ -69,11 +69,13 @@ PAINEL = dict(c=tuple(S(0, -1.4, 148.4)), n=tuple(D(0, -1, 0.32)), half=(32, 31)
 RESSALTO = {"M12": (10.5, 0), "stick": (14, 0), "hat": (12, 0)}
 PAINEL_DIR = {"RS": ("stick", 17, 13.2), "Y": ("M12", -9, 8.1), "A": ("M12", -9, -16.1),
               "X": ("M12", -21.1, -4), "B": ("M12", 3.1, -4)}
-PAINEL_ESQ = {"LS": ("stick", 17, 13.2), "DPAD": ("hat", -9, -8), "E1": ("M12", -14, 12), "E2": ("M12", 17, -14)}
+# esquerdo (v2.1, depois do teste impresso): o D-pad desce para a fileira de baixo, ao lado do analógico, e
+# os botões E1/E2 ficam lado a lado na fileira de cima, o mais baixo que o módulo do analógico deixa
+PAINEL_ESQ = {"LS": ("stick", 17, 13.2), "DPAD": ("hat", 14.5, -9), "E1": ("M12", -5, 12), "E2": ("M12", -5, -12)}
 # chave 5 vias DIP 10 x 10 x 10 (z = 0 no topo do painel): corpo 5 mm, colar redondo, haste quadrada que entra
 # justa no chapéu. A haste real é estimada (□2,5 pela folha da versão SMD): confira com paquímetro.
 DPAD = dict(haste=2.5, folga=0.05, encaixe=3.0, topo_haste=-0.7, corpo=5.0, colar=(2.4, 1.6),
-            placa=(14, 8, 1.6), colunas=(11.5, 2.5, 0.8))
+            placa=(10.5, 8, 1.6), colunas=(8.5, 2.5, 0.8), giro=0)    # plaquinha 21 x 16 (v2.1: era 28 x 16); giro no painel
 # botões laterais: raiz (r, f, u), direção (r, f, u), comprimento do toco, raio, furo e alongamento da base
 # (nerv: o toco nasce do cabo como um galho, com a base esticada para o lado da alavanca; None = cilindro)
 LATERAIS = {
@@ -634,9 +636,11 @@ def painel(lado="R"):
         _, u0, w0 = PAINEL_ESQ["DPAD"]
         z_placa = PLACA_T + d["topo_haste"] - 10      # face de cima da plaquinha, no z da placa (chave de 10 mm)
         dx, rc, rf = d["colunas"]
+        g = math.radians(d["giro"])
         for i, s in enumerate((-1, 1)):
-            cyl(b, f"coluna_dpad{i}", rc, -z_placa, (u0 + s * dx, w0, z_placa))
-            cyl(b, f"furo_dpad{i}", rf, 8, (u0 + s * dx, w0, z_placa - 0.01), sub=True)
+            cu, cw = u0 + s * dx * math.cos(g), w0 + s * dx * math.sin(g)
+            cyl(b, f"coluna_dpad{i}", rc, -z_placa, (cu, cw, z_placa))
+            cyl(b, f"furo_dpad{i}", rf, 8, (cu, cw, z_placa - 0.01), sub=True)
     return b
 
 

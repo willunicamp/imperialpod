@@ -140,7 +140,16 @@ def build_tampa(casca, lado="R"):
                 cyl(b, f"analog_furo{k}", 1.1, 7, (*p, "base_H - wall_T - 6.5"), sub=True)
                 k += 1
         cyl(b, "menu", "menu_D / 2", 20, ("menu_X", "menu_Y", "base_H - 10"), sub=True)
-    elif lado == "E":                     # só na esquerda (a direita não tem guia, ignição nem chave de modo)
+    if lado == "R":                       # v5: START (M12) no topo, do lado de dentro
+        cyl(b, "start", "btn12_hole / 2", 20, ("bs_X", "bs_Y", "base_H - 10"), sub=True)
+    if lado == "E":                       # v5: SELECT (M12) e D-pad (chave 5 vias + chapéu E27) no topo
+        cyl(b, "select", "btn12_hole / 2", 20, ("bs_X", "bs_Y", "base_H - 10"), sub=True)
+        cyl(b, "dpad", 5.5, 20, ("bd_X", "bd_Y", "base_H - 10"), sub=True)        # haste do chapéu (r 4) + folga p/ inclinar
+        for i, dx in enumerate((-8.5, 8.5)):            # colunas M2 da plaquinha 21 x 16 da chave, penduradas no teto
+            p = (f"bd_X + {dx}", "bd_Y")
+            cyl(b, f"dpad_col{i}", 2.5, "10.7 - wall_T + 0.2", (*p, "base_H - 10.7"))
+            cyl(b, f"dpad_furo{i}", 0.8, 8, (*p, "base_H - 10.71"), sub=True)
+    if lado == "E":                       # só na esquerda (a direita não tem guia, ignição nem chave de modo)
         # botão Xbox (M16 vermelho) sob a tampa de ignição, no lugar do analógico R
         cyl(b, "guia", "btn16_hole / 2", 20, ("stick_X", "stick_Y", "base_H - 10"), sub=True)
         for i, dx in enumerate((-14.25, 14.25)):        # ímãs Ø4 x 2 da moldura da ignição

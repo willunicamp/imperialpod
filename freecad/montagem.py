@@ -8,7 +8,7 @@ import FreeCAD as App
 import lib_pd as L
 
 V = App.Vector
-import build_manche as MC
+import build_alpha as MC         # v5: manche estilo Alpha + extensão em Z (build_manche fica para o suporte/motor)
 
 COLORS = {
     "R01": (0.55, 0.60, 0.65), "R02": (0.80, 0.78, 0.72), "R03": (0.85, 0.45, 0.15),
@@ -23,6 +23,7 @@ COLORS = {
     # v2 - paleta "império" no manche: preto, cinza, detalhes em vermelho/verde/azul
     "R14": (0.50, 0.51, 0.53), "C06": (0.90, 0.12, 0.10), "C07": (0.15, 0.80, 0.30), "C08": (0.15, 0.40, 0.95),
 }
+COLORS.update({"R18": (0.75, 0.10, 0.10), "R40": (0.36, 0.37, 0.39), "R41": (0.36, 0.37, 0.39), "R42": (0.17, 0.18, 0.19), "R43": (0.06, 0.06, 0.07)})
 COLORS.update({"R12": (0.06, 0.06, 0.07), "R31": (0.06, 0.06, 0.07), "R33": (0.36, 0.37, 0.39), "R13": (0.45, 0.46, 0.48), "R17": (0.75, 0.10, 0.10),
                "C01": (0.62, 0.63, 0.66), "C03": (0.08, 0.08, 0.09), "R27": (0.30, 0.31, 0.33)})
 # v2 - paleta "império" no conjunto todo: preto e cinzas, acentos vermelho/verde/azul
@@ -35,7 +36,8 @@ COLORS.update({
     "C02": (0.80, 0.12, 0.10), "C05": _METAL,
 })
 # cor própria por link (botões de face com acento colorido)
-COR_LINK = {"M_C01_A": (0.15, 0.70, 0.30), "M_C01_B": (0.85, 0.12, 0.10), "M_C01_X": (0.15, 0.40, 0.90)}
+COR_LINK = {"M_C01_A": (0.15, 0.70, 0.30), "M_C01_B": (0.85, 0.12, 0.10), "M_C01_POL": (0.85, 0.12, 0.10),
+            "M_C01_X": (0.15, 0.40, 0.90), "M_C01_Y": (0.95, 0.75, 0.10)}
 
 # peça da esquerda -> origem (variante E se existir, senão a peça R)
 ESQUERDA = {
@@ -46,8 +48,10 @@ ESQUERDA = {
     "L07_tampa_do_ima": "R07_tampa_do_ima", "L08_suporte_sensor": "R08_suporte_sensor",
     "L09_bloco_friccao": "R09_bloco_friccao", "L10_pastilha_friccao": "R10_pastilha_friccao",
     "L11_knob_friccao": "R11_knob_friccao", "L12_manopla": "R12_manopla", "L31_manopla_cima": "R31_manopla_cima",
-    "L13_painel": "E13_painel",
-    "L17_gatilho": "R17_gatilho",
+    "L13_painel": "R13_painel",
+    "L17_gatilho": "R17_gatilho", "L18_gatilho_frente": "R18_gatilho_frente",
+    "L40_ext_braco": "R40_ext_braco", "L41_ext_cotovelo": "R41_ext_cotovelo",
+    "L42_ext_colar": "R42_ext_colar", "L43_ext_manipulo": "R43_ext_manipulo",
     "L19_presilha": "R19_presilha", "L20_presilha_manipulo": "R20_presilha_manipulo",
     "L21_presilha_sapata": "R21_presilha_sapata", "L22_calco_pe_x3": "R22_calco_pe_x3",
     "L25_ignicao_moldura": "E25_ignicao_moldura", "L26_ignicao_tampa": "E26_ignicao_tampa",
@@ -169,6 +173,11 @@ def _unidade(doc, g, lado):
 
     if not E:                                             # reset do Pro Micro: M12 na lateral direita
         _link(doc, cont, "M_C01_RESET", gb("C01_botao_M12"), P("base_W / 2", "reset_Y", "reset_Z"), rot((0, 1, 0), 90))
+        _link(doc, cont, "M_C01_START", gb("C01_botao_M12"), P("bs_X", "bs_Y", "base_H"))
+    else:                                                 # v5: SELECT e D-pad no topo da base esquerda
+        _link(doc, cont, "M_C01_SELECT", gb("C01_botao_M12"), P("bs_X", "bs_Y", "base_H"))
+        _link(doc, cont, "M_C04_DPAD", gb("C04_chave_5vias"), P("bd_X", "bd_Y", "base_H"))
+        _link(doc, cont, "M_L27", src("E27_chapeu_dpad"), P("bd_X", "bd_Y", "base_H"))
     if E:
         # botão Xbox (M16 vermelho) sob a tampa de ignição, View (M12) e chave de modo
         _link(doc, cont, "M_C02_GUIA", gb("C02_botao_M16"), P("stick_X", "stick_Y", "base_H"))
@@ -207,6 +216,9 @@ def _unidade(doc, g, lado):
             r = App.Rotation(M.multiply(r.toMatrix()).multiply(M))
         return _link(doc, p, nome, alvo, P(f"{gx} + ({b.x:.5f})", f"{gy} + ({b.y:.5f})", f"{gz} + ({b.z:.5f})"), r)
 
+    if getattr(MC, "SELA", False) or getattr(MC, "ALPHA", False):   # v4/v5: só o manche direito está desenhado
+        MC.montar(no_manche, src, gb, t, E)
+        return cont
     no_manche(t + "13", src("R13_painel"), MC.painel_placement(0, 0, 0))
     if True:
         # painel: placa (link acima) + componentes no topo de cada ressalto (z = MC.altura(tipo))
@@ -214,7 +226,8 @@ def _unidade(doc, g, lado):
         ref = {"stick": "C03_analogico_hall", "M12": "C01_botao_M12"}
         for k, (tipo, u, w) in lay.items():
             if tipo == "hat":
-                no_manche("M_C04_DPAD", gb("C04_chave_5vias"), MC.painel_placement(u, w, MC.altura(tipo)))
+                giro = App.Placement(App.Vector(), App.Rotation(App.Vector(0, 0, 1), MC.DPAD["giro"]))
+                no_manche("M_C04_DPAD", gb("C04_chave_5vias"), MC.painel_placement(u, w, MC.altura(tipo)).multiply(giro))
                 no_manche(t + "27", src("E27_chapeu_dpad"), MC.painel_placement(u, w, MC.altura(tipo)))
             elif tipo == "stick" and E:                   # o espelho troca o lado livre do analógico: gira 180°
                 pl = MC.painel_placement(u, w, MC.altura(tipo)).multiply(App.Placement(App.Vector(), App.Rotation(App.Vector(0, 0, 1), 180)))
@@ -249,7 +262,7 @@ def montar(doc):
     _limpar(doc)
     g = doc.addObject("App::DocumentObjectGroup", "Montagem")
     _unidade(doc, g, "R")
-    if doc.getObject("E13_painel"):
+    if doc.getObject("E01_base_bandeja"):
         espelhar(doc)
         _unidade(doc, g, "L")
     if doc.getObject("R19_presilha"):

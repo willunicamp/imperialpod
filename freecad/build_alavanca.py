@@ -1,6 +1,6 @@
 """Grupo 3 - alavanca R03 (modelada a 0°; a montagem gira por Params.lever_ang).
 
-v2: o braço é dobrado para fora (esboço do usuário): sobe vertical do cubo, passa pela fenda da tampa,
+v5: braço reto (arm_dX = 0): o cotovelo da extensão fica direto na face de fora do topo. v2: dobrado para fora (esboço do usuário): sobe vertical do cubo, passa pela fenda da tampa,
 inclina para +x entre arm_bZ0 e arm_bZ1 e volta a ser vertical no topo (cabeça e encaixe do manche),
 arm_dX mm para fora. A peça reta é modelada em PartDesign e depois cortada em 3 faixas: a de baixo
 fica, a do meio é cisalhada em x e a de cima é transladada; o resultado é a base do Body R03.
@@ -20,7 +20,8 @@ def alavanca_reta(nome):
     b = L.body(nome)
     cyl(b, "cubo", "hub_R", "hub_X1 - hub_X0", ("hub_X0", "piv_Y", "piv_Z"), (1, 0, 0))
     sk = sketch(b, "braco", "YZ", ("arm_X0", 0, 0))
-    poly(sk, [Lp(*p) for p in [(-11, 0), (11, 0), (14, 80), (27, 120), (0, 128), (-9, 95)]])
+    # perfil desenhado para head_Z = 130 e escalado em z (v5: head_Z menor)
+    poly(sk, [Lp(y, f"({z}) * head_Z / 130") for y, z in [(-11, 0), (11, 0), (14, 80), (27, 120), (0, 128), (-9, 95)]])
     extrude(b, "braco_pad", sk, "arm_X1 - arm_X0")
     cyl(b, "cabeca", "head_R", "arm_X1 - arm_X0", ("arm_X0", *Lp("head_Y", "head_Z")), (1, 0, 0))
     sk = sketch(b, "orelha", "YZ", ("hub_X0", 0, 0))
@@ -29,10 +30,11 @@ def alavanca_reta(nome):
     cyl(b, "orelha_ponta", 5, 6, ("hub_X0", *Lp(17, -17)), (1, 0, 0))
     cyl(b, "furo_M8", "bolt_D / 2", 100, (0, "piv_Y", "piv_Z"), (1, 0, 0), sub=True)
     cyl(b, "gancho_mola", 1.8, 20, ("hub_X0 - 2", *Lp(17, -17)), (1, 0, 0), sub=True)
-    cyl(b, "encaixe_manopla", "sock_D / 2", 16, ("arm_X0 - 1", *Lp("head_Y", "head_Z")), (1, 0, 0), sub=True)
+    # v5: o encaixe abre para FORA (+x): o espigão da extensão em Z entra pela face de fora
+    cyl(b, "encaixe_manopla", "sock_D / 2", 16, ("arm_X1 + 1", *Lp("head_Y", "head_Z")), (-1, 0, 0), sub=True)
     cyl(b, "passagem_cabo", 4, 30, (42, *Lp("head_Y + 2", "head_Z - 2")), (0, -1, 0), sub=True)
-    cyl(b, "trava_M3", 1.3, 25, (35, *Lp("head_Y", "head_Z + 22")), (0, 0, -1), sub=True)
-    for i, (zc, yc) in enumerate([(30, -7), (60, -6.5), (92, -5)]):
+    cyl(b, "trava_M3", 1.3, 25, (45, *Lp("head_Y", "head_Z + 22")), (0, 0, -1), sub=True)
+    for i, (zc, yc) in enumerate([(30, -7), (60, -6.5), (88, -5)]):
         bx(b, f"fenda_abracadeira{i}", 0, 100, f"piv_Y + {yc} - 1.5", f"piv_Y + {yc} + 1.5",
            f"piv_Z + {zc} - 2", f"piv_Z + {zc} + 2", sub=True)
     return b

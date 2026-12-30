@@ -63,7 +63,7 @@ def ref_analogico():
 
 
 def ref_chave5():
-    """Referência: chave de navegação 5 vias DIP 10 x 10 x 10 soldada numa plaquinha 28 x 16, presa por 2
+    """Referência: chave de navegação 5 vias DIP 10 x 10 x 10 soldada numa plaquinha 21 x 16 (furos M2 a ±8,5), presa por 2
     parafusos M2 nas colunas do painel E13. z = 0 no topo do painel."""
     import build_manche as MC
     d = MC.DPAD
@@ -101,5 +101,6 @@ def build_all():
     c = build_base.build_casca("E")
     import build_manche
     out = [build_base.build_bandeja(c, "E"), build_base.build_tampa(c, "E"),
-           ignicao_base(), ignicao_tampa(), ref_analogico(), ref_chave5(), ref_chave_modo()] + build_manche.build_esquerda()
+           ignicao_base(), ignicao_tampa(), ref_analogico(), ref_chave5(), ref_chave_modo(),
+           build_manche.chapeu_dpad()]           # v5: o D-pad foi para a base; o manche esquerdo é o espelho do direito
     return out

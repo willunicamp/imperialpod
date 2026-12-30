@@ -5,14 +5,14 @@ import sys, importlib
 import FreeCAD as App
 import Part
 
-PROJ = "/home/will/workspace/anakin_v2"
+PROJ = "/home/will/workspace/anakin_v5"
 sys.path.insert(0, PROJ + "/freecad")
 
 
 def _reload():
     import lib_pd, params
     mods = [lib_pd, params]
-    for n in ("build_base", "build_mecanismo", "build_alavanca", "build_manopla", "build_freio", "build_presilha", "build_manche", "build_esquerda", "montagem"):
+    for n in ("build_base", "build_mecanismo", "build_alavanca", "build_manopla", "build_freio", "build_presilha", "build_manche", "build_sela", "build_alpha", "build_esquerda", "montagem"):
         try:
             mods.append(importlib.import_module(n))
         except ModuleNotFoundError:
@@ -52,7 +52,7 @@ def rebuild(groups):
         c = bb.build_casca(); L.check(c)
         out["R01"] = bb.build_bandeja(c); L.check(out["R01"])
         out["R02"] = bb.build_tampa(c); L.check(out["R02"])
-    for g, mod in (("mecanismo", "build_mecanismo"), ("alavanca", "build_alavanca"), ("manopla", "build_manche"), ("freio", "build_freio"), ("presilha", "build_presilha"), ("esquerda", "build_esquerda")):
+    for g, mod in (("mecanismo", "build_mecanismo"), ("alavanca", "build_alavanca"), ("manopla", "build_alpha"), ("freio", "build_freio"), ("presilha", "build_presilha"), ("esquerda", "build_esquerda")):
         if g in groups:
             for b in M[mod].build_all():
                 L.check(b)
@@ -69,6 +69,10 @@ def atualizar_fenda(doc, step=5):
     """Recalcula slot_raw_Y0/Y1 varrendo R03 de fwd_ang a rest_ang (como no script) e recomputa a tampa."""
     sh = doc.Params
     lev = doc.getObject("R03_alavanca_braco").Shape
+    # v5: só a faixa x da parte reta passa pela tampa (o topo, mais baixo e dobrado para dentro, varre por cima da
+    # tampa inclinada; a varredura plana em z 51–61 o contaria como se a tampa fosse reta)
+    x0, x1 = float(sh.get("arm_X0")) - 0.5, float(sh.get("arm_X1")) + 0.5
+    lev = lev.common(Part.makeBox(x1 - x0, 1000, 1000, App.Vector(x0, -500, -500)))
     y0, y1 = slot_from_shape(lev, int(sh.get("fwd_ang")), int(sh.get("rest_ang")), step)
     sh.set("slot_raw_Y0", f"{y0:.4f}"); sh.set("slot_raw_Y1", f"{y1:.4f}")
     doc.recompute()
@@ -94,22 +98,49 @@ def _malha(shape, caminho):
     return ok, tuple(round(x, 1) for x in (b.XLength, b.YLength, b.ZLength))
 
 
-def _virada(o):
-    s = o.Shape.copy()
-    if o.Name[1:3] in VIRAR:
-        eixo, ang = VIRAR[o.Name[1:3]]
-        s.rotate(App.Vector(), App.Vector(*eixo), ang)
+import math
+
+
+def _orientar(cod, shape):
+    """Peça (código de 2 dígitos) -> posição de impressão. v5: as peças do manche estão no referencial da manopla
+    (inclinadas); voltam ao referencial do manche e deitam na face de corte / na face plana."""
+    import build_alpha as A
+    V = App.Vector
+    s = shape.copy()
+    if cod in ("12", "31", "17", "18", "42"):
+        s.transformShape(A.manche_para_manopla().inverse().toMatrix())
+    if cod in ("12", "17", "18"):
+        s.rotate(V(), V(0, 1, 0), 90)            # face de corte (x = 0) para baixo; gatilhos deitados de lado
+    elif cod == "31":
+        s.rotate(V(), V(0, 1, 0), -90)
+    elif cod == "40":
+        s.rotate(V(), V(1, 0, 0), 90)            # deitado na face de fora da bochecha de trás
+    elif cod == "41":
+        s.rotate(V(), A._ext_dir().cross(V(0, 0, -1)).normalize(), 180 - math.degrees(math.acos(A._ext_dir().z)))   # rosca na vertical, topo na mesa
+    elif cod == "43":
+        s.rotate(V(), V(1, 0, 0), -90)           # face que encosta no garfo para baixo
+    elif cod in VIRAR:
+        eixo, ang = VIRAR[cod]
+        s.rotate(V(), V(*eixo), ang)
     return s
+
+
+def _virada(o):
+    if o.TypeId == "Part::Mirroring":            # orienta a peça de origem e espelha em x (z continua igual)
+        s = _orientar(o.Name[1:3], o.Source.Shape)
+        return s.mirror(App.Vector(), App.Vector(1, 0, 0))
+    return _orientar(o.Name[1:3], o.Shape)
 
 
 # material e cor de cada peça (código de 2 dígitos) -> pasta stl/<material>/<cor>/
 FILAMENTO = {
     "PETG/cinza_chumbo": ("03",),                                            # alavancas
-    "PETG/preto": ("07", "11", "12", "19", "20", "21", "22", "31"),          # manches, presilhas, knobs
+    "PETG/preto": ("07", "11", "12", "19", "20", "21", "22", "31",          # manches, presilhas, knobs
+                   "40", "41", "42", "43"),                                 # v5: extensão em Z (o cinza chumbo não dá)
     "PETG/branco": ("04", "05", "06", "08", "09", "10", "16", "33"),         # mecânica escondida
     "PLA/preto": ("01", "02"),                                               # bandejas e tampas das bases
     "PLA/cinza_escuro": ("13", "14", "25", "27"),                            # painéis, console, moldura, chapéu
-    "PLA/vermelho": ("17", "26"),                                            # gatilhos, tampa de ignição
+    "PLA/vermelho": ("17", "18", "26"),                                      # gatilhos, tampa de ignição
 }
 
 
