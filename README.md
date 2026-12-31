@@ -106,7 +106,17 @@ Feito para uma Bambu Lab A1 (mesa de 256 mm). Todas as peças cabem na mesa; a m
 
 ## Reconstruir o modelo
 
-No console Python do FreeCAD:
+Sem abrir a janela do FreeCAD (refaz só as partes cujos scripts mudaram; ver `freecad/DEPENDENCIAS.md`):
+
+```bash
+nice -n 19 flatpak run --command=FreeCADCmd org.freecad.FreeCAD -c \
+  "exec(open('/home/will/workspace/anakin_v5/freecad/atualizar.py').read()); atualizar()"
+```
+
+`atualizar(tudo=True)` refaz tudo do zero; `atualizar(stl=True)` também regrava os STL das peças refeitas. Arquivo
+gerado sem janela abre sem cores: rode a macro `ImperialPod_cores` (menu Macro) depois de abrir.
+
+No console Python do FreeCAD, do jeito antigo (tudo do zero):
 
 ```python
 exec(open('freecad/run.py').read())    # ajuste o caminho PROJ no início do run.py

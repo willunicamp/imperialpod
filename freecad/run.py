@@ -12,7 +12,7 @@ sys.path.insert(0, PROJ + "/freecad")
 def _reload():
     import lib_pd, params
     mods = [lib_pd, params]
-    for n in ("build_base", "build_mecanismo", "build_alavanca", "build_manopla", "build_freio", "build_presilha", "build_manche", "build_sela", "build_alpha", "build_esquerda", "montagem"):
+    for n in ("build_base", "build_mecanismo", "build_alavanca", "build_manopla", "build_presilha", "build_manche", "build_sela", "build_alpha", "build_esquerda", "montagem"):
         try:
             mods.append(importlib.import_module(n))
         except ModuleNotFoundError:
@@ -52,7 +52,7 @@ def rebuild(groups):
         c = bb.build_casca(); L.check(c)
         out["R01"] = bb.build_bandeja(c); L.check(out["R01"])
         out["R02"] = bb.build_tampa(c); L.check(out["R02"])
-    for g, mod in (("mecanismo", "build_mecanismo"), ("alavanca", "build_alavanca"), ("manopla", "build_alpha"), ("freio", "build_freio"), ("presilha", "build_presilha"), ("esquerda", "build_esquerda")):
+    for g, mod in (("mecanismo", "build_mecanismo"), ("alavanca", "build_alavanca"), ("manopla", "build_alpha"), ("presilha", "build_presilha"), ("esquerda", "build_esquerda")):
         if g in groups:
             for b in M[mod].build_all():
                 L.check(b)

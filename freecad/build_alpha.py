@@ -1,5 +1,5 @@
 """v5 - manche em pé estilo HOTAS (inspiração: Virpil Constellation Alpha) sobre uma extensão em Z regulável.
-(A maquete de forma da primeira rodada ficou em maquete_alpha.py.)
+(A maquete de forma da primeira rodada está no histórico do git: maquete_alpha.py.)
 
 Referencial do MANCHE (lado direito; o esquerdo é o espelho em x):
   z = para cima ao longo do cabo (z = 0 na base do cabo, logo acima do colar)
@@ -10,7 +10,7 @@ Comandos do direito (só peças já compradas):
            B (M12) no topo de um cilindro inclinado do lado de dentro, logo abaixo da cabeça
   (o Y vai para o painel do esquerdo, que perdeu o D-pad para a base)
   indicador: gatilho duplo sob o capuz - de trás = R2 analógico (ímã Ø4 x 2 + SS49E + mola),
-             da frente = R1 digital (gancho; um braço levanta a alavanca de um micro KW11)
+             da frente = R1 digital (gancho; um braço aperta o pino de um micro de mouse, D2FC ou similar)
   médio = A (M12 na frente); mínimo livre
   vibração: motor 130 em pé no cabo; ADS1115 e MCP23017 em pé, nas costas do cabo (6 fios descem pela extensão)
 
@@ -24,7 +24,7 @@ Peças impressas:
   R42_ext_colar     porca do colar: prende o pé do manche na rosca (solta, gira o manche, aperta)
   R43_ext_manipulo  manípulo do M8 do cotovelo (porca M8 embutida)
 Ferragens: M8 x 55 + porca (cotovelo), 4 M3 x 35 + porcas (metades), 2 M3 x 16 (eixos dos dois gatilhos),
-           2 M2 x 8 (KW11), 2 M2 x 6 (suporte do analógico).
+           1 M2 x 8 opcional (micro de mouse, rosqueado na nervura), 2 M2 x 6 (suporte do analógico).
 """
 import math
 import FreeCAD as App
@@ -69,7 +69,9 @@ COPO = dict(parede=2.0, fundo=3.0)
 POLEGAR = dict(q=(-25.0, -2.0, 90.0), inclina=25.0, r=11.0, L=45.0)
 
 # --- frente ---
-A_Z = 55.0                            # botão A (médio)
+A_Z = 58.0                            # botão A (médio)
+A_X = -12.0                           # deslocado para o lado do polegar: a ponta do dedo médio repousa nele
+A_INCLINA = 0.7                       # 0 = eixo para a frente, 1 = normal à superfície (com 1 a porca fura a lateral)
 # gatilho de trás = R2 analógico: lâmina com eixo ao longo de x (M3 x 16), ímã nas costas e SS49E no cabo
 GAT = dict(piv=(27.0, 98.0), larg=12.0, boss_r=4.5, furo=1.65, furo_guia=1.25)
 GAT_PERFIL = [(-3.5, -4), (-2, -8), (-2, -20), (0, -24), (6, -26.5), (12, -26.5), (15, -24.5), (11, -21),
@@ -79,13 +81,17 @@ GAT_FENDA = dict(y=(-6.0, 13.0), z=(-29.0, 7.0), folga=0.5)
 GAT_BLOCO = dict(y=(-16.0, -6.5), z=(-22.0, -3.0))     # bloco do SS49E / batente (~11°)
 GAT_IMA = (-3.0, -14.0)               # (x, z rel.) ímã nas costas da lâmina e SS49E no bloco
 GAT_MOLA = (3.0, -14.0)               # (x, z rel.) mola Ø4 x 15
-# gatilho da frente = R1 digital: gancho junto ao bico; um braço para trás levanta a alavanca de um micro KW11
+# gatilho da frente = R1 digital: gancho junto ao bico; um braço para trás aperta o pino de um micro de mouse
 GAT_F = dict(piv=(50.0, 100.0), larg=10.0, boss_r=4.5, furo=1.65, furo_guia=1.25, gira=-20.0)
 GAT_F_PERFIL = [(-3, 2), (3, 2), (4, -6), (8, -14), (12, -20), (14, -26), (11, -27), (7, -21), (2, -15), (-2, -8)]
 GAT_F_BRACO = dict(y0=-10.5, z=(-3.0, 0.0), larg=4.0)  # braço para trás (relativo ao eixo, depois de girar)
 GAT_F_FENDA = dict(y=(-7.0, 9.0), z=(-32.0, -4.0), folga=0.5)
-# KW11 deitado (comprido em x), alavanca para baixo, em cima do braço; preso por 2 M2 numa nervura atrás dele
+# micro de mouse (D2FC e parecidos: 12,8 x 5,8 x 6,5) deitado (comprido em x), pino para baixo, em cima do braço.
+# Fica num berço na frente da nervura: paredes nas pontas com piso, teto e aba na frente (entra deslizando em x
+# antes de fechar as metades). O berço segura sozinho; reforço opcional: 1 M2 rosqueado na nervura (sem porca)
+# pela metade em que o micro entra primeiro (a outra ponta fica do outro lado da divisão, sem acesso depois de fechar).
 KW11 = dict(c=(0.0, 42.0, 107.0), corpo=(12.8, 5.8, 6.5), furos=6.5, alav=3.5)
+BERCO = dict(folga=0.15, parede=2.4, aba=0.9, apoio=1.2, terminal=5.5)   # apoio: quanto piso/teto/aba avançam sob o corpo
 NERVURA_KW = dict(y=(36.0, 39.1), z=(98.0, 124.0))
 # motor 130 em pé no cabo (faces retas para os lados), peso em cima
 MOTOR = dict(c=(0.0, -6.5), z=(11.0, 36.0), D=20.0, plano=15.3, peso=(36.5, 48.0), R_peso=10.0, folga=0.3)
@@ -242,9 +248,42 @@ def cilindro_polegar():
     return Part.makeCylinder(POLEGAR["r"], POLEGAR["L"], q - d * POLEGAR["L"], d)
 
 
+_MEMO = {}                               # formas pesadas já calculadas neste processo (zera ao recarregar o módulo)
+
+
 def externo():
-    c = forma_bruta().cut(ferramenta_painel())
-    return c.fuse(cilindro_polegar())
+    if "externo" not in _MEMO:
+        _MEMO["externo"] = _do_cache("externo", lambda: forma_bruta().cut(ferramenta_painel()).fuse(cilindro_polegar()))
+    return _MEMO["externo"].copy()
+
+
+def _do_cache(nome, calcular):
+    """Forma guardada em freecad/.cache/<nome>_<hash dos scripts>.brep; as versões antigas são apagadas."""
+    import os, glob
+    arq = _chave_cache(nome)
+    if os.path.exists(arq):
+        s = Part.Shape()
+        s.read(arq)
+        return s
+    s = calcular()
+    os.makedirs(os.path.dirname(arq), exist_ok=True)
+    for velho in glob.glob(os.path.join(os.path.dirname(arq), nome + "_*.brep")):
+        os.remove(velho)
+    s.exportBrep(arq)
+    return s
+
+
+def _chave_cache(nome="casca"):
+    """Hash dos scripts de que a casca depende: se nenhum mudou, a casca guardada em disco vale."""
+    import hashlib, os
+    h = hashlib.sha1()
+    pasta = os.path.dirname(os.path.abspath(__file__))
+    import params
+    h.update(repr(params.PARAMS).encode())               # de params.py só os valores contam
+    for m in ("build_alpha", "build_manche", "build_sela", "lib_pd"):
+        with open(os.path.join(pasta, m + ".py"), "rb") as f:
+            h.update(f.read())
+    return os.path.join(pasta, ".cache", nome + "_" + h.hexdigest()[:16] + ".brep")
 
 
 def face_painel(corpo=None):
@@ -313,11 +352,19 @@ def env_painel():
     return out
 
 
+def a_eixo(ext=None):
+    """(ponto da superfície, normal horizontal para fora) do botão A em (A_X, A_Z)."""
+    ext = ext or externo()
+    yf = frente_y(A_Z, ext, A_X)
+    inc = (frente_y(A_Z, ext, A_X + 1.0) - frente_y(A_Z, ext, A_X - 1.0)) / 2.0
+    n = V(-inc, 1.0, 0).normalize()
+    return V(A_X, yf, A_Z), (Y1 * (1 - A_INCLINA) + n * A_INCLINA).normalize()
+
+
 def env_a(ext=None):
-    yf = frente_y(A_Z, ext or externo())
-    c = Part.makeCylinder(6.3, 24.5, V(0, yf - 24.5, A_Z), Y1)
-    c = c.fuse(Part.makeCylinder(8.4, 2.2, V(0, yf - W - 2.2, A_Z), Y1))
-    return c.fuse(Part.makeCylinder(8.0, 2.3, V(0, yf, A_Z), Y1))
+    q, d = a_eixo(ext)
+    return _no_local(_env_m12_local().fuse(Part.makeCylinder(8.4, 2.2, V(0, 0, -W - 2.2))),
+                     App.Placement(q, App.Rotation(Z1, d)))
 
 
 def env_polegar(ext=None):
@@ -487,7 +534,30 @@ def reforcos():
         out.append(Part.makeCylinder(GAT_F["boss_r"], 30, V(s * af, yf, zf), X1 * s))
     nk = NERVURA_KW                                        # nervura atrás do KW11 (de parede a parede)
     out.append(Part.makeBox(80, nk["y"][1] - nk["y"][0], nk["z"][1] - nk["z"][0], V(-40, nk["y"][0], nk["z"][0])))
-    return out + nervuras_motor() + trilhos()
+    out += berco_micro()
+    return out + nervuras_motor() + trilhos() + [reforco_polegar()]
+
+
+def berco_micro():
+    """Dois blocos (um em cada metade) que abraçam as pontas do micro; o vão é aberto em furos()."""
+    (x, y, z), (a, b, c) = KW11["c"], KW11["corpo"]
+    bc = BERCO
+    fo, pa = bc["folga"], bc["parede"]
+    y0 = NERVURA_KW["y"][1] - 0.01
+    y1 = y + b / 2 + fo + bc["aba"]
+    z0, z1 = z - c / 2 - fo - bc["apoio"], z + c / 2 + fo + bc["apoio"]
+    out = []
+    for s in (-1, 1):
+        xa, xb = sorted((x + s * (a / 2 - bc["apoio"]), x + s * (a / 2 + fo + pa)))
+        out.append(Part.makeBox(xb - xa, y1 - y0, z1 - z0, V(xa, y0, z0)))
+    return out
+
+
+def reforco_polegar():
+    """Cheio em volta do alívio da cabeça do botão do polegar, para o alívio não furar a parede da cabeça."""
+    q, d = polegar_eixo()
+    r = Part.makeCylinder(8.8 + W, 6.0 + W, q - d * 2.4, d).common(externo())
+    return r.cut(env_painel()["RS"])                       # o analógico fica a ~1,7 mm do alívio
 
 
 def apoio_palma():
@@ -550,17 +620,21 @@ def furos(corpo):
     out.append(Part.makeBox(GAT_F_BRACO["larg"] + 3, -GAT_F_BRACO["y0"] + 3, 9,
                             V(-(GAT_F_BRACO["larg"] + 3) / 2, yf + GAT_F_BRACO["y0"] - 1.5, zf - 6)))   # curso do braço
     out += _eixo_m3(GAT_F["piv"], af)
-    # KW11: alojamento na nervura (frente aberta para a alavanca) e 2 furos M2 ao longo de y
-    x, y, z = KW11["c"]
-    out.append(kw11_caixa(0.2))
-    out.append(Part.makeBox(11.0, 5.0, KW11["alav"] + 1.0, V(x - 5.5, y - 2.5, z - KW11["corpo"][2] / 2 - KW11["alav"] - 1.0)))
+    # micro de mouse: vão do berço (justo), passagem do pino embaixo e dos terminais em cima, furos M2 na nervura
+    (x, y, z), (a, b, c) = KW11["c"], KW11["corpo"]
+    bc = BERCO
+    out.append(kw11_caixa(bc["folga"]))
+    ai = a / 2 - bc["apoio"]
+    out.append(Part.makeBox(2 * ai, b + 2, KW11["alav"] + 2.0, V(x - ai, y - b / 2 - 1, z - c / 2 - KW11["alav"] - 2.0)))
+    at = a / 2 - 0.6                                       # teto só nas quinas: os terminais saem até ~0,6 da ponta
+    out.append(Part.makeBox(2 * at, b + 2, bc["terminal"] + 2.0, V(x - at, y - b / 2 - 1, z + c / 2 - 0.01)))
     for dx in (-KW11["furos"] / 2, KW11["furos"] / 2):
-        out.append(Part.makeCylinder(0.8, 10, V(x + dx, y, z), -Y1))
+        out.append(Part.makeCylinder(0.8, 9, V(x + dx, y, z), -Y1))                  # guia Ø1,6: M2 rosqueado no plástico, sem porca
     # botão A
-    yf = frente_y(A_Z, corpo)
-    out.append(Part.makeCylinder(6.15, 12, V(0, yf + 2, A_Z), -Y1))
-    out.append(Part.makeCylinder(8.4, 10, V(0, yf - 1.2, A_Z), Y1))                # assento plano da cabeça
-    out.append(Part.makeCylinder(8.8, 30, V(0, yf - W, A_Z), -Y1))
+    q, d = a_eixo(corpo)
+    out.append(Part.makeCylinder(6.15, 12, q + d * 2, -d))
+    out.append(Part.makeCylinder(8.4, 10, q - d * 1.2, d))                          # assento plano da cabeça
+    out.append(Part.makeCylinder(8.8, 30, q - d * W, -d))
     # botão do polegar: furo M12 no topo e oco do cilindro (porca e fios) até a cavidade
     q, d = polegar_eixo()
     out.append(Part.makeCylinder(6.35, 12, q + d * 2, -d))
@@ -635,8 +709,13 @@ def casca():
     return sh
 
 
+def casca_cache():
+    """casca(), guardada em freecad/.cache (uma por versão dos scripts)."""
+    return _do_cache("casca", casca)
+
+
 def metades():
-    sh = casca()
+    sh = casca_cache()
     fora = Part.makeBox(300, 400, 400, V(0, -200, -100))
     return sh.cut(fora), sh.common(fora)
 
@@ -893,7 +972,7 @@ def montar(no_manche, src, gb, t, E=False):
     ext = externo()
     q, d = polegar_eixo()
     no_manche(f"M_C01_{nm('POL')}", gb("C01_botao_M12"), pm.multiply(App.Placement(q, App.Rotation(Z1, d))))
-    yf = frente_y(A_Z, ext)
-    no_manche(f"M_C01_{nm('A')}", gb("C01_botao_M12"), pm.multiply(App.Placement(V(0, yf - 1.2, A_Z), App.Rotation(Z1, Y1))))
+    q, d = a_eixo(ext)
+    no_manche(f"M_C01_{nm('A')}", gb("C01_botao_M12"), pm.multiply(App.Placement(q - d * 1.2, App.Rotation(Z1, d))))
     m = MOTOR
     no_manche("M_C10_" + ("E" if E else "D"), gb("C10_motor_130"), pm.multiply(App.Placement(V(m["c"][0], m["c"][1], m["z"][0]), App.Rotation())))

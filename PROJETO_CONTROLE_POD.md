@@ -101,5 +101,5 @@ Em todos os modos, todo controle do Xbox 360 tem uma entrada física:
 4. Passada estética "pod racer": chapas sobrepostas, recortes no braço e uma caixa do polegar menos cúbica.
 4b. Manche da v2: ~~esvaziar e dividir em metades~~ — feito. Gatilho por dentro (ímã, SS49E, mola e batentes) — feito. Suportes do motor e
    das placas e passagem dos fios — feito. Placa de console
-   fixada e STLs da v2 exportados (`stl/`; teste do gatilho em `stl/teste_gatilho/`) — feito. Falta: conferir medidas reais e imprimir o teste.
+   fixada e STLs da v2 exportados (`stl/`; o teste do gatilho da v2 foi removido na v5) — feito. Falta: conferir medidas reais e imprimir o teste.
 5. Esquema elétrico e firmware XInput, seguindo as tabelas da seção 3 (freio direito em A0 → RT, freio esquerdo no ADS1115 → LT, valendo o maior entre freio e alavanca).

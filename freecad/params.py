@@ -199,17 +199,23 @@ PARAMS = [
 
 
 def criar_params(doc):
+    """Cria ou atualiza a planilha Params. Só grava a célula que mudou: regravar tudo faria o FreeCAD
+    recalcular todas as peças que usam a planilha."""
     sh = doc.getObject("Params") or doc.addObject("Spreadsheet::Sheet", "Params")
-    sh.set("A1", "parâmetro"); sh.set("B1", "valor"); sh.set("C1", "descrição")
+
+    def put(c, v):
+        if sh.getContents(c) != v:
+            sh.set(c, v)
+
+    put("A1", "parâmetro"); put("B1", "valor"); put("C1", "descrição")
     row = 2
     for alias, v, desc in PARAMS:
-        if v is None:
-            sh.set(f"A{row}", alias)
-        else:
-            sh.set(f"A{row}", alias)
-            sh.set(f"B{row}", str(v))
-            sh.set(f"C{row}", desc)
-            sh.setAlias(f"B{row}", alias)
+        put(f"A{row}", alias)
+        if v is not None:
+            put(f"B{row}", str(v))
+            put(f"C{row}", desc)
+            if sh.getAlias(f"B{row}") != alias:
+                sh.setAlias(f"B{row}", alias)
         row += 1
     doc.recompute()
     return sh

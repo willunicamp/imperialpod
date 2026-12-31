@@ -8,3 +8,4 @@ __pycache__/
 capturas/tmp/
 # vídeos curtos (material de divulgação, pesado)
 shorts/
+freecad/.cache/
