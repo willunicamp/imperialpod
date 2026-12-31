@@ -107,7 +107,7 @@
   <text class="tt" x="1025" y="175">MANCHE D</text>
   <text class="lb" x="1025" y="200">U4 MCP23017 (0x20)</text>
   <text class="lb" x="1025" y="220">U5 ADS1115 (0x48)</text>
-  <text class="lb" x="1025" y="240">A · B · X · RB (KW11)</text>
+  <text class="lb" x="1025" y="240">A · B · X · RB (micro)</text>
   <text class="lb" x="1025" y="260">RS + R3 · gatilho RT</text>
   <text class="lb" x="1025" y="280">Motor fraco</text>
 
@@ -115,7 +115,7 @@
   <text class="tt" x="25" y="175">MANCHE E</text>
   <text class="lb" x="25" y="200">U10 MCP23017 (0x21)</text>
   <text class="lb" x="25" y="220">U11 ADS1115 (0x49)</text>
-  <text class="lb" x="25" y="240">Y · E1 · E2 · LB (KW11)</text>
+  <text class="lb" x="25" y="240">Y · E1 · E2 · LB (micro)</text>
   <text class="lb" x="25" y="260">LS + L3 · gatilho LT</text>
   <text class="lb" x="25" y="280">Motor forte</text>
 
@@ -181,7 +181,7 @@
       <tr><td>A, B, X</td><td>U4 GPA0–GPA2 (A no médio, X no painel, B no cilindro do polegar)</td></tr>
       <tr><td>Y</td><td>U10 GPA2 (painel do manche esquerdo)</td></tr>
       <tr><td>Start (Menu) / Back (View)</td><td>Pro Micro pino 4 (topo da base D) / U8 GPA3 (topo da base E)</td></tr>
-      <tr><td>RB / LB</td><td>U4 GPA3 / U10 GPA3 (gatilho da frente, micro KW11)</td></tr>
+      <tr><td>RB / LB</td><td>U4 GPA3 / U10 GPA3 (gatilho da frente, micro de mouse)</td></tr>
       <tr><td>R3 / L3</td><td>U4 GPA4 / U10 GPA4</td></tr>
       <tr><td>Guia (HOME)</td><td>U8 GPA0 (sob a tampa de ignição)</td></tr>
       <tr><td>D-pad</td><td>U8 GPB0–GPB3, no topo da base E (centro em GPB4, livre)</td></tr>
@@ -281,7 +281,7 @@ const SECOES = [
   ["C3", "Cerâmico 100 nF", "Entre U4 e U5.", [["1", "5V"]], [["2", "GND"]]],
   ["S1–S3", "Botões A (médio), B (cilindro do polegar), X (painel) — M12", "Uma perna no sinal, a outra no GND (pode ser um fio comum passando de botão em botão).",
    ...BTN([["S1", "BTN_A"], ["S2", "BTN_B"], ["S3", "BTN_X"]])],
-  ["S4", "Micro KW11 (RB, gatilho da frente)", "Use COM e NA (normalmente aberto).", [["NA", "BTN_RB"]], [["COM", "GND"]]],
+  ["S4", "Micro de mouse (RB, gatilho da frente)", "Use COM e NA (normalmente aberto); o NF fica livre.", [["NA", "BTN_RB"]], [["COM", "GND"]]],
   ["U15", "Regulador HT7333-A (TO-92)", "Alimenta só o analógico (U6). Soldado no feixe perto do analógico, com 10 µF na entrada e na saída (ao GND) e termorretrátil. Pinagem: confira -A ou -1 na folha do fabricante.",
    [["VIN", "5V"], ["GND", "GND"]], [["VOUT", "3V3_D"]]],
   ["U6", "Analógico Hall RS de Xbox One/Series (com clique R3)", "Componente solto no suporte R33: fios soldados nos terminais. Só 3,3 V! Os dois eixos têm a ordem invertida: um GND-OUT-VCC, o outro VCC-OUT-GND.",
@@ -338,7 +338,7 @@ const SECOES = [
   ["C7", "Cerâmico 100 nF", "Entre U10 e U11.", [["1", "5V"]], [["2", "GND"]]],
   ["S8–S9, S11", "Botões E1 (médio), E2 (cilindro do polegar), Y (painel) — M12", "Uma perna no sinal, a outra no GND.",
    ...BTN([["S8", "BTN_E1"], ["S9", "BTN_E2"], ["S11", "BTN_Y"]])],
-  ["S12", "Micro KW11 (LB, gatilho da frente)", "Use COM e NA.", [["NA", "BTN_LB"]], [["COM", "GND"]]],
+  ["S12", "Micro de mouse (LB, gatilho da frente)", "Use COM e NA; o NF fica livre.", [["NA", "BTN_LB"]], [["COM", "GND"]]],
   ["U16", "Regulador HT7333-A (TO-92)", "Alimenta só o analógico (U12). Igual ao U15, com os dois capacitores de 10 µF.",
    [["VIN", "5V"], ["GND", "GND"]], [["VOUT", "3V3_E"]]],
   ["U12", "Analógico Hall LS de Xbox One/Series (com clique L3)", "Só 3,3 V! Mesma pinagem invertida entre os eixos do U6.",

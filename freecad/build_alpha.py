@@ -78,9 +78,20 @@ GAT_PERFIL = [(-3.5, -4), (-2, -8), (-2, -20), (0, -24), (6, -26.5), (12, -26.5)
               (8, -15), (8.5, -9), (11, -4), (11, 0), (7, 3)]   # frente côncava (berço do dedo), ponta curvada à frente
 GAT_TRAVA = (-5.8, -3.0, 2.0, 5.0)    # dente que bate na parede em repouso (y0, y1, z0, z1), relativo ao eixo
 GAT_FENDA = dict(y=(-6.0, 13.0), z=(-29.0, 7.0), folga=0.5)
-GAT_BLOCO = dict(y=(-16.0, -6.5), z=(-22.0, -3.0))     # bloco do SS49E / batente (~11°)
-GAT_IMA = (-3.0, -14.0)               # (x, z rel.) ímã nas costas da lâmina e SS49E no bloco
-GAT_MOLA = (3.0, -14.0)               # (x, z rel.) mola Ø4 x 15
+GAT_BLOCO = dict(y=(-16.0, -6.5), z=(-22.0, -3.0))     # batente de fim de curso (~19°) atrás da lâmina
+# mecanismo escondido na cabeça (como na v2): cauda acima do eixo; puxar leva a cauda para a frente e aproxima o ímã
+# (lado -x) do SS49E encaixado no apoio preso na nervura do RB
+GAT_CAUDA = dict(y=(-3.0, 3.0), z=(0.0, 14.0))         # relativo ao eixo
+GAT_APOIO = dict(y=(8.0, 11.6), z=(4.0, 17.0), larg=14.0)
+GAT_IMA = (-3.5, 11.5)                # (x, z rel.) ímã na frente da cauda e SS49E no apoio
+# retorno: mola de torção no eixo M3 (como no gatilho de Xbox), arame 0,6-0,7, Ø6 externo, 3-4 espiras, pernas a 90°.
+# Tudo escondido: a bobina fica num rasgo fechado no meio do cubo; a perna 1 desce num canal dentro da lâmina e apoia
+# na parede dele; a perna 2 sobe para a frente (45°), atravessa a cauda e encaixa numa ranhura do apoio do SS49E.
+# Ângulos no plano (y, z) a partir de +y. As pernas trabalham de 135° (repouso) a 154° (fim do curso).
+GAT_TORCAO = dict(fio=0.65, De=6.0, espiras=3.5, rasgo=4.4, r_bobina=3.6,
+                  canal1=(264.0, 274.0, 8.8), canal2=(38.0, 70.0, 8.0),    # (ângulo de, até, raio) no referencial da lâmina
+                  perna1=(270.0, 8.0), perna2=(45.0, 12.6),
+                  ranhura=dict(larg=1.2, z=(6.0, 10.5), prof=1.3))
 # gatilho da frente = R1 digital: gancho junto ao bico; um braço para trás aperta o pino de um micro de mouse
 GAT_F = dict(piv=(50.0, 100.0), larg=10.0, boss_r=4.5, furo=1.65, furo_guia=1.25, gira=-20.0)
 GAT_F_PERFIL = [(-3, 2), (3, 2), (4, -6), (8, -14), (12, -20), (14, -26), (11, -27), (7, -21), (2, -15), (-2, -8)]
@@ -90,7 +101,10 @@ GAT_F_FENDA = dict(y=(-7.0, 9.0), z=(-32.0, -4.0), folga=0.5)
 # Fica num berço na frente da nervura: paredes nas pontas com piso, teto e aba na frente (entra deslizando em x
 # antes de fechar as metades). O berço segura sozinho; reforço opcional: 1 M2 rosqueado na nervura (sem porca)
 # pela metade em que o micro entra primeiro (a outra ponta fica do outro lado da divisão, sem acesso depois de fechar).
-KW11 = dict(c=(0.0, 42.0, 107.0), corpo=(12.8, 5.8, 6.5), furos=6.5, alav=3.5)
+KW11 = dict(c=(0.0, 42.0, 103.75), corpo=(12.8, 5.8, 6.5), furos=6.5, alav=3.5, pino=0.6)
+# clique de mouse: em repouso o braço do R18 já encosta no pino (pré-carga ~0,1 mm, z do braço = 100) e a mola do
+# próprio micro devolve o gatilho; o batente embaixo do braço segura o repouso. Curso até o clique ~0,4 mm no pino.
+BATENTE_F = dict(dy=(-1.5, 4.0), esp=3.0)          # travessa sob o braço (y relativo à ponta do braço; espessura em z)
 BERCO = dict(folga=0.15, parede=2.4, aba=0.9, apoio=1.2, terminal=5.5)   # apoio: quanto piso/teto/aba avançam sob o corpo
 NERVURA_KW = dict(y=(36.0, 39.1), z=(98.0, 124.0))
 # motor 130 em pé no cabo (faces retas para os lados), peso em cima
@@ -415,10 +429,19 @@ def forma_gatilho():
     y0, y1, z0, z1 = GAT_TRAVA
     g = g.fuse(Part.makeBox(2 * a, y1 - y0, z1 - z0, V(-a, yp + y0, zp + z0))).removeSplitter()
     g = g.cut(Part.makeCylinder(GAT["furo"], 2 * a + 2, V(-a - 1, yp, zp), X1))
+    c = GAT_CAUDA
+    g = g.fuse(Part.makeBox(2 * a, c["y"][1] - c["y"][0], c["z"][1] - c["z"][0],
+                            V(-a, yp + c["y"][0], zp + c["z"][0]))).removeSplitter()
     xi, zi = GAT_IMA
-    g = g.cut(Part.makeCylinder(2.1, 2.1, V(xi, yp - 2.01, zp + zi), Y1))
-    xm, zm = GAT_MOLA
-    g = g.cut(Part.makeCylinder(2.4, 2.5, V(xm, yp - 2.01, zp + zm), Y1))
+    g = g.cut(Part.makeCylinder(2.1, 2.1, V(xi, yp + c["y"][1] + 0.01, zp + zi), -Y1))
+    t = GAT_TORCAO                                         # mola de torção: bobina no cubo + canais das pernas
+    h = t["rasgo"] / 2
+    g = g.cut(Part.makeCylinder(t["r_bobina"], 2 * h, V(-h, yp, zp), X1))
+    for a0, a1, r in (t["canal1"], t["canal2"]):
+        a0, a1 = math.radians(a0), math.radians(a1)
+        pts = [V(-h, yp, zp)] + [V(-h, yp + r * math.cos(a0 + (a1 - a0) * i / 8), zp + r * math.sin(a0 + (a1 - a0) * i / 8))
+                                 for i in range(9)]
+        g = g.cut(Part.Face(Part.makePolygon(pts + [pts[0]])).extrude(X1 * 2 * h))
     return g
 
 
@@ -528,6 +551,9 @@ def reforcos():
     b = GAT_BLOCO                                          # bloco do SS49E (atrás da fenda), até a frente
     out.append(Part.makeBox(2 * a + 2, b["y"][1] - b["y"][0] + 12, b["z"][1] - b["z"][0],
                             V(-a - 1, yp + b["y"][0], zp + b["z"][0])))
+    ap = GAT_APOIO                                         # apoio da mola e do SS49E, preso na nervura do RB
+    out.append(Part.makeBox(ap["larg"], ap["y"][1] - ap["y"][0], ap["z"][1] - ap["z"][0],
+                            V(-ap["larg"] / 2, yp + ap["y"][0], zp + ap["z"][0])))
     yf, zf = GAT_F["piv"]
     af = GAT_F["larg"] / 2 + GAT_F_FENDA["folga"]
     for s in (-1, 1):                                      # bossas do eixo do gatilho da frente
@@ -535,6 +561,10 @@ def reforcos():
     nk = NERVURA_KW                                        # nervura atrás do KW11 (de parede a parede)
     out.append(Part.makeBox(80, nk["y"][1] - nk["y"][0], nk["z"][1] - nk["z"][0], V(-40, nk["y"][0], nk["z"][0])))
     out += berco_micro()
+    yf, zf = GAT_F["piv"]                                  # batente do R18: travessa de parede a parede sob o braço
+    bt, br = BATENTE_F, GAT_F_BRACO
+    ya, yb = yf + br["y0"] + bt["dy"][0], yf + br["y0"] + bt["dy"][1]
+    out.append(Part.makeBox(80, yb - ya, bt["esp"], V(-40, ya, zf + br["z"][0] - bt["esp"])))
     return out + nervuras_motor() + trilhos() + [reforco_polegar()]
 
 
@@ -608,24 +638,27 @@ def furos(corpo):
     out.append(Part.makeBox(2 * a, f["y"][1] - f["y"][0], f["z"][1] - f["z"][0], V(-a, yp + f["y"][0], zp + f["z"][0])))
     out += _eixo_m3(GAT["piv"], a)
     xi, zi = GAT_IMA
-    b = GAT_BLOCO
-    out.append(Part.makeBox(4.4, 1.8, b["z"][1] - zi + 4, V(xi - 2.2, yp + b["y"][1] - 0.8 - 1.8, zp + zi - 1.7)))
-    xm, zm = GAT_MOLA
-    out.append(Part.makeCylinder(2.4, 3.0, V(xm, yp + b["y"][1] + 0.01, zp + zm), -Y1))
+    ap = GAT_APOIO                                         # SS49E entra por cima no apoio, atrás de 0,8 mm de pele
+    out.append(Part.makeBox(4.4, 1.8, ap["z"][1] - zi + 3, V(xi - 2.2, yp + ap["y"][0] + 0.8, zp + zi - 1.7)))
+    t = GAT_TORCAO                                         # ranhura da perna de cima da mola de torção, na face do apoio
+    xr = (t["espiras"] + 1) * t["fio"] / 2
+    rn = t["ranhura"]
+    out.append(Part.makeBox(rn["larg"], rn["prof"] + 0.01, rn["z"][1] - rn["z"][0],
+                            V(xr - rn["larg"] / 2, yp + ap["y"][0] - 0.01, zp + rn["z"][0])))
     # gatilho da frente: fenda e eixo M3
     yf, zf = GAT_F["piv"]
     af = GAT_F["larg"] / 2 + GAT_F_FENDA["folga"]
     f = GAT_F_FENDA
     out.append(Part.makeBox(2 * af, f["y"][1] - f["y"][0], f["z"][1] - f["z"][0], V(-af, yf + f["y"][0], zf + f["z"][0])))
-    out.append(Part.makeBox(GAT_F_BRACO["larg"] + 3, -GAT_F_BRACO["y0"] + 3, 9,
-                            V(-(GAT_F_BRACO["larg"] + 3) / 2, yf + GAT_F_BRACO["y0"] - 1.5, zf - 6)))   # curso do braço
+    out.append(Part.makeBox(GAT_F_BRACO["larg"] + 3, -GAT_F_BRACO["y0"] + 3, 6,
+                            V(-(GAT_F_BRACO["larg"] + 3) / 2, yf + GAT_F_BRACO["y0"] - 1.5, zf + GAT_F_BRACO["z"][0])))   # curso do braço (só para cima: embaixo fica o batente)
     out += _eixo_m3(GAT_F["piv"], af)
     # micro de mouse: vão do berço (justo), passagem do pino embaixo e dos terminais em cima, furos M2 na nervura
     (x, y, z), (a, b, c) = KW11["c"], KW11["corpo"]
     bc = BERCO
     out.append(kw11_caixa(bc["folga"]))
     ai = a / 2 - bc["apoio"]
-    out.append(Part.makeBox(2 * ai, b + 2, KW11["alav"] + 2.0, V(x - ai, y - b / 2 - 1, z - c / 2 - KW11["alav"] - 2.0)))
+    out.append(Part.makeBox(2 * ai, b + 2, KW11["pino"] + 0.6, V(x - ai, y - b / 2 - 1, z - c / 2 - KW11["pino"] - 0.6)))   # vão do pino (o braço entra por baixo)
     at = a / 2 - 0.6                                       # teto só nas quinas: os terminais saem até ~0,6 da ponta
     out.append(Part.makeBox(2 * at, b + 2, bc["terminal"] + 2.0, V(x - at, y - b / 2 - 1, z + c / 2 - 0.01)))
     for dx in (-KW11["furos"] / 2, KW11["furos"] / 2):

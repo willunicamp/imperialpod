@@ -1,17 +1,17 @@
 {
     "error_string": "Success.",
     "layer_height": 0.0,
-    "peak_rss_mb": 206.00390625,
+    "peak_rss_mb": 190.0859375,
     "plate_index": 0,
     "return_code": 0,
     "sparse_infill_density": 0.0,
     "times": {
-        "export_3mf_time": 168,
+        "export_3mf_time": 163,
         "export_slicedata_time": 0,
-        "export_time": 177,
-        "import_time": 384,
+        "export_time": 173,
+        "import_time": 393,
         "load_slicedata_time": 0,
-        "prepare_time": 404
+        "prepare_time": 421
     },
     "upward_compatible_machine": [
         "Bambu Lab H2D 0.4 nozzle",
