@@ -1,14 +1,14 @@
 """Peças da animação do RT (gatilho analógico), no referencial do manche. Usa a casca em cache.
-FreeCADCmd -c "exec(open('/home/will/workspace/anakin_v5/animacoes/build/exportar_rt.py').read())"
+FreeCADCmd -c "exec(open('/home/will/workspace/anakin_v6/animacoes/build/exportar_rt.py').read())"
 """
 import sys, os, json
-sys.path.insert(0, "/home/will/workspace/anakin_v5/freecad")
+sys.path.insert(0, "/home/will/workspace/anakin_v6/freecad")
 import FreeCAD as App
 import Part, MeshPart
 import build_alpha as BA
 
 V = App.Vector
-OUT = "/home/will/workspace/anakin_v5/animacoes/build/malhas"
+OUT = "/home/will/workspace/anakin_v6/animacoes/build/malhas"
 os.makedirs(OUT, exist_ok=True)
 
 

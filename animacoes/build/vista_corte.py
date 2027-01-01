@@ -6,8 +6,8 @@ import pyvista as pv
 import imageio.v2 as imageio
 
 pv.OFF_SCREEN = True
-M = "/home/will/workspace/anakin_v5/animacoes/build/malhas"
-A = "/home/will/workspace/anakin_v5/animacoes"
+M = "/home/will/workspace/anakin_v6/animacoes/build/malhas"
+A = "/home/will/workspace/anakin_v6/animacoes"
 ler = lambda n: pv.read(f"{M}/{n}.stl")
 rt = json.load(open(f"{M}/info_rt.json"))
 PIV = np.array(rt["piv"], float)

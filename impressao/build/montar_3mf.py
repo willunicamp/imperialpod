@@ -5,7 +5,7 @@ Depois: bambu-studio --export-3mf imperial_pod.3mf imperial_pod_brut.3mf (regrav
 import glob, json, math, os, struct, sys, uuid, zipfile
 import numpy as np
 
-PROJ = "/home/will/workspace/anakin_v5"
+PROJ = "/home/will/workspace/anakin_v6"
 AQUI = os.path.dirname(os.path.abspath(__file__))
 SAIDA = sys.argv[1] if len(sys.argv) > 1 else f"{AQUI}/imperial_pod_brut.3mf"
 

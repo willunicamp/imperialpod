@@ -1,16 +1,16 @@
 """Peças da animação do analógico RS (no referencial do manche). Lê R13 e R33 do ControlePod.FCStd e refaz o analógico
 (mesmas medidas da referência C03) separando a parte que inclina (haste + capa) da parte fixa.
-FreeCADCmd -c "exec(open('/home/will/workspace/anakin_v5/animacoes/build/exportar_rs.py').read())"
+FreeCADCmd -c "exec(open('/home/will/workspace/anakin_v6/animacoes/build/exportar_rs.py').read())"
 """
 import sys, os, json
-sys.path.insert(0, "/home/will/workspace/anakin_v5/freecad")
+sys.path.insert(0, "/home/will/workspace/anakin_v6/freecad")
 import FreeCAD as App
 import Part, MeshPart
 import build_alpha as BA
 import build_manche as MC
 
 V = App.Vector
-OUT = "/home/will/workspace/anakin_v5/animacoes/build/malhas"
+OUT = "/home/will/workspace/anakin_v6/animacoes/build/malhas"
 os.makedirs(OUT, exist_ok=True)
 
 
@@ -21,7 +21,7 @@ def salvar(nome, sh, pl=None, fino=0.1):
     MeshPart.meshFromShape(Shape=s, LinearDeflection=fino, AngularDeflection=0.3).write(f"{OUT}/{nome}.stl")
 
 
-doc = App.openDocument("/home/will/workspace/anakin_v5/ControlePod.FCStd")
+doc = App.openDocument("/home/will/workspace/anakin_v6/ControlePod.FCStd")
 tipo, u, v = BA.PAINEL["RS"]
 h0 = MC.ANALOGICO["h0"]
 P13 = BA.painel_placement()

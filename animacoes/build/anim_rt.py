@@ -6,8 +6,8 @@ import pyvista as pv
 import imageio.v2 as imageio
 
 pv.OFF_SCREEN = True
-M = "/home/will/workspace/anakin_v5/animacoes/build/malhas"
-SAIDA = "/home/will/workspace/anakin_v5/animacoes/rt_gatilho_analogico.gif"
+M = "/home/will/workspace/anakin_v6/animacoes/build/malhas"
+SAIDA = "/home/will/workspace/anakin_v6/animacoes/rt_gatilho_analogico.gif"
 info = json.load(open(f"{M}/info_rt.json"))
 PIV = np.array(info["piv"], float)
 FIM = info["fim"]

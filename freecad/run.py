@@ -5,14 +5,14 @@ import sys, importlib
 import FreeCAD as App
 import Part
 
-PROJ = "/home/will/workspace/anakin_v5"
+PROJ = "/home/will/workspace/anakin_v6"
 sys.path.insert(0, PROJ + "/freecad")
 
 
 def _reload():
     import lib_pd, params
     mods = [lib_pd, params]
-    for n in ("build_base", "build_mecanismo", "build_alavanca", "build_manopla", "build_presilha", "build_manche", "build_sela", "build_alpha", "build_esquerda", "montagem"):
+    for n in ("build_base", "build_mecanismo", "build_alavanca", "build_manopla", "build_presilha", "build_manche", "build_sela", "build_alpha", "build_v6", "build_esquerda", "montagem"):
         try:
             mods.append(importlib.import_module(n))
         except ModuleNotFoundError:
@@ -52,7 +52,7 @@ def rebuild(groups):
         c = bb.build_casca(); L.check(c)
         out["R01"] = bb.build_bandeja(c); L.check(out["R01"])
         out["R02"] = bb.build_tampa(c); L.check(out["R02"])
-    for g, mod in (("mecanismo", "build_mecanismo"), ("alavanca", "build_alavanca"), ("manopla", "build_alpha"), ("presilha", "build_presilha"), ("esquerda", "build_esquerda")):
+    for g, mod in (("mecanismo", "build_mecanismo"), ("alavanca", "build_alavanca"), ("manopla", "build_v6"), ("presilha", "build_presilha"), ("esquerda", "build_esquerda")):
         if g in groups:
             for b in M[mod].build_all():
                 L.check(b)
@@ -83,7 +83,7 @@ TODOS = ["base", "mecanismo", "alavanca", "manopla", "presilha", "esquerda", "mo
 
 
 # posição de impressão: giro que põe a face certa na mesa (as outras peças saem como modeladas)
-VIRAR = {"12": ((1, 0, 0), 180), "14": ((1, 0, 0), 180), "33": ((1, 0, 0), 180)}
+VIRAR = {"13": ((1, 0, 0), 180), "12": ((1, 0, 0), 180), "14": ((1, 0, 0), 180), "33": ((1, 0, 0), 180)}
 
 
 def _malha(shape, caminho):
@@ -104,12 +104,14 @@ import math
 def _orientar(cod, shape):
     """Peça (código de 2 dígitos) -> posição de impressão. v5: as peças do manche estão no referencial da manopla
     (inclinadas); voltam ao referencial do manche e deitam na face de corte / na face plana."""
-    import build_alpha as A
+    import build_v6 as A
     V = App.Vector
     s = shape.copy()
     if cod in ("12", "31", "17", "18", "42"):
         s.transformShape(A.manche_para_manopla().inverse().toMatrix())
-    if cod in ("12", "17", "18"):
+    if cod == "18":
+        s.rotate(V(), V(1, 0, 0), 90)            # tampinha do RB: aba na mesa
+    elif cod in ("12", "17"):
         s.rotate(V(), V(0, 1, 0), 90)            # face de corte (x = 0) para baixo; gatilhos deitados de lado
     elif cod == "31":
         s.rotate(V(), V(0, 1, 0), -90)
@@ -139,8 +141,8 @@ FILAMENTO = {
                    "40", "41", "42", "43"),                                 # v5: extensão em Z (o cinza chumbo não dá)
     "PETG/branco": ("04", "05", "06", "08", "09", "10", "16", "33"),         # mecânica escondida
     "PLA/preto": ("01", "02"),                                               # bandejas e tampas das bases
-    "PLA/cinza_escuro": ("13", "14", "25", "27"),                            # painéis, console, moldura, chapéu
-    "PLA/vermelho": ("17", "18", "26"),                                      # gatilhos, tampa de ignição
+    "PLA/cinza_escuro": ("13", "14", "18", "25", "27"),                      # painéis, console, moldura, chapéu, tampinha do RB
+    "PLA/vermelho": ("17", "26"),                                            # gatilho, tampa de ignição
 }
 
 

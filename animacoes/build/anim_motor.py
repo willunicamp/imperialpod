@@ -10,8 +10,8 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch
 
 pv.OFF_SCREEN = True
-M = "/home/will/workspace/anakin_v5/animacoes/build/malhas"
-SAIDA = "/home/will/workspace/anakin_v5/animacoes/motor_vibracao.gif"
+M = "/home/will/workspace/anakin_v6/animacoes/build/malhas"
+SAIDA = "/home/will/workspace/anakin_v6/animacoes/motor_vibracao.gif"
 info = json.load(open(f"{M}/info_motor.json"))
 EIXO = np.array([info["eixo"][0], info["eixo"][1], 0.0])
 VERDE, V5, CINZA = "#22dd55", "#e04040", "#9aa0a6"

@@ -6,8 +6,8 @@ import pyvista as pv
 import imageio.v2 as imageio
 
 pv.OFF_SCREEN = True
-M = "/home/will/workspace/anakin_v5/animacoes/build/malhas"
-SAIDA = "/home/will/workspace/anakin_v5/animacoes/rb_gatilho_frente.gif"
+M = "/home/will/workspace/anakin_v6/animacoes/build/malhas"
+SAIDA = "/home/will/workspace/anakin_v6/animacoes/rb_gatilho_frente.gif"
 info = json.load(open(f"{M}/info.json"))
 PIV = info["piv"]
 CONTATO = info["contato"]                 # graus (negativo = apertando)

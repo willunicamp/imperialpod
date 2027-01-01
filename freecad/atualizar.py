@@ -2,7 +2,7 @@
 
 Terminal (prioridade baixa, sem travar o PC):
     nice -n 19 flatpak run --command=FreeCADCmd org.freecad.FreeCAD -c \
-        "exec(open('/home/will/workspace/anakin_v5/freecad/atualizar.py').read()); atualizar()"
+        "exec(open('/home/will/workspace/anakin_v6/freecad/atualizar.py').read()); atualizar()"
 
 atualizar(forcar=None, tudo=False, stl=False)
     forcar: lista de grupos para refazer mesmo sem mudança (ex.: ["manopla"])
@@ -14,7 +14,7 @@ O estado (hash dos scripts e nomes dos objetos de cada grupo) fica em freecad/.c
 """
 import sys, os, json, hashlib, importlib, time
 
-PROJ = "/home/will/workspace/anakin_v5"
+PROJ = "/home/will/workspace/anakin_v6"
 FC = PROJ + "/freecad"
 if FC not in sys.path:
     sys.path.insert(0, FC)
@@ -29,13 +29,13 @@ GRUPOS = {
     "base": ["build_base"],
     "mecanismo": ["build_mecanismo"],
     "alavanca": ["build_alavanca"],
-    "manopla": ["build_alpha", "build_manche", "build_sela", "build_manopla"],
+    "manopla": ["build_v6", "build_alpha", "build_manche", "build_sela", "build_manopla"],
     "presilha": ["build_presilha"],
     "esquerda": ["build_esquerda", "build_base", "build_manche", "build_manopla"],
 }
 ORDEM = ["base", "mecanismo", "alavanca", "manopla", "presilha", "esquerda"]
 COMUNS = ["params", "lib_pd"]
-MONTAGEM = ["montagem", "build_alpha"]          # a montagem posiciona os botões com funções do build_alpha
+MONTAGEM = ["montagem", "build_v6", "build_alpha"]   # a montagem posiciona os botões com funções do build_v6
 # a fenda da tampa (base) é varrida com a alavanca R03: muda se a base ou a alavanca mudarem
 FENDA = {"base", "alavanca"}
 
@@ -97,7 +97,7 @@ def _construir(M, doc, g):
         c = bb.build_casca(); L.check(c)
         L.check(bb.build_bandeja(c)); L.check(bb.build_tampa(c))
     else:
-        mod = {"mecanismo": "build_mecanismo", "alavanca": "build_alavanca", "manopla": "build_alpha",
+        mod = {"mecanismo": "build_mecanismo", "alavanca": "build_alavanca", "manopla": "build_v6",
                "presilha": "build_presilha", "esquerda": "build_esquerda"}[g]
         for b in M[mod].build_all():
             L.check(b)

@@ -1,4 +1,4 @@
-import sys, math; sys.path.insert(0, "/home/will/workspace/anakin_v5/freecad")
+import sys, math; sys.path.insert(0, "/home/will/workspace/anakin_v6/freecad")
 import FreeCAD as App, Part
 import build_alpha as BA
 V = App.Vector

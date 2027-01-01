@@ -6,8 +6,8 @@ import pyvista as pv
 import imageio.v2 as imageio
 
 pv.OFF_SCREEN = True
-M = "/home/will/workspace/anakin_v5/animacoes/build/malhas"
-SAIDA = "/home/will/workspace/anakin_v5/animacoes/rs_analogico.gif"
+M = "/home/will/workspace/anakin_v6/animacoes/build/malhas"
+SAIDA = "/home/will/workspace/anakin_v6/animacoes/rs_analogico.gif"
 I = json.load(open(f"{M}/info_rs.json"))
 mcp = json.load(open(f"{M}/info.json"))["mcp"]
 ads = json.load(open(f"{M}/info_rt.json"))["ads"]

@@ -1,11 +1,11 @@
 """Peças da animação do motor de vibração (referencial do manche)."""
 import sys, os, json
-sys.path.insert(0, "/home/will/workspace/anakin_v5/freecad")
+sys.path.insert(0, "/home/will/workspace/anakin_v6/freecad")
 import FreeCAD as App
 import Part, MeshPart
 import build_alpha as BA
 V = App.Vector
-OUT = "/home/will/workspace/anakin_v5/animacoes/build/malhas"
+OUT = "/home/will/workspace/anakin_v6/animacoes/build/malhas"
 salvar = lambda n, s: MeshPart.meshFromShape(Shape=s, LinearDeflection=0.1, AngularDeflection=0.3).write(f"{OUT}/{n}.stl")
 m = BA.MOTOR
 (x, y), (z0, z1) = m["c"], m["z"]
