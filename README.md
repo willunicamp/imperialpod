@@ -8,16 +8,16 @@ comandos, como o Star Wars Galactic Racer.
 O projeto é original. A forma do manche foi inspirada nos manches de simulador de voo (o Virpil Constellation Alpha
 serviu de referência de ergonomia), mas nenhuma peça foi copiada.
 
-![As duas unidades](capturas/v5_29_par_34.png)
+![Manche direito da v6](capturas/manche_v6.png)
 
-![Giro de 360°](capturas/v5_giro_360.gif)
-
-> Esta é a **v5**. A v2 (manche deitado, com painel de botões na ponta) continua no histórico, na tag `v2`.
+> Esta é a **v6**: manche com corpo octogonal de ranhuras, cabeça compacta e um gatilho só. As versões anteriores
+> continuam no histórico: a v5 (manche estilo Constellation Alpha, com gatilho duplo) na tag `v5` e a v2 (manche
+> deitado, com painel de botões na ponta) na tag `v2`.
 
 ## Situação
 
 **Em desenvolvimento.** O modelo está completo e foi verificado por software: não há colisão entre as peças, as
-alavancas e os gatilhos giram livres em todo o curso, e as malhas dos STLs estão fechadas. **Nada da v5 foi impresso
+alavancas e os gatilhos giram livres em todo o curso, e as malhas dos STLs estão fechadas. **Nada da v6 foi impresso
 ainda.** Comece pela metade de dentro do manche direito (`R12_manopla`) para sentir a pegada antes do resto.
 
 ## Como funciona
@@ -25,12 +25,12 @@ ainda.** Comece pela metade de dentro do manche direito (`R12_manopla`) para sen
 | Controle do Xbox | Onde fica |
 |---|---|
 | Alavancas | Sensor magnético AS5600 no eixo de cada alavanca. No modo Pod, a média das duas vai para o acelerador e a diferença vira direção. No modo Corrida, esquerda = LT e direita = RT. |
-| LT / RT | Gatilho de trás de cada manche (indicador), com ímã e sensor Hall linear SS49E (vale o maior entre gatilho e alavanca) |
-| LB / RB | Gatilho da frente de cada manche, logo à frente do LT/RT, acionando um micro KW11 |
-| Analógicos L e R + L3/R3 | Analógicos Hall de reposição de controle de Xbox, no painel côncavo atrás da cabeça de cada manche |
-| X / Y | Botão de 12 mm à frente do analógico, no painel (X no direito, Y no esquerdo) |
-| B / E2 | Botão de 12 mm no topo de um cilindro inclinado, do lado do polegar, logo abaixo da cabeça |
-| A / E1 | Botão de 12 mm na frente do cabo, para o dedo médio |
+| LT / RT | Gatilho único de cada manche (indicador), com ímã e sensor Hall linear SS49E e mola de tração escondida na cabeça (vale o maior entre gatilho e alavanca) |
+| LB / RB | Botão de 12 mm na frente do braço, no topo das ranhuras, para o dedo médio |
+| Analógicos L e R + L3/R3 | Analógicos Hall de reposição de controle de Xbox, no painel atrás da cabeça de cada manche |
+| X / Y | Botão de 12 mm no painel, abaixo do analógico, do lado de fora (X no direito, Y no esquerdo) |
+| B / E2 | Botão de 12 mm no painel, abaixo do analógico, do lado do polegar |
+| A / E1 | Botão de 12 mm no topo do toco inclinado do lado do polegar, logo abaixo da cabeça |
 | D-pad e View | Chave de 5 vias e botão de 12 mm no topo da base esquerda |
 | Menu | Botão de 12 mm no topo da base direita |
 | Xbox | Botão de 16 mm na base esquerda, sob uma tampa basculante de "ignição" |
@@ -39,9 +39,7 @@ ainda.** Comece pela metade de dentro do manche direito (`R12_manopla`) para sen
 
 E1 e E2 são botões extras, para uma segunda função no firmware. O dedo mínimo fica livre.
 
-| | |
-|---|---|
-| ![Manche direito de lado: capuz e gatilho duplo](capturas/v5_21_capuz_lado.png) | ![Painel côncavo com o analógico e o X](capturas/v5_24_capuz_painel.png) |
+![Manche direito em corte: painel, gatilho, placas, RB e motor](capturas/manche_v6_corte.png)
 
 **Eletrônica:** um Arduino Pro Micro (ATmega32U4) com a biblioteca
 [ArduinoXInput](https://github.com/dmadison/ArduinoXInput) fica na base direita. Cada manche tem um MCP23017 (botões)
@@ -58,20 +56,20 @@ esquerda.
 - **Extensão em Z:** um garfo preso no topo da alavanca segura o cotovelo, que tem dentes a cada 10°: afrouxa o
   manípulo do M8, muda a inclinação do manche (30° para dentro de fábrica) e aperta. Um colar rosqueado prende o pé do
   manche e deixa girá-lo para ajustar.
-- **Manche:** é oco e dividido em duas metades, unidas por 4 parafusos M3 × 35 com porca. Os dois gatilhos giram em
-  parafusos M3 × 16 entre as metades.
-- **Fechamentos magnéticos:** a tampa das bases, o painel do polegar e a moldura da ignição fecham com ímãs de neodímio
+- **Manche:** é oco e dividido em duas metades, unidas por 5 parafusos M3 × 16 com porca. O gatilho gira num M3 × 25
+  entre as metades, e o painel do polegar é uma placa presa por 4 M2 × 8.
+- **Fechamentos magnéticos:** a tampa das bases e a moldura da ignição fecham com ímãs de neodímio
   de 4 × 2 mm, sem parafuso.
 - **Fixação na mesa:** cada base prende na mesa com um sargento impresso, para mesas de 12 a 40 mm.
 
-![Topo das bases: D-pad, View, ignição e chave de modo na esquerda; Menu na direita](capturas/v5_30_bases_topo.png)
+![Topo das bases: D-pad, View, ignição e chave de modo na esquerda; Menu na direita](capturas/bases_topo.png)
 
 ## Arquivos
 
 | Caminho | O que é |
 |---|---|
 | `ControlePod.FCStd` | Modelo completo no FreeCAD (as duas unidades montadas, com a planilha `Params`) |
-| `freecad/` | Scripts Python que geram o modelo do zero (`run.py` é o ponto de entrada; o manche está em `build_alpha.py`) |
+| `freecad/` | Scripts Python que geram o modelo do zero (`run.py` é o ponto de entrada; o manche está em `build_v6.py`) |
 | `stl/` | Um STL por peça impressa, já na posição de impressão, separado em `PETG/` e `PLA/` e por cor. `R*` = unidade direita, `L*` = esquerda |
 | `impressao/imperial_pod_A1.3mf` | Projeto do Bambu Studio para a A1: 11 mesas, uma por filamento e cor, peças já orientadas e configuradas |
 | `lista_materiais.html` | Lista de materiais com links de busca (Mercado Livre e AliExpress) e marcação do que já foi comprado |
@@ -94,7 +92,7 @@ Feito para uma Bambu Lab A1 (mesa de 256 mm). Todas as peças cabem na mesa; a m
   - `PETG/branco`: mecânica escondida na base: mancais, buchas, fricção, suportes do sensor e do analógico (~110 g).
   - `PLA/preto`: bandejas e tampas das bases (~400 g).
   - `PLA/cinza_escuro`: painéis do polegar, moldura da ignição e chapéu do D-pad (~13 g).
-  - `PLA/vermelho`: os 4 gatilhos e a tampa de ignição (~14 g).
+  - `PLA/vermelho`: os 2 gatilhos e a tampa de ignição (~10 g).
   - O PETG vai onde há força ou onde a mão segura.
 - **Orientação:** as metades do manche saem deitadas na face de corte, os gatilhos deitados de lado, o cotovelo com a
   rosca na vertical e o manípulo com a face do garfo para baixo. As metades do manche, o cotovelo e o painel precisam
@@ -110,7 +108,7 @@ Sem abrir a janela do FreeCAD (refaz só as partes cujos scripts mudaram; ver `f
 
 ```bash
 nice -n 19 flatpak run --command=FreeCADCmd org.freecad.FreeCAD -c \
-  "exec(open('/home/will/workspace/anakin_v5/freecad/atualizar.py').read()); atualizar()"
+  "exec(open('/home/will/workspace/anakin_v6/freecad/atualizar.py').read()); atualizar()"
 ```
 
 `atualizar(tudo=True)` refaz tudo do zero; `atualizar(stl=True)` também regrava os STL das peças refeitas. Arquivo
@@ -125,13 +123,14 @@ atualizar_fenda(doc)                   # recalcula a fenda da tampa pelo curso d
 exportar_stl(doc)                      # opcional: regrava stl/
 ```
 
-As medidas principais estão na planilha `Params`. A forma do manche (seções do cabo, capuz, painel, gatilhos, posição
-dos comandos) e a extensão em Z estão em constantes no início de `freecad/build_alpha.py`. Mudanças feitas à mão na
+As medidas principais estão na planilha `Params`. A forma do manche (seções do cabo e do pescoço, cabeça e sua inclinação, painel,
+gatilho, posição dos comandos) está em constantes no início de `freecad/build_v6.py`; a extensão em Z, em
+`freecad/build_alpha.py`. Mudanças feitas à mão na
 interface se perdem na próxima reconstrução.
 
 ## Próximos passos
 
 1. Imprimir a metade de dentro do manche direito e testar a pegada e o alcance do polegar.
-2. Imprimir o painel e a outra metade e testar o gatilho duplo (mola, ímã, KW11).
+2. Imprimir o painel e a outra metade e testar o gatilho (mola de tração, ímã e SS49E).
 3. Imprimir a alavanca, a extensão e a base e montar a eletrônica.
 4. Escrever o firmware XInput (modos Pod e Corrida, calibração das alavancas e dos gatilhos, limite de corrente da vibração).

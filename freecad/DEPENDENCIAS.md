@@ -9,10 +9,10 @@ Atualização: `atualizar.py` (sem janela) refaz só os grupos cujos scripts mud
 | base | R00 casca, R01 bandeja, R02 tampa (base direita) | build_base |
 | mecanismo | R04–R11, R16, C09 (mancais, buchas, ímã, sensor, fricção) | build_mecanismo |
 | alavanca | R03 braço da alavanca | build_alavanca |
-| manopla | manche direito: R12/R31 metades, R13 painel, R17/R18 gatilhos, R33, R40–R43 extensão em Z, C01/C02 botões, C10 motor | build_alpha, build_manche, build_sela, build_manopla |
+| manopla | manche direito: R12/R31 metades, R13 painel, R17 gatilho, R33, R40–R43 extensão em Z, C01/C02 botões, C10 motor | build_v6, build_alpha, build_manche, build_sela, build_manopla |
 | presilha | R19–R22 (presilha de mesa) | build_presilha |
 | esquerda | E00–E02 base esquerda, E25/E26 ignição, E27 D-pad, C03–C05 | build_esquerda, build_base, build_manche, build_manopla |
-| montagem | links das duas unidades; o lado L é espelho (Part::Mirroring) das peças R/E | montagem, build_alpha |
+| montagem | links das duas unidades; o lado L é espelho (Part::Mirroring) das peças R/E | montagem, build_v6, build_alpha |
 
 `params.py` (planilha Params) e `lib_pd.py` valem para todos: mudar um deles refaz tudo.
 
@@ -32,4 +32,4 @@ Atualização: `atualizar.py` (sem janela) refaz só os grupos cujos scripts mud
 
 - `freecad/.cache/estado.json`: hash dos scripts e nomes dos objetos de cada grupo.
 - `freecad/.cache/casca_<hash>.brep`: casca do manche (a forma mais pesada); recalculada só quando
-  build_alpha, build_manche, build_sela, params ou lib_pd mudam.
+  build_v6, build_alpha, build_manche, build_sela, params ou lib_pd mudam.
