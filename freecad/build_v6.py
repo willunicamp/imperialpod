@@ -57,7 +57,7 @@ TOCO = dict(base=(-17.5, 0.0, 76.0), dir=(-0.55, -0.08, 0.83), L=27.0, meia=11.0
 # estilo (cortes rasos na casca)
 RECORTE = dict(recuo=12.5, larg=0.9, prof=0.7)
 EMBLEMA = dict(r=(9.0, 7.6, 4.2), raios=6, prof=0.8)       # centro = parafuso da mola (TORRES[0])
-ALETAS = dict(n=5, passo=4.2, altura=2.0, prof=1.4, x=17.0)
+ALETAS = dict(n=5, passo=4.2, larg=2.0, prof=1.4, comp=14.0)   # rasgos verticais na frente da cabeça
 
 # ============================== miolo ==============================
 W = 2.8                                # parede
@@ -86,13 +86,17 @@ GAT_TRAVA = dict(y=(-7.5, -3.2), z=(4.0, 8.5))         # travessa atrás da caud
 GAT_FENDA = dict(y=(-6.5, 9.0), z0=95.0, dz=2.0)
 # RB: botão M12 direto na frente do braço, no centro (furo dividido entre as metades), porca por dentro;
 # a faixa das ranhuras em volta do botão fica lisa
-RB = dict(x=0.0, z=70.0, face=18.5, porca_r=8.6, liso=(-9.5, 9.5, 61.0, 79.0))
+RB = dict(x=-6.3, z=70.0, face=18.5, porca_r=8.6, liso=(-16.5, 3.5, 61.0, 79.0), almofada_r=9.0)
+# deslocado para o lado do polegar (ponta do dedo médio): furo todo na R12; uma almofada rente à frente (y = face)
+# preenche o chanfro embaixo da tampa, para a aba do botão apoiar plana
 # motor 130 em pé no fundo (planos em x), placas nas costas acima dele
 MOTOR_C = (0.0, 4.0)
 MOTOR_Z0 = 8.5
-# a ADS (mais estreita) fica embaixo, recuada e centrada, para o corpo do RB passar na frente; o MCP sobe
-PLACAS = {"ADS1115": dict(larg=18.0, z=(52.8, 80.8), y=(-8.3, -6.7), x=0.0),
-          "MCP23017": dict(larg=21.0, z=(81.0, 106.0))}
+PLACAS = {"MCP23017": dict(larg=21.0, z=(81.0, 106.0))}
+# ADS1115 na cabeça, encostado na parede de cima da frente: 28 mm em x (atravessa o corte), 18 mm ao longo da parede;
+# fios soldados direto na placa (sem barra de pinos), componentes para dentro. Preso por 2 trilhos nas bordas
+ADS_CAB = dict(larg=28.0, alt=18.0, s0=7.0, folga_parede=0.2, solda=1.0, pcb=1.6, comp=2.5, trilho=2.5, encaixe=1.0,
+               folga=0.15)
 PLACA_X = 1.0                          # deslocadas para fora (longe do botão A, que entra pelo toco)
 PLACA_Y = (-4.4, -2.8)                 # face de trás e da frente da PCB (componentes para trás, soldas para a frente)
 TRILHO = dict(larg=2.5, encaixe=1.0, folga=0.15)
@@ -204,7 +208,9 @@ def corpo():
         c = c.cut(anel)
     x0, x1, z0, z1 = RB["liso"]
     liso = Part.makeLoft([octogono(*s) for s in CORPO], True, True).common(Part.makeBox(x1 - x0, 30, z1 - z0, V(x0, 0, z0)))
-    return c.fuse(liso).removeSplitter()
+    r = RB
+    almofada = Part.makeCylinder(r["almofada_r"], 8.0, V(r["x"], r["face"] - 8.0, r["z"]), Y1)
+    return c.fuse([liso, almofada]).removeSplitter()
 
 
 def _perfil_face(off=0.0):
@@ -358,6 +364,45 @@ def env_placas():
         sold = Part.makeBox(2 * a - 3, 1.0, z1 - z0 - 3, V(-a + 1.5, py[1], z0 + 1.5))          # soldas
         out[k] = pcb.fuse([comp, sold])
         out[k].translate(V(p.get("x", PLACA_X), 0, 0))
+    out["ADS1115"] = env_ads_cab()
+    return out
+
+
+def _ads_frame():
+    """Referencial da placa do ADS na cabeça: x, u (ao longo da parede, para a frente e para baixo), n (para dentro)."""
+    (ya, za), (yb, zb) = CAB_PERFIL[5], CAB_PERFIL[4]
+    u = V(0, yb - ya, zb - za)
+    u.normalize()
+    n = V(0, -u.z, u.y)
+    if n.z > 0:
+        n = n * -1
+    a = ADS_CAB
+    o = V(0, ya, za) + u * a["s0"] + n * W
+    x = u.cross(n)                         # base direita (x, u, n); a placa é simétrica em x
+    return App.Placement(o, App.Rotation(App.Matrix(x.x, u.x, n.x, 0, x.y, u.y, n.y, 0, x.z, u.z, n.z, 0, 0, 0, 0, 1)))
+
+
+def env_ads_cab():
+    a = ADS_CAB
+    hx = a["larg"] / 2
+    n0 = a["folga_parede"]
+    sold = Part.makeBox(2 * hx - 3, a["alt"] - 3, a["solda"], V(-hx + 1.5, 1.5, n0))
+    pcb = Part.makeBox(2 * hx, a["alt"], a["pcb"], V(-hx, 0, n0 + a["solda"]))
+    comp = Part.makeBox(2 * hx - 3, a["alt"] - 3, a["comp"], V(-hx + 1.5, 1.5, n0 + a["solda"] + a["pcb"]))
+    return _no(sold.fuse([pcb, comp]), _ads_frame())
+
+
+def trilhos_ads_cab():
+    a = ADS_CAB
+    hx = a["larg"] / 2
+    n_pcb = a["folga_parede"] + a["solda"]
+    out = []
+    for borda, sgn in ((0.0, -1), (a["alt"], 1)):
+        s_a, s_b = sorted((borda - sgn * a["encaixe"], borda + sgn * a["trilho"]))
+        t = Part.makeBox(2 * hx + 3, s_b - s_a, n_pcb + a["pcb"] + 1.5 + 0.5, V(-hx - 1.5, s_a, -0.5))
+        g_a, g_b = sorted((borda - sgn * (a["encaixe"] + 1), borda + sgn * a["folga"]))
+        t = t.cut(Part.makeBox(2 * hx + 3 + 2, g_b - g_a, a["pcb"] + 2 * a["folga"], V(-hx - 2.5, g_a, n_pcb - a["folga"])))
+        out.append(_no(t, _ads_frame()))
     return out
 
 
@@ -398,7 +443,7 @@ def furos_rb():
 
 def reforcos():
     return [aba_painel(), apoio_ss49e(), trava_gatilho()] + bossas_gatilho() + colunas() + \
-        nervuras_motor() + trilhos()
+        nervuras_motor() + trilhos() + trilhos_ads_cab()
 
 
 # ============================== gatilho ==============================
@@ -524,7 +569,8 @@ def estilo(ext_):
     al = ALETAS
     for i in range(al["n"]):
         m = V(0, ya, za) + u * (Lf / 2 + (i - (al["n"] - 1) / 2) * al["passo"])
-        caixa = Part.makeBox(2 * al["x"], al["altura"], 10, V(-al["x"], -al["altura"] / 2, -al["prof"]))
+        caixa = Part.makeBox(al["larg"], al["comp"], 10, V(-al["larg"] / 2, -al["comp"] / 2, -al["prof"]))
+        m = V(0, ya, za) + u * (Lf / 2) + X1 * ((i - (al["n"] - 1) / 2) * al["passo"])
         caixa.Placement = App.Placement(m, App.Rotation(X1, u, nf, "ZXY"))
         out.append(caixa)
     return out

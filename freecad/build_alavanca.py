@@ -33,7 +33,8 @@ def alavanca_reta(nome):
     # v5: o encaixe abre para FORA (+x): o espigão da extensão em Z entra pela face de fora
     cyl(b, "encaixe_manopla", "sock_D / 2", 16, ("arm_X1 + 1", *Lp("head_Y", "head_Z")), (-1, 0, 0), sub=True)
     cyl(b, "passagem_cabo", 4, 30, (42, *Lp("head_Y + 2", "head_Z - 2")), (0, -1, 0), sub=True)
-    cyl(b, "trava_M3", 1.3, 25, (45, *Lp("head_Y", "head_Z + 22")), (0, 0, -1), sub=True)
+    # trava do espigão: M3 x 20 entrando por trás (o topo agora fica coberto pela tampa da R40), acima da passagem do cabo
+    cyl(b, "trava_M3", 1.3, 25, (44, *Lp("head_Y - head_R - 1", "head_Z + 6")), (0, 1, 0), sub=True)
     for i, (zc, yc) in enumerate([(30, -7), (60, -6.5), (88, -5)]):
         bx(b, f"fenda_abracadeira{i}", 0, 100, f"piv_Y + {yc} - 1.5", f"piv_Y + {yc} + 1.5",
            f"piv_Z + {zc} - 2", f"piv_Z + {zc} + 2", sub=True)

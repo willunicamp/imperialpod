@@ -1,7 +1,7 @@
 # Imperial Pod
 
 Controle de duas alavancas para PC, com visual "imperial vintage". Cada unidade tem uma base presa na mesa, uma
-alavanca que vai de 10° para trás a 50° para frente e, em cima dela, um manche em pé no estilo HOTAS sobre uma extensão
+alavanca que vai de 10° para trás a 40° para frente e, em cima dela, um manche em pé no estilo HOTAS sobre uma extensão
 em Z regulável. O PC enxerga um **controle de Xbox 360** (XInput), então funciona em jogos que não deixam remapear os
 comandos, como o Star Wars Galactic Racer.
 
@@ -53,9 +53,12 @@ esquerda.
 **Mecânica:**
 - **Alavanca:** reta, gira em 3 rolamentos 6802-2RS sobre um eixo M8. Uma mola de tração faz o retorno, e um knob
   atrás da base regula a fricção. Com ela solta, a alavanca funciona como pedal; apertada, fica onde você soltar.
-- **Extensão em Z:** um garfo preso no topo da alavanca segura o cotovelo, que tem dentes a cada 10°: afrouxa o
-  manípulo do M8, muda a inclinação do manche (30° para dentro de fábrica) e aperta. Um colar rosqueado prende o pé do
-  manche e deixa girá-lo para ajustar.
+- **Extensão em Z:** o garfo fica em cima da alavanca, como continuação dela (o R40 entra pelo espigão na face de fora
+  e cobre o topo; um M3 × 20 por trás trava o espigão). O cotovelo tem dentes a cada 10°: afrouxa o manípulo do M8,
+  muda a inclinação do manche e aperta. Vai de 60° para fora até 90° para dentro (deitado, paralelo à mesa; 30° de
+  fábrica). Deitado, o tubo apoia num batente do R40, e um pino inox 3 × 30 atravessa o garfo e o cotovelo para travar
+  em 0°, 30° ou 90°. Um colar rosqueado prende o pé do manche e deixa girá-lo para ajustar. Com os manches deitados,
+  deixe as bases a uns 42 cm de centro a centro. Os movimentos e limites estão em `animacoes/conjunto_movimentos.mp4`.
 - **Manche:** é oco e dividido em duas metades, unidas por 5 parafusos M3 × 16 com porca. O gatilho gira num M3 × 25
   entre as metades, e o painel do polegar é uma placa presa por 4 M2 × 8.
 - **Fechamentos magnéticos:** a tampa das bases e a moldura da ignição fecham com ímãs de neodímio

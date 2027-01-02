@@ -125,9 +125,13 @@ APOIO_PALMA = dict(esp=5.0, raio=32.0, esc_y=0.55, centro=(16.0, -6.0))
 # ============================== extensão ==============================
 # Referencial da EXTENSÃO (lado direito): origem no centro da face de fora do topo da alavanca (onde entra o espigão),
 # x = para fora, y = para a frente, z = para cima. A alavanca é reta e o garfo fica colado à face de fora (braco_L curto) (eixo ao longo de y); do
-# cotovelo o tubo sobe inclinado para DENTRO (ângulo regulável em passos de 360/dentes graus).
-EXT = dict(spig_L=14.5, braco_L=24.0, braco_y=26.0, braco_z=24.0, canal_r=4.0,
-           cot_z=14.0, cot_r=16.0, garfo_vao=14.0, garfo_esp=7.0, m8=4.25,
+# cotovelo o tubo sobe inclinado para DENTRO (ângulo regulável em passos de 360/dentes graus). Com em_linha o garfo
+# fica em cima da alavanca, centrado (continuação dela), preso por uma placa na face de fora e uma tampa sobre o topo:
+# o manche vai de 60° para fora até 90° para dentro (deitado, paralelo à mesa). Sem em_linha: garfo ao lado, como antes.
+EXT = dict(spig_L=14.5, braco_L=24.0, braco_y=28.0, braco_z=24.0, canal_r=4.0,
+           cot_z=42.0, cot_r=16.0, poste_dx=10.0, poste_fora=12.0, garfo_vao=14.0,
+           em_linha=True, cot_x=-11.0, placa_t=8.0, topo_alav=20.0, tampa=(0.6, 5.5), poste_meia=10.0,
+           batente=dict(folga=0.2, x=(9.0, 24.0)), pino=dict(r=1.65, raio=11.0, cego=4.0, angulos=(0, 30, 90)), garfo_esp=7.0, m8=4.25,
            inclina=30.0, dentes=36, dente_h=1.2, dente_r=(7.0, 15.5),
            tubo_L=26.0, tubo_r=14.0, pescoco=18.0,
            rosca=dict(r=18.0, passo=3.0, prof=1.4, L=12.0, folga=0.35),
@@ -798,6 +802,8 @@ def _ext_dir():
 
 
 def cotovelo_c():
+    if EXT.get("em_linha"):
+        return V(EXT["cot_x"], 0, EXT["cot_z"])
     return V(EXT["braco_L"], 0, EXT["cot_z"])
 
 
@@ -842,6 +848,8 @@ def forma_ext_braco():
     """R40: espigão (entra na alavanca) + braço deitado para fora + garfo do cotovelo."""
     import lib_pd as L
     e = EXT
+    if e.get("em_linha"):
+        return _forma_ext_braco_em_linha()
     c = cotovelo_c()
     sp = Part.makeCylinder(L.val("spig_D / 2"), e["spig_L"], V(0, 0, 0), -X1)
     by, bz = e["braco_y"] / 2, e["braco_z"] / 2
@@ -852,8 +860,9 @@ def forma_ext_braco():
     for s in (-1, 1):
         y0 = s * g0 if s > 0 else -g0 - ge
         bochecha = Part.makeCylinder(e["cot_r"], ge, V(c.x, y0, c.z), Y1)
-        x0 = max(0.0, c.x - 2 * e["cot_r"])               # não entra na alavanca
-        bochecha = bochecha.fuse(Part.makeBox(c.x - x0, ge, c.z + bz, V(x0, y0, -bz)))
+        x0 = max(0.0, c.x - e["poste_dx"])                # poste da bochecha: do cotovelo para dentro até x0 (não entra na alavanca)
+        # poste: sobe do braço até o cotovelo, quase todo do lado de fora, para o manche poder deitar para dentro (90°)
+        bochecha = bochecha.fuse(Part.makeBox(c.x + e["poste_fora"] - x0, ge, c.z + bz, V(x0, y0, -bz)))
         garfo.append(bochecha)
     sh = sp.fuse([br] + garfo).removeSplitter()
     sh = sh.cut(Part.makeCylinder(e["cot_r"] + 1.0, e["garfo_vao"], V(c.x, -g0, c.z), Y1))   # vão do cotovelo
@@ -866,6 +875,58 @@ def forma_ext_braco():
     xs = c.x - e["cot_r"] - 6
     sh = sh.cut(Part.makeCylinder(e["canal_r"], xs + e["spig_L"] + 1, V(-e["spig_L"] - 1, 0, 0), X1))
     sh = sh.cut(Part.makeCylinder(e["canal_r"], bz + 1, V(xs, 0, 0), Z1))
+    return sh
+
+
+def _forma_ext_braco_em_linha():
+    """R40 em linha: espigão na face de fora do topo da alavanca + placa que sobe colada nessa face + tampa por cima do
+    topo da alavanca + garfo centrado sobre a alavanca (o cotovelo fica em cima dela, como continuação)."""
+    import lib_pd as L
+    e = EXT
+    c = cotovelo_c()
+    sp = Part.makeCylinder(L.val("spig_D / 2"), e["spig_L"], V(0, 0, 0), -X1)
+    by, bz = e["braco_y"] / 2, e["braco_z"] / 2
+    t = e["placa_t"]
+    z0, z1 = e["topo_alav"] + e["tampa"][0], e["topo_alav"] + e["tampa"][1]
+    xa = -L.val("arm_X1 - arm_X0") - 1.0                   # borda de dentro da alavanca (com sobra)
+    placa = Part.makeBox(t, 2 * by, z1 + bz, V(0, -by, -bz))
+    tampa = Part.makeBox(t - xa, 2 * by, z1 - z0, V(xa, -by, z0))
+    corpo = placa.fuse(tampa).removeSplitter()
+    arestas = [ed for ed in corpo.Edges if ed.BoundBox.YLength > 2 * by - 0.1 and ed.BoundBox.ZMin > z0 - 0.1
+               and (ed.BoundBox.XMax < xa + 0.1 or ed.BoundBox.XMin > t - 0.1)]
+    try:
+        corpo = corpo.makeFillet(3.0, arestas)              # cantos de cima da tampa arredondados
+    except Exception:
+        pass
+    # batente dos 90°: calço do lado de dentro, logo abaixo do tubo deitado (o peso da mão cai nele, não nos dentes).
+    # Fica todo acima do topo da alavanca (não desce pela face de dentro): a R40 entra deslizando em -x pelo espigão.
+    bt = e["batente"]
+    zt = c.z - e["tubo_r"] - bt["folga"]
+    bat = Part.makeBox(bt["x"][1] - bt["x"][0], 2 * by, zt - z0, V(c.x - bt["x"][1], -by, z0))
+    corpo = corpo.fuse(bat).removeSplitter()
+    g0, ge = e["garfo_vao"] / 2, e["garfo_esp"]
+    garfo = []
+    for sg in (-1, 1):
+        y0 = g0 if sg > 0 else -g0 - ge
+        boch = Part.makeCylinder(e["cot_r"], ge, V(c.x, y0, c.z), Y1)
+        pm = e["poste_meia"]
+        boch = boch.fuse(Part.makeBox(2 * pm, ge, c.z - z1 + 1, V(c.x - pm, y0, z1 - 1)))
+        garfo.append(boch)
+    sh = sp.fuse([corpo] + garfo).removeSplitter()
+    sh = sh.cut(Part.makeCylinder(e["cot_r"] + 1.0, e["garfo_vao"], V(c.x, -g0, c.z), Y1))   # vão do cotovelo
+    sh = sh.cut(Part.makeCylinder(e["m8"], 60, V(c.x, -30, c.z), Y1))
+    sh = sh.cut(_dentes(g0, 1, e["dentes"], e["dente_h"], *e["dente_r"]).transformGeometry(
+        App.Matrix(1, 0, 0, c.x, 0, 1, 0, 0, 0, 0, 1, c.z, 0, 0, 0, 1)))
+    # furo-guia do M3 x 20 que trava o espigão (entra por trás da alavanca, ver trava_M3 em build_alavanca)
+    sh = sh.cut(Part.makeCylinder(1.25, 16, V(44 - L.val("arm_X1"), -12, 6), Y1))
+    # pino de trava (3 mm): entra pela bochecha da frente, atravessa o disco do cotovelo e termina cego na de trás
+    pn = e["pino"]
+    y_fim = -g0 - pn["cego"]
+    sh = sh.cut(Part.makeCylinder(pn["r"], g0 + ge + 1 - y_fim, V(c.x, y_fim, c.z - pn["raio"]), Y1))
+    # fios: pelo espigão até a placa, sobem por dentro dela e saem no topo, embaixo do cotovelo
+    xs = t / 2
+    sh = sh.cut(Part.makeCylinder(e["canal_r"], xs + e["spig_L"] + 1, V(-e["spig_L"] - 1, 0, 0), X1))
+    sh = sh.cut(Part.makeCylinder(e["canal_r"], z1 + 1, V(xs, 0, 0), Z1))
     return sh
 
 
@@ -889,6 +950,11 @@ def forma_ext_cotovelo():
     sh = sh.fuse(_dentes(g0, 1, e["dentes"], e["dente_h"], *e["dente_r"], fase=0.0).transformGeometry(
         App.Matrix(1, 0, 0, c.x, 0, 1, 0, 0, 0, 0, 1, c.z, 0, 0, 0, 1)))
     sh = sh.cut(Part.makeCylinder(e["m8"], 60, V(c.x, -30, c.z), Y1))
+    if e.get("em_linha"):                                  # furos do pino de trava: um para cada posição travável
+        pn = e["pino"]
+        for ang in pn["angulos"]:
+            q = c + App.Rotation(Y1, ang - e["inclina"]).multVec(V(0, 0, -pn["raio"]))
+            sh = sh.cut(Part.makeCylinder(pn["r"], 30, V(q.x, -15, q.z), Y1))
     # fios: entram pela barriga do tubo (lado de baixo) e sobem pelo centro até o manche
     s_in = e["pescoco"] + 4
     sh = sh.cut(Part.makeCylinder(e["canal_r"], e["tubo_L"] + r["L"] - s_in + 1, c + d * s_in, d))
