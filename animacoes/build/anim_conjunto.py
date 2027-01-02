@@ -42,7 +42,7 @@ for f in sorted(glob.glob(f"{M}/*__*.stl")):
         cor = "#151516"
     a = p.add_mesh(pv.read(f), color=cor, specular=0.3, smooth_shading=True)
     atores.setdefault((g, lado), []).append(a)
-p.add_mesh(pv.Box(bounds=(-DX - 260, 260, -200, 160, -12, -6)), color="#c9b79c")        # tampo da mesa
+mesa_ator = p.add_mesh(pv.Box(bounds=(-DX - 260, 260, -200, 160, -12, -6)), color="#c9b79c")        # tampo da mesa
 txt_t = p.add_text("", position="upper_left", font_size=15, color="black")
 txt_v = p.add_text("", position="lower_left", font_size=13, color="#0a5a2a")
 cx = -DX / 2
@@ -107,6 +107,17 @@ def pausa(e, n, titulo):
         quadros.append(quadro(e, titulo))
 
 
+if os.environ.get("FOTO"):                     # imagem parada das bases (capturas/bases_topo.png)
+    p.window_size = (1600, 900)
+    p.set_background("white")
+    mesa_ator.SetVisibility(False)
+    txt_t.SetText(2, ""); txt_v.SetText(0, "")
+    pose(est(0, 0))
+    p.add_light(pv.Light(position=(cx - 300, -600, 900), focal_point=(cx, 0, 100), intensity=0.55))
+    p.camera.position = (cx - 150, -620, 760); p.camera.focal_point = (cx, 0, 95); p.camera.up = (0, 0, 1)
+    p.camera.parallel_scale = 300
+    p.render(); p.screenshot(os.environ["FOTO"])
+    raise SystemExit
 if os.environ.get("TESTE"):
     ims = [quadro(est(0, 0, 0), "0"), quadro(est(0, 0, 90), "90"), quadro(est(-40, -40, 90), "90 -50"), quadro(est(0, 0, -60), "-60")]
     imageio.imwrite(os.environ["TESTE"], np.vstack([np.hstack(ims[:2]), np.hstack(ims[2:])]))
