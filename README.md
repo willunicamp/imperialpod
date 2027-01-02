@@ -57,7 +57,9 @@ esquerda.
   e cobre o topo; um M3 × 20 por trás trava o espigão). O cotovelo tem dentes a cada 10°: afrouxa o manípulo do M8,
   muda a inclinação do manche e aperta. Vai de 60° para fora até 90° para dentro (deitado, paralelo à mesa; 30° de
   fábrica). Deitado, o tubo apoia num batente do R40, e um pino inox 3 × 30 atravessa o garfo e o cotovelo para travar
-  em 0°, 30° ou 90°. Um colar rosqueado prende o pé do manche e deixa girá-lo para ajustar. Com os manches deitados,
+  em 0°, 30° ou 90°. Um colar rosqueado (R42) prende o pé do manche e deixa girá-lo para ajustar. Montagem: com as metades do
+  manche fechadas, enfie o colar por baixo no pescoço do pé; depois parafuse a aba R44 embaixo do pé (2 M3 × 12, cabeça
+  embutida) e rosqueie o colar no tubo do cotovelo. A aba fica entre o colar e a ponta do tubo. Com os manches deitados,
   deixe as bases a uns 42 cm de centro a centro. Os movimentos e limites estão em `animacoes/conjunto_movimentos.mp4`.
 - **Manche:** é oco e dividido em duas metades, unidas por 5 parafusos M3 × 16 com porca. O gatilho gira num M3 × 25
   entre as metades, e o painel do polegar é uma placa presa por 4 M2 × 8.

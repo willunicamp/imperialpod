@@ -118,7 +118,9 @@ TORRES = [(-20.0, 88.0), (10.0, 40.0), (-18.0, 6.0), (37.5, 116.0)]
 TORRE_R = 4.0
 FIO = dict(r=4.0, lado=(-15.0, -8.2), y=(-14.0, -6.0))   # furo dos fios no pé e subida ao lado do motor
 # pé do manche (dentro do colar)
-PE = dict(pesc_r=13.0, flange_r=16.0, z_fl=(-8.0, -4.0))
+PE = dict(pesc_r=13.0, flange_r=16.0, z_fl=(-8.0, -4.0),
+          # v6: a aba é uma peça solta (R44), parafusada por baixo no pé depois que o colar entra pelo pescoço
+          flange_solta=True, paraf=((-8.5, 2.0), (8.5, 2.0)), paraf_L=12.0, furo_fio=4.2)
 # prato de apoio do lado de fora, embaixo (borda da palma / mínimo)
 APOIO_PALMA = dict(esp=5.0, raio=32.0, esc_y=0.55, centro=(16.0, -6.0))
 
@@ -606,7 +608,31 @@ def apoio_palma():
 def pe():
     p = PE
     z0, z1 = p["z_fl"]
-    return Part.makeCylinder(p["pesc_r"], -z1 + 0.01, V(0, 0, z1)).fuse(Part.makeCylinder(p["flange_r"], z1 - z0, V(0, 0, z0)))
+    pesc = Part.makeCylinder(p["pesc_r"], -z1 + 0.01, V(0, 0, z1))
+    if p.get("flange_solta"):
+        return pesc
+    return pesc.fuse(Part.makeCylinder(p["flange_r"], z1 - z0, V(0, 0, z0)))
+
+
+def forma_pe_flange():
+    """R44: aba do pé do manche (referencial do manche). O colar R42 entra primeiro pelo pescoço (o lábio dele passa
+    no pescoço); depois esta arruela é parafusada por baixo (2 M3 x 12, cabeça embutida) e o colar a prende no tubo."""
+    p = PE
+    z0, z1 = p["z_fl"]
+    a = Part.makeCylinder(p["flange_r"], z1 - z0, V(0, 0, z0))
+    a = a.cut(Part.makeCylinder(p["furo_fio"], 20, V(0, 0, z0 - 5)))
+    for x, y in p["paraf"]:
+        a = a.cut(Part.makeCylinder(1.7, 20, V(x, y, z0 - 5)))
+        a = a.cut(Part.makeCylinder(3.1, 2.2, V(x, y, z0 - 0.01)))          # cabeça embutida (a face encosta no tubo)
+    return a
+
+
+def furos_pe_flange():
+    """Furos-guia dos M3 da aba no pé do manche."""
+    p = PE
+    z1 = p["z_fl"][1]
+    fundo = p["paraf_L"] - (z1 - p["z_fl"][0]) + 2.2 + 1.0
+    return [Part.makeCylinder(1.25, fundo, V(x, y, z1 - 0.01)) for x, y in p["paraf"]]
 
 
 def _hex_x(af, L, base):
@@ -926,7 +952,7 @@ def _forma_ext_braco_em_linha():
     # fios: pelo espigão até a placa, sobem por dentro dela e saem no topo, embaixo do cotovelo
     xs = t / 2
     sh = sh.cut(Part.makeCylinder(e["canal_r"], xs + e["spig_L"] + 1, V(-e["spig_L"] - 1, 0, 0), X1))
-    sh = sh.cut(Part.makeCylinder(e["canal_r"], z1 + 1, V(xs, 0, 0), Z1))
+    sh = sh.cut(Part.makeCylinder(e["canal_r"] + 0.3, z1 + 1, V(xs, 0, -0.5), Z1))    # raio diferente: malha sem defeito
     return sh
 
 

@@ -23,7 +23,7 @@ COLORS = {
     # v2 - paleta "império" no manche: preto, cinza, detalhes em vermelho/verde/azul
     "R14": (0.50, 0.51, 0.53), "C06": (0.90, 0.12, 0.10), "C07": (0.15, 0.80, 0.30), "C08": (0.15, 0.40, 0.95),
 }
-COLORS.update({"R18": (0.36, 0.37, 0.39), "R40": (0.36, 0.37, 0.39), "R41": (0.36, 0.37, 0.39), "R42": (0.17, 0.18, 0.19), "R43": (0.06, 0.06, 0.07)})
+COLORS.update({"R18": (0.36, 0.37, 0.39), "R40": (0.36, 0.37, 0.39), "R41": (0.36, 0.37, 0.39), "R42": (0.17, 0.18, 0.19), "R44": (0.17, 0.18, 0.19), "R43": (0.06, 0.06, 0.07)})
 COLORS.update({"R12": (0.06, 0.06, 0.07), "R31": (0.06, 0.06, 0.07), "R33": (0.36, 0.37, 0.39), "R13": (0.45, 0.46, 0.48), "R17": (0.75, 0.10, 0.10),
                "C01": (0.62, 0.63, 0.66), "C03": (0.08, 0.08, 0.09), "R27": (0.30, 0.31, 0.33)})
 # v2 - paleta "império" no conjunto todo: preto e cinzas, acentos vermelho/verde/azul
@@ -52,6 +52,7 @@ ESQUERDA = {
     "L17_gatilho": "R17_gatilho",
     "L40_ext_braco": "R40_ext_braco", "L41_ext_cotovelo": "R41_ext_cotovelo",
     "L42_ext_colar": "R42_ext_colar", "L43_ext_manipulo": "R43_ext_manipulo",
+    "L44_aba_pe": "R44_aba_pe",
     "L19_presilha": "R19_presilha", "L20_presilha_manipulo": "R20_presilha_manipulo",
     "L21_presilha_sapata": "R21_presilha_sapata", "L22_calco_pe_x3": "R22_calco_pe_x3",
     "L25_ignicao_moldura": "E25_ignicao_moldura", "L26_ignicao_tampa": "E26_ignicao_tampa",

@@ -585,7 +585,7 @@ def casca():
         cav = cav.cut(r)
     sh = ext_.cut(cav)
     sh = sh.fuse(BA.pe())
-    for f in furos() + estilo(ext_):
+    for f in furos() + estilo(ext_) + BA.furos_pe_flange():
         sh = sh.cut(f)
     if len(sh.Solids) > 1:                 # descarta lascas soltas dos cortes
         sh = max(sh.Solids, key=lambda so: so.Volume)
@@ -691,6 +691,7 @@ def build_all():
     out.append(_feature("R40_ext_braco", _no(forma_ext_braco(), pe_)))
     out.append(_feature("R41_ext_cotovelo", _no(forma_ext_cotovelo(), pe_)))
     out.append(_feature("R42_ext_colar", _no(forma_ext_colar(), pm)))
+    out.append(_feature("R44_aba_pe", _no(BA.forma_pe_flange(), pm)))
     out.append(_feature("R43_ext_manipulo", _no(forma_ext_manipulo(), pe_)))
     import build_sela as BS
     out.append(BS.suporte_analogico())
@@ -706,7 +707,7 @@ def montar(no_manche, src, gb, t, E=False):
     gira = App.Placement(V(), App.Rotation(Z1, 180 if E else 0))     # o espelho troca o lado livre do analógico
     import build_manche as BM
     pm = manche_para_manopla()
-    for nome in ("R17_gatilho", "R40_ext_braco", "R41_ext_cotovelo", "R42_ext_colar", "R43_ext_manipulo"):
+    for nome in ("R17_gatilho", "R40_ext_braco", "R41_ext_cotovelo", "R42_ext_colar", "R43_ext_manipulo", "R44_aba_pe"):
         no_manche(t + nome[1:3], src(nome), App.Placement())
     no_manche(t + "13", src("R13_painel"), pm.multiply(painel_placement()))
     h0 = BM.ANALOGICO["h0"]

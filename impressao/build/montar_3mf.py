@@ -20,8 +20,8 @@ AJUSTES = {"L03_alavanca_braco": {"enable_support": "1"}, "R03_alavanca_braco": 
            # cotovelo em pé com a rosca na vertical (a articulação fica em balanço) e o painel curvo
            **{f"{l}{c}": {"enable_support": "1"} for l in "RL" for c in ("12_manopla", "31_manopla_cima", "41_ext_cotovelo", "13_painel")},
            "R02_base_tampa": {"extruder": "5", "enable_support": "1", "support_style": "default"}}
-MEC = {"03", "04", "05", "06", "07", "08", "09", "10", "11", "16", "17", "18", "19", "20", "21", "22", "40", "41", "42", "43"}
-MANTER = {"12", "31", "33", "17", "18", "40", "41", "43"}   # já saem na posição de impressão (run.py: _orientar)
+MEC = {"03", "04", "05", "06", "07", "08", "09", "10", "11", "16", "17", "18", "19", "20", "21", "22", "40", "41", "42", "43", "44"}
+MANTER = {"12", "31", "33", "17", "18", "40", "41", "43", "44"}   # já saem na posição de impressão (run.py: _orientar)
 COPIAS = {"22": 3, "33": 2}          # o suporte do analógico é o mesmo nos dois manches
 # peças com orientação definida no projeto: só estas faces podem ir na mesa (vence a de maior apoio)
 FACES = {"03": ([1, 0, 0], [-1, 0, 0])}      # alavanca deitada na face lateral do cubo

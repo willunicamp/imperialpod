@@ -107,7 +107,7 @@ def _orientar(cod, shape):
     import build_v6 as A
     V = App.Vector
     s = shape.copy()
-    if cod in ("12", "31", "17", "18", "42"):
+    if cod in ("12", "31", "17", "18", "42", "44"):
         s.transformShape(A.manche_para_manopla().inverse().toMatrix())
     if cod == "18":
         s.rotate(V(), V(1, 0, 0), 90)            # tampinha do RB: aba na mesa
@@ -138,7 +138,7 @@ def _virada(o):
 FILAMENTO = {
     "PETG/cinza_chumbo": ("03",),                                            # alavancas
     "PETG/preto": ("07", "11", "12", "19", "20", "21", "22", "31",          # manches, presilhas, knobs
-                   "40", "41", "42", "43"),                                 # v5: extensão em Z (o cinza chumbo não dá)
+                   "40", "41", "42", "43", "44"),                           # v5: extensão em Z (o cinza chumbo não dá)
     "PETG/branco": ("04", "05", "06", "08", "09", "10", "16", "33"),         # mecânica escondida
     "PLA/preto": ("01", "02"),                                               # bandejas e tampas das bases
     "PLA/cinza_escuro": ("13", "14", "18", "25", "27"),                      # painéis, console, moldura, chapéu, tampinha do RB

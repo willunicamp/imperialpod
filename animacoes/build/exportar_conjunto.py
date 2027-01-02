@@ -48,7 +48,7 @@ for o in doc.Objects:
         g = "base"
     elif nome[1:] in ("03", "40", "43"):
         g = "alavanca"
-    elif nome[1:] in ("41", "42"):
+    elif nome[1:] in ("41", "42"):  # R44 (aba) vai com o manche
         g = "cotovelo"
     else:
         g = "manche"
